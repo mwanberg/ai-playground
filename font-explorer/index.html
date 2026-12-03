@@ -43,6 +43,8 @@
     --space-8: 64px;
 
     --panel-width: 300px;
+    --fonts-width: 320px;
+    --view-switch-height: 56px;
     --measure: 720px;
   }
 
@@ -67,22 +69,53 @@
 
   :focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 
-  /* LAYOUT */
+  /* LAYOUT: fonts, preview, and settings side by side on wide screens. In
+     between, the fonts and settings panels stack on the left and the
+     preview holds still on the right. On phones, one view at a time. */
   .app {
     display: grid;
-    grid-template-columns: var(--panel-width) 1fr;
+    grid-template-columns: var(--fonts-width) minmax(0, 1fr) var(--panel-width);
     min-height: 100vh;
   }
 
-  /* CONTROL PANEL */
   .panel {
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
+    min-width: 0;
     padding: var(--space-5) var(--space-5) var(--space-7);
-    border-inline-end: 1px solid var(--line);
     background: var(--paper-dim);
   }
+
+  .fonts-panel { border-inline-end: 1px solid var(--line); }
+
+  .settings-panel { border-inline-start: 1px solid var(--line); }
+
+  /* Each panel holds to the window's height and scrolls on its own, so a
+     change and the preview stay in view together. Contained overscroll
+     keeps a panel's scroll from carrying on into the page. */
+  @media (min-width: 1100px) {
+    .panel {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
+
+  /* The preview spans both rows and holds still while the left column
+     scrolls with the page. */
+  @media (min-width: 861px) and (max-width: 1099px) {
+    .app { grid-template-columns: var(--panel-width) minmax(0, 1fr); }
+    .fonts-panel { grid-column: 1; grid-row: 1; }
+    .settings-panel { grid-column: 1; grid-row: 2; border-inline-start: 0; border-inline-end: 1px solid var(--line); border-block-start: 1px solid var(--line); }
+    .stage-wrap { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto; }
+  }
+
+  .mini-preview,
+  .view-switch { display: none; }
 
   .panel h1 {
     margin: 0;
@@ -131,7 +164,28 @@
   .field label { color: var(--ink-muted); }
 
   .field select,
-  .field input[type="range"] { grid-column: 1 / -1; }
+  .field input[type="range"],
+  .field .facts { grid-column: 1 / -1; }
+
+  /* What the chosen font offers, under its menu */
+  .facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    font-size: var(--text-label);
+  }
+
+  .facts dt { color: var(--ink-muted); }
+
+  .facts dd { margin: 0; color: var(--ink); }
+
+  .measure {
+    position: absolute;
+    visibility: hidden;
+    white-space: nowrap;
+    font-size: 32px;
+  }
 
   .tag {
     padding: 0 var(--space-2);
@@ -271,6 +325,223 @@
     overflow-wrap: anywhere;
   }
 
+  .panel-title {
+    margin: 0;
+    font-family: "Fraunces", serif;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  input[type="search"] {
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--text-control);
+  }
+
+  /* FILTER CHIPS AND THE ROLE SWITCH: native inputs, visually hidden, under
+     pill labels, so keyboard use and announcements come from the browser. */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .chips legend {
+    margin-block-end: var(--space-2);
+    padding: 0;
+    font-size: var(--text-label);
+    color: var(--ink-muted);
+  }
+
+  .chips label,
+  .segmented label { cursor: pointer; }
+
+  .chips span,
+  .segmented span {
+    display: block;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: var(--text-label);
+  }
+
+  .segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .segmented span {
+    padding: var(--space-2);
+    border-color: var(--ink);
+    text-align: center;
+    font-size: var(--text-control);
+  }
+
+  .segmented label:first-child span { border-radius: var(--radius) 0 0 var(--radius); }
+
+  .segmented label:last-child span { border-inline-start: 0; border-radius: 0 var(--radius) var(--radius) 0; }
+
+  .chips input:checked + span,
+  .segmented input:checked + span {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .chips input:focus-visible + span,
+  .segmented input:focus-visible + span { outline: var(--focus-ring); outline-offset: 2px; }
+
+  /* Forced colors drop the ink fill that marks a checked chip, so it takes
+     the system's selection colors instead. */
+  @media (forced-colors: active) {
+    .chips input:checked + span,
+    .segmented input:checked + span {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  /* FONT LIST: one native radio per font, so arrow keys step through the
+     list and each step applies that font. */
+  .font-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .font-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-1) var(--space-2);
+    align-items: baseline;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+
+  /* The filters hide rows with the hidden attribute, which display: grid
+     would otherwise override. */
+  .font-row[hidden] { display: none; }
+
+  .font-row:hover { background: var(--accent-soft); }
+
+  .font-row:has(input:checked) { border-color: var(--ink); background: var(--paper); }
+
+  .font-row:has(input:focus-visible) { outline: var(--focus-ring); outline-offset: 2px; }
+
+  /* Forced colors repaint every row's transparent border, so the checked
+     row takes an outline as well. */
+  @media (forced-colors: active) {
+    .font-row:has(input:checked) { outline: 2px solid Highlight; }
+  }
+
+  .font-name {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .font-meta {
+    grid-column: 1 / -1;
+    font-size: var(--text-label);
+    color: var(--ink-soft);
+  }
+
+  .font-roles { display: flex; gap: var(--space-1); }
+
+  .role-mark {
+    padding: 0 var(--space-1);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius);
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  /* SETTINGS: the chosen font's name and its shortlist toggle */
+  .chosen-name {
+    margin: 0;
+    font-size: var(--text-control);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .star {
+    grid-column: 1 / -1;
+    justify-self: start;
+    width: auto;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .star:hover { background: var(--accent-soft); }
+
+  .star span::before { content: "\2606"; }
+
+  .star[aria-pressed="true"] span::before { content: "\2605"; }
+
+  /* PHONES: the preview strip and the view switch */
+  .mini-heading {
+    margin: 0;
+    font-size: 1.375rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mini-body {
+    display: -webkit-box;
+    margin: var(--space-1) 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  /* The current view is underlined as well as heavier, since forced colors
+     drop the inset bar. */
+  .view-switch button {
+    width: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: var(--text-control);
+  }
+
+  .view-switch button[aria-pressed="true"] {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
+    box-shadow: inset 0 3px 0 var(--ink);
+  }
+
   /* PREVIEW */
   .stage-wrap {
     display: flex;
@@ -321,10 +592,36 @@
 
   /* After every rule it overrides, so the narrow layout wins. */
   @media (max-width: 860px) {
-    .app { grid-template-columns: 1fr; }
-    .panel { border-inline-end: none; border-block-end: 1px solid var(--line); }
+    .app { grid-template-columns: minmax(0, 1fr); padding-block-end: var(--view-switch-height); }
+    .panel { border: 0; }
     .stage { padding: var(--space-6) var(--space-5) var(--space-7); }
     .stage-toolbar { padding-inline: var(--space-5); }
+
+    .app:not([data-view="fonts"]) .fonts-panel,
+    .app:not([data-view="settings"]) .settings-panel,
+    .app:not([data-view="preview"]) .stage-wrap,
+    .app[data-view="preview"] .mini-preview { display: none; }
+
+    .mini-preview {
+      display: block;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding: var(--space-3) var(--space-5);
+      border-block-end: 1px solid var(--line);
+      background: var(--paper);
+    }
+
+    .view-switch {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 2;
+      height: var(--view-switch-height);
+      border-block-start: 1px solid var(--line);
+      background: var(--paper);
+    }
   }
 
   .stage-inner {
@@ -379,59 +676,49 @@
 </head>
 <body>
 
-<main class="app">
+<main class="app" id="app" data-view="fonts">
 
-  <section class="panel" aria-labelledby="page-title">
+  <!-- Phones only: the headline and first paragraph in the current fonts,
+       so a change shows while the full preview is in another view. -->
+  <div class="mini-preview" aria-hidden="true">
+    <p class="mini-heading" id="mini-heading"></p>
+    <p class="mini-body" id="mini-body"></p>
+  </div>
+
+  <section class="panel fonts-panel" aria-labelledby="page-title">
     <h1 id="page-title">Font Explorer</h1>
 
     <fieldset class="group">
-      <legend>Heading</legend>
-      <div class="field">
-        <label for="heading-font">Font</label><span class="tag" id="heading-category"></span>
-        <select id="heading-font" aria-describedby="heading-category"></select>
-      </div>
-      <div class="field">
-        <label for="heading-size">Size</label><span class="value" id="heading-size-value" aria-hidden="true"></span>
-        <input type="range" id="heading-size" min="20" max="96" value="44">
-      </div>
-      <div class="field">
-        <label for="heading-weight">Weight</label><span class="value" id="heading-weight-value" aria-hidden="true"></span>
-        <input type="range" id="heading-weight" min="100" max="900" step="100" value="600">
-      </div>
-      <div class="field">
-        <label for="heading-tracking">Tracking</label><span class="value" id="heading-tracking-value" aria-hidden="true"></span>
-        <input type="range" id="heading-tracking" min="-5" max="10" value="-1" step="0.5">
-      </div>
-      <div class="field">
-        <label for="heading-leading">Line height</label><span class="value" id="heading-leading-value" aria-hidden="true"></span>
-        <input type="range" id="heading-leading" min="0.85" max="1.8" value="1.1" step="0.05">
+      <legend>Choosing for</legend>
+      <div class="segmented">
+        <label><input class="visually-hidden" type="radio" name="role" value="heading" checked><span>Heading</span></label>
+        <label><input class="visually-hidden" type="radio" name="role" value="body"><span>Body</span></label>
       </div>
     </fieldset>
 
-    <fieldset class="group">
-      <legend>Body</legend>
-      <div class="field">
-        <label for="body-font">Font</label><span class="tag" id="body-category"></span>
-        <select id="body-font" aria-describedby="body-category"></select>
-      </div>
-      <div class="field">
-        <label for="body-size">Size</label><span class="value" id="body-size-value" aria-hidden="true"></span>
-        <input type="range" id="body-size" min="12" max="24" value="17">
-      </div>
-      <div class="field">
-        <label for="body-weight">Weight</label><span class="value" id="body-weight-value" aria-hidden="true"></span>
-        <input type="range" id="body-weight" min="100" max="900" step="100" value="400">
-      </div>
-      <div class="field">
-        <label for="body-leading">Line height</label><span class="value" id="body-leading-value" aria-hidden="true"></span>
-        <input type="range" id="body-leading" min="1.1" max="2.1" value="1.6" step="0.05">
-      </div>
-    </fieldset>
+    <div class="group">
+      <label class="group-title" for="font-search">Search</label>
+      <input type="search" id="font-search" autocomplete="off" spellcheck="false">
+      <fieldset class="chips" id="category-filters">
+        <legend>Category</legend>
+      </fieldset>
+      <fieldset class="chips" id="feature-filters">
+        <legend>Features</legend>
+        <label><input class="visually-hidden" type="checkbox" value="variable"><span>Variable</span></label>
+        <label><input class="visually-hidden" type="checkbox" value="weights"><span>4+ weights</span></label>
+        <label><input class="visually-hidden" type="checkbox" value="italic"><span>Has italic</span></label>
+        <label><input class="visually-hidden" type="checkbox" value="body"><span>Good for body</span></label>
+        <label><input class="visually-hidden" type="checkbox" value="shortlist"><span>Shortlist</span></label>
+      </fieldset>
+    </div>
 
-    <fieldset class="group">
-      <legend>Background</legend>
-      <div class="swatches" id="swatches"></div>
-    </fieldset>
+    <div class="group">
+      <p class="meta" id="font-count" aria-live="polite"></p>
+      <button type="button" class="secondary" id="random-font">Random heading font</button>
+      <fieldset class="font-list" id="font-list">
+        <legend class="visually-hidden" id="font-list-legend">Heading font</legend>
+      </fieldset>
+    </div>
 
     <div class="group">
       <label class="group-title" for="preset">Pairings by style</label>
@@ -440,12 +727,6 @@
       </select>
       <p class="meta" id="preset-group"></p>
       <button type="button" class="action" id="shuffle">Shuffle pairing</button>
-    </div>
-
-    <div class="group" role="group" aria-labelledby="css-title">
-      <h2 class="group-title" id="css-title">CSS for this pairing</h2>
-      <pre class="css-out"><code id="css"></code></pre>
-      <button type="button" class="secondary" id="copy-css">Copy CSS</button>
     </div>
   </section>
 
@@ -471,21 +752,89 @@
     </div>
   </section>
 
+  <section class="panel settings-panel" aria-labelledby="settings-title">
+    <h2 class="panel-title" id="settings-title">Settings</h2>
+
+    <fieldset class="group">
+      <legend>Heading</legend>
+      <div class="field">
+        <p class="chosen-name" id="heading-name"></p><span class="tag" id="heading-category"></span>
+        <button type="button" class="star" id="heading-star" aria-pressed="false"><span aria-hidden="true"></span> Shortlist</button>
+        <dl class="facts" id="heading-facts"></dl>
+      </div>
+      <div class="field">
+        <label for="heading-size">Size</label><span class="value" id="heading-size-value" aria-hidden="true"></span>
+        <input type="range" id="heading-size" min="20" max="96" value="44">
+      </div>
+      <div class="field">
+        <label for="heading-weight">Weight</label><span class="value" id="heading-weight-value" aria-hidden="true"></span>
+        <input type="range" id="heading-weight" min="100" max="900" step="100" value="600">
+      </div>
+      <div class="field">
+        <label for="heading-tracking">Tracking</label><span class="value" id="heading-tracking-value" aria-hidden="true"></span>
+        <input type="range" id="heading-tracking" min="-5" max="10" value="-1" step="0.5">
+      </div>
+      <div class="field">
+        <label for="heading-leading">Line height</label><span class="value" id="heading-leading-value" aria-hidden="true"></span>
+        <input type="range" id="heading-leading" min="0.85" max="1.8" value="1.1" step="0.05">
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Body</legend>
+      <div class="field">
+        <p class="chosen-name" id="body-name"></p><span class="tag" id="body-category"></span>
+        <button type="button" class="star" id="body-star" aria-pressed="false"><span aria-hidden="true"></span> Shortlist</button>
+        <dl class="facts" id="body-facts"></dl>
+      </div>
+      <div class="field">
+        <label for="body-size">Size</label><span class="value" id="body-size-value" aria-hidden="true"></span>
+        <input type="range" id="body-size" min="12" max="24" value="17">
+      </div>
+      <div class="field">
+        <label for="body-weight">Weight</label><span class="value" id="body-weight-value" aria-hidden="true"></span>
+        <input type="range" id="body-weight" min="100" max="900" step="100" value="400">
+      </div>
+      <div class="field">
+        <label for="body-leading">Line height</label><span class="value" id="body-leading-value" aria-hidden="true"></span>
+        <input type="range" id="body-leading" min="1.1" max="2.1" value="1.6" step="0.05">
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Background</legend>
+      <div class="swatches" id="swatches"></div>
+    </fieldset>
+
+    <div class="group" role="group" aria-labelledby="css-title">
+      <h2 class="group-title" id="css-title">CSS for this pairing</h2>
+      <pre class="css-out"><code id="css"></code></pre>
+      <button type="button" class="secondary" id="copy-css">Copy CSS</button>
+    </div>
+  </section>
+
+  <!-- Phones only: one view at a time -->
+  <nav class="view-switch" aria-label="View">
+    <button type="button" data-view="fonts" aria-pressed="true">Fonts</button>
+    <button type="button" data-view="settings" aria-pressed="false">Settings</button>
+    <button type="button" data-view="preview" aria-pressed="false">Preview</button>
+  </nav>
+
   <p class="visually-hidden" id="status" role="status"></p>
 </main>
 
 <script>
 // Fonts offered in the menus: display name, Google Fonts family parameter,
-// category, and the weights the family actually has. Display fonts that are
-// serifs have a `fallback` field, since the display category falls back to
-// sans-serif.
+// category, and the weights the family parameter requests, which the weight
+// sliders snap to. Display fonts that are serifs have a `fallback` field,
+// since the display category falls back to sans-serif.
 const FONTS = [
   { name: "Fraunces", family: "Fraunces:opsz,wght@9..144,300..900", cat: "serif", weights: [300, 400, 500, 600, 700, 800, 900] },
   { name: "Playfair Display", family: "Playfair+Display:wght@400..900", cat: "serif", weights: [400, 500, 600, 700, 800, 900] },
   { name: "Source Serif 4", family: "Source+Serif+4:wght@300..900", cat: "serif", weights: [300, 400, 500, 600, 700, 800, 900] },
   { name: "Lora", family: "Lora:wght@400..700", cat: "serif", weights: [400, 500, 600, 700] },
   { name: "Libre Caslon Text", family: "Libre+Caslon+Text:wght@400;700", cat: "serif", weights: [400, 700] },
-  { name: "Spectral", family: "Spectral:wght@300..800", cat: "serif", weights: [300, 400, 500, 600, 700, 800] },
+  { name: "Spectral", family: "Spectral:wght@300;400;500;600;700;800", cat: "serif", weights: [300, 400, 500, 600, 700, 800] },
   { name: "Cormorant Garamond", family: "Cormorant+Garamond:wght@300..700", cat: "serif", weights: [300, 400, 500, 600, 700] },
   { name: "Libre Caslon Display", family: "Libre+Caslon+Display:wght@400", cat: "serif", weights: [400] },
   { name: "Maiden Orange", family: "Maiden+Orange:wght@400", cat: "serif", weights: [400] },
@@ -499,6 +848,10 @@ const FONTS = [
   { name: "Alegreya", family: "Alegreya:wght@400..900", cat: "serif", weights: [400, 500, 600, 700, 800, 900] },
   { name: "Cormorant Infant", family: "Cormorant+Infant:wght@300..700", cat: "serif", weights: [300, 400, 500, 600, 700] },
   { name: "Libre Baskerville", family: "Libre+Baskerville:wght@400;700", cat: "serif", weights: [400, 700] },
+  { name: "Literata", family: "Literata:wght@200..900", cat: "serif", weights: [200, 300, 400, 500, 600, 700, 800, 900] },
+  { name: "Newsreader", family: "Newsreader:wght@200..800", cat: "serif", weights: [200, 300, 400, 500, 600, 700, 800] },
+  { name: "Crimson Pro", family: "Crimson+Pro:wght@200..900", cat: "serif", weights: [200, 300, 400, 500, 600, 700, 800, 900] },
+  { name: "Young Serif", family: "Young+Serif:wght@400", cat: "serif", weights: [400] },
 
   { name: "Inter", family: "Inter:wght@300..900", cat: "sans", weights: [300, 400, 500, 600, 700, 800, 900] },
   { name: "Manrope", family: "Manrope:wght@300..800", cat: "sans", weights: [300, 400, 500, 600, 700, 800] },
@@ -512,15 +865,15 @@ const FONTS = [
   { name: "Montserrat", family: "Montserrat:wght@100..900", cat: "sans", weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
   { name: "Karla", family: "Karla:wght@200..800", cat: "sans", weights: [200, 300, 400, 500, 600, 700, 800] },
   { name: "Rubik", family: "Rubik:wght@300..900", cat: "sans", weights: [300, 400, 500, 600, 700, 800, 900] },
-  { name: "Poppins", family: "Poppins:wght@100..900", cat: "sans", weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
+  { name: "Poppins", family: "Poppins:wght@100;200;300;400;500;600;700;800;900", cat: "sans", weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
   { name: "Source Sans 3", family: "Source+Sans+3:wght@200..900", cat: "sans", weights: [200, 300, 400, 500, 600, 700, 800, 900] },
-  { name: "Barlow", family: "Barlow:wght@100..900", cat: "sans", weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
+  { name: "Barlow", family: "Barlow:wght@100;200;300;400;500;600;700;800;900", cat: "sans", weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
   { name: "DM Sans", family: "DM+Sans:wght@100..1000", cat: "sans", weights: [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000] },
   { name: "IBM Plex Sans", family: "IBM+Plex+Sans:wght@100..700", cat: "sans", weights: [100, 200, 300, 400, 500, 600, 700] },
   { name: "Jura", family: "Jura:wght@300..700", cat: "sans", weights: [300, 400, 500, 600, 700] },
   { name: "Public Sans", family: "Public+Sans:wght@100..900", cat: "sans", weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
-  { name: "Rajdhani", family: "Rajdhani:wght@300..700", cat: "sans", weights: [300, 400, 500, 600, 700] },
-  { name: "Chakra Petch", family: "Chakra+Petch:wght@300..700", cat: "sans", weights: [300, 400, 500, 600, 700] },
+  { name: "Rajdhani", family: "Rajdhani:wght@300;400;500;600;700", cat: "sans", weights: [300, 400, 500, 600, 700] },
+  { name: "Chakra Petch", family: "Chakra+Petch:wght@300;400;500;600;700", cat: "sans", weights: [300, 400, 500, 600, 700] },
   { name: "Jost", family: "Jost:wght@100..900", cat: "sans", weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
   { name: "Comic Neue", family: "Comic+Neue:wght@300;400;700", cat: "sans", weights: [300, 400, 700] },
   { name: "Nunito", family: "Nunito:wght@200..1000", cat: "sans", weights: [200, 300, 400, 500, 600, 700, 800, 900, 1000] },
@@ -528,6 +881,16 @@ const FONTS = [
   { name: "Nunito Sans", family: "Nunito+Sans:wght@200..1000", cat: "sans", weights: [200, 300, 400, 500, 600, 700, 800, 900, 1000] },
   { name: "Raleway", family: "Raleway:wght@100..900", cat: "sans", weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
   { name: "Oswald", family: "Oswald:wght@200..700", cat: "sans", weights: [200, 300, 400, 500, 600, 700] },
+  { name: "Atkinson Hyperlegible Next", family: "Atkinson+Hyperlegible+Next:wght@200..800", cat: "sans", weights: [200, 300, 400, 500, 600, 700, 800] },
+  { name: "Lexend", family: "Lexend:wght@100..900", cat: "sans", weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
+  { name: "Figtree", family: "Figtree:wght@300..900", cat: "sans", weights: [300, 400, 500, 600, 700, 800, 900] },
+  { name: "Onest", family: "Onest:wght@100..900", cat: "sans", weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
+  { name: "Hanken Grotesk", family: "Hanken+Grotesk:wght@100..900", cat: "sans", weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
+  { name: "Albert Sans", family: "Albert+Sans:wght@100..900", cat: "sans", weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
+  { name: "Instrument Sans", family: "Instrument+Sans:wght@400..700", cat: "sans", weights: [400, 500, 600, 700] },
+  { name: "Red Hat Text", family: "Red+Hat+Text:wght@300..700", cat: "sans", weights: [300, 400, 500, 600, 700] },
+  { name: "Noto Sans", family: "Noto+Sans:wght@100..900", cat: "sans", weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
+  { name: "Recursive", family: "Recursive:wght@300..1000", cat: "sans", weights: [300, 400, 500, 600, 700, 800, 900, 1000] },
 
   { name: "IBM Plex Mono", family: "IBM+Plex+Mono:wght@400;500;600;700", cat: "mono", weights: [400, 500, 600, 700] },
   { name: "JetBrains Mono", family: "JetBrains+Mono:wght@400..800", cat: "mono", weights: [400, 500, 600, 700, 800] },
@@ -561,6 +924,14 @@ const FONTS = [
   { name: "Megrim", family: "Megrim:wght@400", cat: "display", weights: [400] },
   { name: "Metamorphous", family: "Metamorphous:wght@400", cat: "display", weights: [400], fallback: "serif" },
   { name: "Almendra Display", family: "Almendra+Display:wght@400", cat: "display", weights: [400], fallback: "serif" },
+  { name: "Gabarito", family: "Gabarito:wght@400..900", cat: "display", weights: [400, 500, 600, 700, 800, 900] },
+  { name: "Calistoga", family: "Calistoga:wght@400", cat: "display", weights: [400], fallback: "serif" },
+  { name: "Caprasimo", family: "Caprasimo:wght@400", cat: "display", weights: [400], fallback: "serif" },
+  { name: "Familjen Grotesk", family: "Familjen+Grotesk:wght@400..700", cat: "display", weights: [400, 500, 600, 700] },
+  { name: "Epilogue", family: "Epilogue:wght@100..900", cat: "display", weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
+  { name: "Syne", family: "Syne:wght@400..800", cat: "display", weights: [400, 500, 600, 700, 800] },
+  { name: "Funnel Display", family: "Funnel+Display:wght@300..800", cat: "display", weights: [300, 400, 500, 600, 700, 800] },
+  { name: "Chivo", family: "Chivo:wght@100..900", cat: "display", weights: [100, 200, 300, 400, 500, 600, 700, 800, 900] },
 
   { name: "Dancing Script", family: "Dancing+Script:wght@400..700", cat: "script", weights: [400, 500, 600, 700] },
   { name: "Cookie", family: "Cookie:wght@400", cat: "script", weights: [400] },
@@ -684,9 +1055,15 @@ const BACKGROUNDS = [
 const $ = (id) => document.getElementById(id);
 const fontByName = new Map(FONTS.map((font) => [font.name, font]));
 
+// The font chosen for each role, and the role the font list assigns to.
+const chosen = { heading: "Fraunces", body: "Inter" };
+let activeRole = "heading";
+
 const heading = {
-  font: $("heading-font"),
+  name: $("heading-name"),
+  star: $("heading-star"),
   category: $("heading-category"),
+  facts: $("heading-facts"),
   size: $("heading-size"),
   weight: $("heading-weight"),
   tracking: $("heading-tracking"),
@@ -695,8 +1072,10 @@ const heading = {
 };
 
 const body = {
-  font: $("body-font"),
+  name: $("body-name"),
+  star: $("body-star"),
   category: $("body-category"),
+  facts: $("body-facts"),
   size: $("body-size"),
   weight: $("body-weight"),
   leading: $("body-leading"),
@@ -709,16 +1088,137 @@ const stage = $("stage");
 const status = $("status");
 const cssCode = $("css");
 
-// Fraunces is linked in the head for the page title.
-const loadedFonts = new Set(["Fraunces"]);
+// Each font's stylesheet request, settled once the stylesheet has loaded or
+// failed. Fraunces is linked in the head for the page title.
+const loadedFonts = new Map([["Fraunces", Promise.resolve()]]);
 
 function loadFont(font) {
-  if (loadedFonts.has(font.name)) return;
-  loadedFonts.add(font.name);
-  const link = document.createElement("link");
-  link.rel = "stylesheet";
-  link.href = `https://fonts.googleapis.com/css2?family=${font.family}&display=swap`;
-  document.head.append(link);
+  if (!loadedFonts.has(font.name)) {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = `https://fonts.googleapis.com/css2?family=${font.family}&display=swap`;
+    loadedFonts.set(font.name, new Promise((resolve) => {
+      link.addEventListener("load", resolve);
+      link.addEventListener("error", resolve);
+    }));
+    document.head.append(link);
+  }
+  return loadedFonts.get(font.name);
+}
+
+// WHAT A FONT OFFERS, worked out in the browser once per font: its weights
+// from the faces Google's stylesheet declares, italic from whether Google
+// serves one, and fixed-width digits and real small capitals by measuring
+// text with each feature on and off.
+const fontFacts = new Map();
+
+// A stylesheet request for a style the family lacks gets an error response,
+// which fires the link's error event. A loaded italic also lets the preview
+// show real italics. Each font is asked once; the settled answers are kept
+// apart so the font list's filters can read them without waiting.
+const italics = new Map();
+const italicAnswers = new Map();
+function servesItalic(font) {
+  if (!italics.has(font.name)) {
+    italics.set(font.name, requestItalic(font).then((answer) => {
+      italicAnswers.set(font.name, answer);
+      return answer;
+    }));
+  }
+  return italics.get(font.name);
+}
+
+function requestItalic(font) {
+  return new Promise((resolve) => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = `https://fonts.googleapis.com/css2?family=${font.family.split(":")[0]}:ital@1&display=swap`;
+    link.addEventListener("load", () => resolve(true));
+    link.addEventListener("error", () => {
+      link.remove();
+      resolve(false);
+    });
+    document.head.append(link);
+  });
+}
+
+// A variable font declares its weights as a range ("300 900"), a static
+// family one face per weight.
+function describeWeights(font) {
+  const fixed = new Set();
+  let range = null;
+  for (const face of document.fonts) {
+    if (face.family.replaceAll('"', "") !== font.name || face.style !== "normal") continue;
+    const [low, high = low] = face.weight.split(" ").map(Number);
+    if (high !== low) range = [low, high];
+    else fixed.add(low);
+  }
+  if (range) return `${range[0]} to ${range[1]}, variable`;
+  const weights = [...fixed].sort((a, b) => a - b);
+  if (weights.length === 1) return `${weights[0]} only`;
+  return `${weights.slice(0, -1).join(", ")} and ${weights.at(-1)}`;
+}
+
+function textWidth(font, text, style = {}) {
+  const span = document.createElement("span");
+  span.className = "measure";
+  span.style.fontFamily = `"${font.name}"`;
+  span.style.fontWeight = "400";
+  Object.assign(span.style, style);
+  span.textContent = text;
+  document.body.append(span);
+  const width = span.getBoundingClientRect().width;
+  span.remove();
+  return width;
+}
+
+// Digits are fixed-width when ten 1s and ten 0s set the same width. Without
+// font synthesis, a font with no small capitals of its own sets the same
+// width with and without small-caps.
+function measureFeatures(font) {
+  const digitsMatch = (style) => Math.abs(textWidth(font, "1111111111", style) - textWidth(font, "0000000000", style)) < 0.5;
+  const letters = "abcdefghijklmnopqrstuvwxyz";
+  const plain = textWidth(font, letters, { fontSynthesis: "none" });
+  const caps = textWidth(font, letters, { fontSynthesis: "none", fontVariantCaps: "small-caps" });
+  return {
+    digits: digitsMatch() ? "Fixed-width" : digitsMatch({ fontVariantNumeric: "tabular-nums" }) ? "Fixed-width on request" : "Proportional only",
+    smallCaps: Math.abs(plain - caps) >= 0.5 ? "Yes" : "No, imitated",
+  };
+}
+
+// Settles to null when the font itself could not be loaded.
+async function readFacts(font) {
+  const [italic] = await Promise.all([servesItalic(font), loadFont(font)]);
+  const faces = await document.fonts.load(`400 32px "${font.name}"`).catch(() => []);
+  if (!faces.length) return null;
+  return { weights: describeWeights(font), italic: italic ? "Yes" : "No", ...measureFeatures(font) };
+}
+
+function factsFor(font) {
+  if (!fontFacts.has(font.name)) fontFacts.set(font.name, readFacts(font));
+  return fontFacts.get(font.name);
+}
+
+// Shows "Checking" while the facts are read; a newer choice in the same menu
+// wins over one still being read.
+async function showFacts(controls, font) {
+  controls.factsFont = font.name;
+  const fill = (values) => {
+    const rows = [["Weights", values.weights], ["Italic", values.italic], ["Digits", values.digits], ["Small caps", values.smallCaps]];
+    controls.facts.replaceChildren(...rows.flatMap(([term, detail]) => {
+      const dt = document.createElement("dt");
+      const dd = document.createElement("dd");
+      dt.textContent = term;
+      dd.textContent = detail;
+      return [dt, dd];
+    }));
+  };
+  const checking = "Checking…";
+  fill({ weights: checking, italic: checking, digits: checking, smallCaps: checking });
+  const facts = await factsFor(font);
+  if (controls.factsFont !== font.name) return;
+  const unavailable = "Font did not load";
+  fill(facts ?? { weights: unavailable, italic: unavailable, digits: unavailable, smallCaps: unavailable });
 }
 
 function closestWeight(font, target) {
@@ -741,15 +1241,139 @@ function announce(message) {
   announceTimer = setTimeout(() => { status.textContent = message; }, ANNOUNCE_GAP_MS);
 }
 
-function fillFontMenu(select, selected) {
-  for (const [cat, { label }] of Object.entries(CATEGORIES)) {
-    const group = document.createElement("optgroup");
-    group.label = label;
-    const fonts = FONTS.filter((font) => font.cat === cat).sort((a, b) => a.name.localeCompare(b.name));
-    for (const font of fonts) group.append(new Option(font.name, font.name));
-    select.append(group);
+// FONT LIST AND FILTERS
+const ROLE_LABELS = { heading: "Heading", body: "Body" };
+const isVariable = (font) => font.family.includes("..");
+const fontList = $("font-list");
+const fontCount = $("font-count");
+const searchInput = $("font-search");
+const rows = new Map();
+
+// The shortlist survives a reload where storage is available.
+const SHORTLIST_KEY = "font-explorer-shortlist";
+const shortlist = new Set((() => {
+  try { return JSON.parse(localStorage.getItem(SHORTLIST_KEY)) ?? []; } catch { return []; }
+})());
+function saveShortlist() {
+  try { localStorage.setItem(SHORTLIST_KEY, JSON.stringify([...shortlist])); } catch {}
+}
+
+// Each role keeps its own search and filters.
+const newFilters = () => ({ search: "", cats: new Set(), features: new Set() });
+const filters = { heading: newFilters(), body: newFilters() };
+
+// A row draws the font's name in the font itself, loading it only once the
+// row comes near the visible part of the list.
+const nameLoader = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    const font = fontByName.get(entry.target.dataset.font);
+    loadFont(font);
+    entry.target.querySelector(".font-name").style.fontFamily = fontStack(font);
+    nameLoader.unobserve(entry.target);
   }
-  select.value = selected;
+}, { rootMargin: "200px" });
+
+function buildFontList() {
+  for (const font of [...FONTS].sort((a, b) => a.name.localeCompare(b.name))) {
+    const row = document.createElement("label");
+    row.className = "font-row";
+    row.dataset.font = font.name;
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "font";
+    input.value = font.name;
+    input.className = "visually-hidden";
+    const name = document.createElement("span");
+    name.className = "font-name";
+    name.textContent = font.name;
+    const roles = document.createElement("span");
+    roles.className = "font-roles";
+    const meta = document.createElement("span");
+    meta.className = "font-meta";
+    const weights = isVariable(font) ? "variable" : `${font.weights.length} ${font.weights.length === 1 ? "weight" : "weights"}`;
+    meta.textContent = `${CATEGORIES[font.cat].label} · ${weights}`;
+    row.append(input, name, roles, meta);
+    fontList.append(row);
+    rows.set(font.name, { row, input, roles });
+    nameLoader.observe(row);
+  }
+  for (const [cat, { label }] of Object.entries(CATEGORIES)) {
+    const chip = document.createElement("label");
+    chip.innerHTML = `<input class="visually-hidden" type="checkbox" value="${cat}"><span>${label}</span>`;
+    $("category-filters").append(chip);
+  }
+}
+
+// Marks which row each role uses, and checks the active role's row.
+function markRoles() {
+  for (const [name, { input, roles }] of rows) {
+    input.checked = name === chosen[activeRole];
+    roles.replaceChildren(...Object.keys(chosen).filter((role) => chosen[role] === name).map((role) => {
+      const mark = document.createElement("span");
+      mark.className = "role-mark";
+      mark.textContent = ROLE_LABELS[role];
+      return mark;
+    }));
+  }
+}
+
+// Italic and "good for body" need each font's italic answer. Asking every
+// font is one small stylesheet request each, so it runs only while one of
+// those filters is on, a few at a time.
+const ITALIC_REQUESTS_AT_ONCE = 6;
+let italicQueue = null;
+function askAllItalics() {
+  if (italicQueue) return;
+  const pending = FONTS.filter((font) => !italics.has(font.name));
+  italicQueue = Promise.all(Array.from({ length: ITALIC_REQUESTS_AT_ONCE }, async () => {
+    for (let font = pending.shift(); font; font = pending.shift()) {
+      await servesItalic(font);
+      applyFilters();
+    }
+  }));
+}
+
+function matches(font, f) {
+  if (f.search && !font.name.toLowerCase().includes(f.search.toLowerCase())) return false;
+  if (f.cats.size && !f.cats.has(font.cat)) return false;
+  const features = f.features;
+  if (features.has("variable") && !isVariable(font)) return false;
+  if ((features.has("weights") || features.has("body")) && font.weights.length < 4) return false;
+  if ((features.has("italic") || features.has("body")) && italicAnswers.get(font.name) !== true) return false;
+  if (features.has("shortlist") && !shortlist.has(font.name)) return false;
+  return true;
+}
+
+// The count is written after typing pauses, so a screen reader hears one
+// count, not one per keystroke.
+const COUNT_DELAY_MS = 400;
+let countTimer;
+function applyFilters() {
+  const f = filters[activeRole];
+  const needsItalic = f.features.has("italic") || f.features.has("body");
+  if (needsItalic) askAllItalics();
+  let shown = 0;
+  for (const [name, { row }] of rows) {
+    const ok = matches(fontByName.get(name), f);
+    row.hidden = !ok;
+    if (ok) shown += 1;
+  }
+  const checking = needsItalic && italicAnswers.size < FONTS.length ? " (checking italics)" : "";
+  clearTimeout(countTimer);
+  countTimer = setTimeout(() => {
+    fontCount.textContent = `${shown} of ${FONTS.length} fonts${checking}`;
+  }, COUNT_DELAY_MS);
+}
+
+// Shows the active role's filters in the chips and search field.
+function showRoleFilters() {
+  const f = filters[activeRole];
+  searchInput.value = f.search;
+  for (const input of $("category-filters").querySelectorAll("input")) input.checked = f.cats.has(input.value);
+  for (const input of $("feature-filters").querySelectorAll("input")) input.checked = f.features.has(input.value);
+  $("font-list-legend").textContent = `${ROLE_LABELS[activeRole]} font`;
+  $("random-font").textContent = `Random ${activeRole} font`;
 }
 
 // Option values are indexes into PRESETS.
@@ -798,8 +1422,8 @@ function setBackground(background) {
 // h1 alone in the snippet, so pasted CSS leaves smaller headings their own
 // sizes.
 function render() {
-  const headingFont = fontByName.get(heading.font.value);
-  const bodyFont = fontByName.get(body.font.value);
+  const headingFont = fontByName.get(chosen.heading);
+  const bodyFont = fontByName.get(chosen.body);
   loadFont(headingFont);
   loadFont(bodyFont);
 
@@ -824,16 +1448,24 @@ function render() {
   applyStyle(heading.sample, { ...headingType, ...headingSize });
   applyStyle(body.sample, bodyType);
 
+  heading.name.textContent = headingFont.name;
+  body.name.textContent = bodyFont.name;
+  heading.star.setAttribute("aria-pressed", String(shortlist.has(headingFont.name)));
+  body.star.setAttribute("aria-pressed", String(shortlist.has(bodyFont.name)));
+  markRoles();
+  showMiniPreview(headingFont, headingWeight, bodyFont, bodyWeight);
   heading.category.textContent = CATEGORIES[headingFont.cat].label;
   body.category.textContent = CATEGORIES[bodyFont.cat].label;
+  if (heading.factsFont !== headingFont.name) showFacts(heading, headingFont);
+  if (body.factsFont !== bodyFont.name) showFacts(body, bodyFont);
   $("pairing-name").textContent = `${headingFont.name} / ${bodyFont.name}`;
 
   showValue(heading.size, `${heading.size.value}px`, `${heading.size.value} pixels`);
-  showValue(heading.weight, headingWeight);
+  showWeight(heading.weight, headingWeight);
   showValue(heading.tracking, `${heading.tracking.value}%`, `${heading.tracking.value} percent`);
   showValue(heading.leading, heading.leading.value);
   showValue(body.size, `${body.size.value}px`, `${body.size.value} pixels`);
-  showValue(body.weight, bodyWeight);
+  showWeight(body.weight, bodyWeight);
   showValue(body.leading, body.leading.value);
 
   const families = [...new Set([headingFont, bodyFont])].map((font) => `family=${font.family}`).join("&");
@@ -860,11 +1492,30 @@ function showValue(slider, text, spoken = String(text)) {
   slider.setAttribute("aria-valuetext", spoken);
 }
 
+// The slider keeps the weight asked for, so switching back to a font that
+// has it restores it; the readout says when the font shows another.
+function showWeight(slider, shown) {
+  const asked = Number(slider.value);
+  if (asked === shown) showValue(slider, shown);
+  else showValue(slider, `${asked} → ${shown}`, `${asked}, shown at ${shown}, the nearest weight this font has`);
+}
+
+// Phones only: the headline and first paragraph, in the current fonts at a
+// fixed small size.
+function showMiniPreview(headingFont, headingWeight, bodyFont, bodyWeight) {
+  const mini = $("mini-heading");
+  mini.textContent = heading.sample.textContent;
+  applyStyle(mini, { "font-family": fontStack(headingFont), "font-weight": headingWeight, "letter-spacing": `${heading.tracking.value / 100}em` });
+  const miniBody = $("mini-body");
+  miniBody.textContent = body.sample.querySelector("p")?.textContent ?? body.sample.textContent;
+  applyStyle(miniBody, { "font-family": fontStack(bodyFont), "font-weight": bodyWeight });
+}
+
 // An intro, such as a style pairing's group name, comes first in the
 // announcement.
 function setPairing(headingName, bodyName, intro = "") {
-  heading.font.value = headingName;
-  body.font.value = bodyName;
+  chosen.heading = headingName;
+  chosen.body = bodyName;
   render();
   announce(`${intro}Heading font ${headingName}, body font ${bodyName}.`);
 }
@@ -874,8 +1525,9 @@ function clearPreset() {
   presetGroup.textContent = "";
 }
 
-fillFontMenu(heading.font, "Fraunces");
-fillFontMenu(body.font, "Inter");
+buildFontList();
+showRoleFilters();
+applyFilters();
 fillPresetMenu();
 fillSwatches();
 setBackground(BACKGROUNDS[0]);
@@ -885,13 +1537,70 @@ for (const control of [heading.size, heading.weight, heading.tracking, heading.l
   control.addEventListener("input", render);
 }
 
-// Picking a font by hand clears the chosen pairing.
-for (const select of [heading.font, body.font]) {
-  select.addEventListener("change", () => {
-    clearPreset();
-    render();
+// Picking a font in the list assigns it to the active role and clears the
+// chosen pairing.
+fontList.addEventListener("change", (event) => {
+  chosen[activeRole] = event.target.value;
+  clearPreset();
+  render();
+});
+
+for (const input of document.querySelectorAll('input[name="role"]')) {
+  input.addEventListener("change", () => {
+    activeRole = input.value;
+    showRoleFilters();
+    applyFilters();
+    markRoles();
   });
 }
+
+searchInput.addEventListener("input", () => {
+  filters[activeRole].search = searchInput.value.trim();
+  applyFilters();
+});
+
+for (const [id, key] of [["category-filters", "cats"], ["feature-filters", "features"]]) {
+  $(id).addEventListener("change", (event) => {
+    const set = filters[activeRole][key];
+    if (event.target.checked) set.add(event.target.value);
+    else set.delete(event.target.value);
+    applyFilters();
+  });
+}
+
+// Picks from the fonts the filters show, other than the current one.
+$("random-font").addEventListener("click", () => {
+  const choices = [...rows].filter(([name, { row }]) => !row.hidden && name !== chosen[activeRole]).map(([name]) => name);
+  if (!choices.length) {
+    announce("No other fonts match these filters.");
+    return;
+  }
+  chosen[activeRole] = choices[Math.floor(Math.random() * choices.length)];
+  clearPreset();
+  render();
+  announce(`${ROLE_LABELS[activeRole]} font ${chosen[activeRole]}.`);
+});
+
+for (const [role, controls] of [["heading", heading], ["body", body]]) {
+  controls.star.addEventListener("click", () => {
+    const name = chosen[role];
+    if (shortlist.has(name)) shortlist.delete(name);
+    else shortlist.add(name);
+    saveShortlist();
+    render();
+    applyFilters();
+  });
+}
+
+for (const button of document.querySelectorAll(".view-switch button")) {
+  button.addEventListener("click", () => {
+    $("app").dataset.view = button.dataset.view;
+    for (const other of document.querySelectorAll(".view-switch button")) other.setAttribute("aria-pressed", String(other === button));
+    scrollTo(0, 0);
+  });
+}
+
+for (const sample of [heading.sample, body.sample]) sample.addEventListener("input", render);
 
 presetSelect.addEventListener("change", () => {
   const preset = PRESETS[presetSelect.value];
@@ -905,7 +1614,7 @@ presetSelect.addEventListener("change", () => {
 
 $("shuffle").addEventListener("click", () => {
   clearPreset();
-  const current = `${heading.font.value}|${body.font.value}`;
+  const current = `${chosen.heading}|${chosen.body}`;
   const choices = SHUFFLE_PAIRS.filter(([h, b]) => `${h}|${b}` !== current);
   const [headingName, bodyName] = choices[Math.floor(Math.random() * choices.length)];
   setPairing(headingName, bodyName);

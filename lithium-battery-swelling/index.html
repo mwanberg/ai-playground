@@ -4,6 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Why lithium-ion batteries swell</title>
+<meta name="description" content="Have you ever had a device swell like this? Learn about how and why this happens!">
+<!-- Link previews: Open Graph, and the same title, description, and image for X, with the card type that asks it for a
+     large image. The image is Marlene's photo of the swollen trackpad, cropped to 1200 by 630 with its metadata removed. -->
+<meta property="og:type" content="article">
+<meta property="og:title" content="Why lithium-ion batteries swell">
+<meta property="og:description" content="Have you ever had a device swell like this? Learn about how and why this happens!">
+<meta property="og:url" content="https://mwanberg.github.io/ai-playground/lithium-battery-swelling/">
+<meta property="og:image" content="https://mwanberg.github.io/ai-playground/lithium-battery-swelling/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A white trackpad seen edge-on on a dark desk. Its bottom bulges down in a long curve, so it rests on the middle of the bulge and its ends lift off the desk.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why lithium-ion batteries swell">
+<meta name="twitter:description" content="Have you ever had a device swell like this? Learn about how and why this happens!">
+<meta name="twitter:image" content="https://mwanberg.github.io/ai-playground/lithium-battery-swelling/og-image.jpg">
+<meta name="twitter:image:alt" content="A white trackpad seen edge-on on a dark desk. Its bottom bulges down in a long curve, so it rests on the middle of the bulge and its ends lift off the desk.">
 <link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/zilla-slab-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
@@ -44,6 +61,8 @@ try {
   --li:light-dark(#C8263E,#FF6B7F);--li-soft:light-dark(#F8DDE2,#43202A);--on-li:light-dark(#FFFFFF,#10161C);
   --ely:light-dark(#D4EEE9,#13282B);--sei:light-dark(#A8741A,#DDA851);--el:light-dark(#1E8A5A,#4BCB8C);
   --cu:light-dark(#B8703A,#D99266);--al:light-dark(#A9B3BC,#6E7A85);
+  /* The electrolyte lit by the color key, and its swatch: --ely is too pale to stand out from the dimmed materials */
+  --ely-strong:light-dark(#7FCBBE,#2F7C74);
   /* Quiz verdicts: text and answer borders, each reaching 7:1 on --panel */
   --right:light-dark(#196542,#5BD49A);--right-soft:light-dark(#DDF1E6,#183A2A);--wrong:light-dark(#AB2035,#FF92A1);--wrong-soft:var(--li-soft);
   /* Housings in the drawings: pouch bodies, cases, the vent cap, the thermometer and the temperature bar */
@@ -112,7 +131,7 @@ try {
   --target:44px;--target-chip:36px;--target-dot-w:28px;--target-dot-h:28px;
   --dot:11px;--swatch:14px;--badge:2rem;--toc-num:1.5rem;
   --icon:88px;--thermo:108px;--fab:48px;--fab-bar:18px;
-  --tip-width:18rem;--toc-width:13rem;--gloss-term:10rem;--stat-min:9.5rem;
+  --tip-width:18rem;--tip-arrow:7px;--toc-width:13rem;--gloss-term:10rem;--stat-min:9.5rem;
   --slider-label:11rem;--slider-value:4.5rem;
   /* Space held for text that scripts change, so the layout below it stays put */
   --reserve-status:3rem;--reserve-info:5.2rem;--zoom-in-width:7.5rem;
@@ -122,12 +141,16 @@ try {
   --radius-xs:2px;--radius-sm:8px;--radius-md:10px;--radius-lg:12px;--radius-xl:16px;--radius-pill:999px;--radius-round:50%;
 
   /* Line widths, by role: dividers and panel edges; control borders; badges, the chain's line, particle rings and
-     the menu icon's bars; the focus ring; a selected item; the menu button's paper ring; the materials tiles' edge */
+     the menu icon's bars; the focus ring; a selected item; the menu button's paper ring; the materials tiles' edge;
+     a raised button's bottom edge */
   --line-rule:1px;--line-control:1.5px;--line-mark:2px;--line-focus:3px;--line-selected:3px;--ring-paper:3px;--line-tile:4px;
+  --line-key:4px;
   --focus-offset:2px;
 
-  /* Shadows */
+  /* Shadows: the menu button's paper ring; a raised button's drop shadow, none for a pressed or unavailable one, and
+     how far a pressed button drops */
   --shadow-ring:0 0 0 var(--ring-paper) var(--paper);
+  --shadow-key:0 2px 4px light-dark(rgb(0 0 0 / .12),rgb(0 0 0 / .5));--shadow-none:0 0 #0000;--key-sink:1px;
 
   /* Stacking */
   --z-menu:5;--z-notch:10;--z-tip:20;--z-fab:30;--z-pop:35;--z-skip:40;
@@ -244,7 +267,7 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:var(--target)
 .chap .n{color:var(--on-inverse);background:var(--inverse);flex:none;transform:translateY(calc(-1 * var(--space-half)))}
 
 /* Small muted interface text */
-figcaption,.fig-note,.why,.page-foot p,.run-num,.toc-h,.quiz h3,.zoom-view{font-family:var(--font-ui);font-size:var(--t-sm);color:var(--muted)}
+figcaption,.fig-note,.why,.page-foot p,.run-num,.toc-h,.quiz h3,.sources-dialog h3,.zoom-view{font-family:var(--font-ui);font-size:var(--t-sm);color:var(--muted)}
 figcaption,.fig-note,.why,.page-foot p{line-height:var(--lh-ui)}
 /* Text that explains a figure or reports a control's result */
 .zoom-cap,.status,.info,.quiz .fb{font-family:var(--font-ui);font-size:var(--t-md);line-height:var(--lh-ui)}
@@ -259,7 +282,7 @@ figcaption{font-size:var(--t-caption);font-style:italic;text-wrap:pretty;margin-
 .why{font-size:var(--t-md);max-width:62ch;text-wrap:pretty}
 /* Frames: every illustration, every quiz, and the side menu, which sets its own padding. Content inside a frame sits
    in an inset (below). */
-.fig-wide,.quiz,.toc-side,.toc-pop-bg{border-radius:var(--radius-lg);background:var(--panel);border:var(--line-rule) solid var(--rule);box-shadow:inset 0 1px 0 var(--shine),0 1px 3px var(--shade);background-image:linear-gradient(var(--sheen),transparent 8rem)}
+.fig-wide,.quiz,.toc-side,.toc-pop-bg,.sources-dialog{border-radius:var(--radius-lg);background:var(--panel);border:var(--line-rule) solid var(--rule);box-shadow:inset 0 1px 0 var(--shine),0 1px 3px var(--shade);background-image:linear-gradient(var(--sheen),transparent 8rem)}
 .fig-wide,.quiz{padding:var(--space-2)}
 .fig-note{margin:var(--space-half) 0 0}
 
@@ -325,8 +348,39 @@ dl.gloss dd{margin:0;color:var(--muted)}
 
 /* PAGE FOOTER: on the sections' band; the note and the theme switch sit side by side, the switch wrapping below the note
    when the row is too narrow for both */
-.page-foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4);padding-block:var(--space-6)}
-.page-foot p{flex:1 1 20rem;margin:0}
+.page-foot{display:flex;flex-wrap:wrap;align-items:end;gap:var(--space-2) var(--space-4);padding-block:var(--space-6)}
+.foot-text{flex:1 1 20rem;display:grid;gap:var(--space-1)}
+.page-foot p{margin:0}
+/* Links, and the button that opens the sources, as the gallery draws links: ink with a thin underline that thickens on
+   hover. The button sits in a sentence, so it takes none of a button's own look. */
+:is(.page-foot,.sources-dialog) :is(a,.link-button){color:var(--ink);text-decoration:underline;text-decoration-thickness:var(--line-rule);text-underline-offset:.2em}
+@media (hover:hover){:is(.page-foot,.sources-dialog) :is(a,.link-button):hover{text-decoration-thickness:var(--line-mark)}}
+.link-button{display:inline;min-height:0;padding:0;border:0;border-radius:var(--radius-xs);background:none;font:inherit;--key:var(--shadow-none)}
+
+/* Sources dialog: a panel over the dimmed page that grows out of "these sources" and draws back into it (the script
+   animates the panel; the backdrop eases in and out with .shown). The heading and the menu-style X stay at the top;
+   only the list below them scrolls, so no source slides under the X. */
+.sources-dialog{width:min(32rem,calc(100vw - 2 * var(--space-2)));max-height:calc(100dvh - 2 * var(--space-2));padding:0;color:var(--ink);font-family:var(--font-ui);line-height:var(--lh-ui);overflow:hidden}
+.sources-dialog[open]{display:flex;flex-direction:column}
+.sources-body{min-height:0;overflow:auto;padding:0 var(--space-3) var(--space-3)}
+.sources-dialog::backdrop{background:transparent;transition:background-color var(--dur-settle) var(--ease-out)}
+.sources-dialog.shown::backdrop{background:var(--scrim)}
+.sources-dialog .toc-fab{position:absolute;top:var(--space-2);right:var(--space-2);z-index:1}
+.sources-dialog h2{flex:none;font-size:var(--t-xl);font-weight:var(--weight-subhead);margin:0;padding:var(--space-3) calc(var(--fab) + var(--space-3)) var(--space-2) var(--space-3)}
+/* Each category: a small capital heading over a compact list; each source's note is muted beside its link */
+.sources-dialog h3{margin:var(--space-3) 0 var(--space-1)}
+.sources-body>h3:first-of-type{margin-top:0}
+/* No bullets: the category heading groups the sources. role="list" in the markup keeps them a list for screen readers,
+   since Safari drops the list role from a list without its markers. */
+.sources-list{display:grid;gap:var(--space-1);margin:0;padding:0;list-style:none;font-size:var(--t-sm)}
+.source-note{color:var(--muted)}
+/* A source's new-tab icon, drawn like the page's other line icons and sized to the text. It shares an unbreakable
+   span with the link's last word, so no line starts with the icon or with the colon after it. */
+.source-end{white-space:nowrap}
+.external{inline-size:.85em;block-size:.85em;margin-inline-start:.2em;vertical-align:-.05em;fill:none;stroke:currentColor;stroke-width:var(--stroke-line);stroke-linecap:round;stroke-linejoin:round}:root:has(.sources-dialog[open]){overflow:hidden}
+/* The back link's arrow, drawn like the theme switch's icons and sized to the text; the underline skips it */
+.back{display:inline-flex;align-items:center;gap:var(--space-half);padding-block:var(--space-half)}
+.back svg{inline-size:1.1em;block-size:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:var(--stroke-line);stroke-linecap:round;stroke-linejoin:round}
 
 /* THEME SWITCH: a sliding thumb over native radios, which stay focusable though visually hidden, so arrow keys and
    announcements come from the browser. The script removes the hidden attribute, since the switch needs it to work. */
@@ -349,19 +403,23 @@ dl.gloss dd{margin:0;color:var(--muted)}
 
 /* Buttons, and the chapters link, which looks like one */
 button,.skip{font-family:var(--font-ui);font-size:var(--t-md);font-weight:var(--weight-semibold);line-height:var(--lh-snug);color:var(--ink);border:var(--line-control) solid var(--ink);border-radius:var(--radius-pill);padding:var(--space-1) var(--space-2);min-height:var(--target)}
-button{background:transparent;cursor:pointer}
+/* Raised, so a button reads as a key to press: a thicker bottom edge and a drop shadow, kept in --key so a demo's
+   main action can add its outline beside it. Pressed or chosen, it sinks: the shadow goes and the button drops
+   --key-sink, its text staying where it sits in the button. */
+button{background:transparent;cursor:pointer;border-bottom-width:var(--line-key);--key:var(--shadow-key);box-shadow:var(--key)}
 button[aria-pressed="true"]{background:var(--pressed-fill);color:var(--pressed-text);border-color:var(--pressed-edge);forced-color-adjust:var(--pressed-adjust)}
-button[aria-disabled="true"]{opacity:var(--o-disabled);cursor:default}
+button:not(.link-button):is([aria-pressed="true"],:active:not([aria-disabled="true"])),.quiz .opts button:is(.right,.wrong){translate:0 var(--key-sink);--key:var(--shadow-none)}
+button[aria-disabled="true"]{opacity:var(--o-disabled);cursor:default;--key:var(--shadow-none)}
 /* Hover and press feedback: colors ease over --dur-quick; the hover tint appears only where a pointer can hover, and never on an unavailable or pressed button or on the current menu link. A runaway step's title takes none of its own: the whole step tints instead. */
 button,a{transition:background-color var(--dur-quick) var(--ease-out),color var(--dur-quick) var(--ease-out),border-color var(--dur-quick) var(--ease-out),box-shadow var(--dur-quick) var(--ease-out)}
 @media (hover:hover){
-  button:not([aria-disabled="true"],[aria-pressed="true"],.toc-fab,.step):hover,.toc-list a:not([aria-current]):hover{background-color:var(--hover-fill)}
+  button:not([aria-disabled="true"],[aria-pressed="true"],.toc-fab,.step,.link-button):hover,.toc-list a:not([aria-current]):hover{background-color:var(--hover-fill)}
   .toc-fab:hover{background-color:var(--hover-fill-inverse)}
   .toc-list a:hover{color:var(--ink)}
 }
 .controls{display:flex;flex-wrap:wrap;gap:var(--space-1);margin:var(--space-2) 0 0}
 /* A demo's main forward action carries a heavier outline, drawn inside the border so the button keeps its size; the others in its row take the lighter control edge. Unfilled, since a filled button means pressed */
-.controls button.primary{box-shadow:inset 0 0 0 var(--line-rule) var(--ink)}
+.controls button.primary{box-shadow:inset 0 0 0 var(--line-rule) var(--ink),var(--key)}
 .controls:has(.primary) button:not(.primary){border-color:var(--control-edge)}
 .status{margin:var(--space-2) 0 0;min-height:var(--reserve-status)}
 .slider{display:grid;grid-template-columns:minmax(0,var(--slider-label)) minmax(0,1fr) var(--slider-value);gap:var(--space-2);align-items:center;font-family:var(--font-ui);font-size:var(--t-md);line-height:var(--lh-snug);margin:var(--space-1) 0}
@@ -386,16 +444,17 @@ button,a{transition:background-color var(--dur-quick) var(--ease-out),color var(
 .legend [data-hl="an"]{--swatch-color:var(--an)}
 .legend [data-hl="li"]{--swatch-color:var(--li)}
 .legend [data-hl="el"]{--swatch-color:var(--el)}
-.legend [data-hl="ely"]{--swatch-color:var(--ely)}
+.legend [data-hl="ely"]{--swatch-color:var(--ely-strong)}
 .legend [data-hl="gas"]{--swatch-color:var(--gas)}
 .legend [data-hl="ely"] i{border:var(--line-rule) solid var(--control-edge)}
 /* Every material paint the color key dims in the first illustration, and the ones each key lights. The separator has
    no key, so any key dims it; the graphite's sheet lines light with the anode. */
 #hero svg :is(.f-cath,.f-cath-soft,.f-an,.f-an-soft,.sheet-line,.f-li,.f-li-soft,.s-li,.f-ely,.f-sep,.f-gas,.f-gas-soft,.f-sei,.f-el,.s-gas,.s-sei){
-  transition:opacity var(--dur-settle) var(--ease-out);
+  transition:opacity var(--dur-settle) var(--ease-out),fill var(--dur-settle) var(--ease-out);
   body[data-hl] &{opacity:var(--o-dim)}
   body[data-hl="cath"] &:is(.f-cath,.f-cath-soft),body[data-hl="an"] &:is(.f-an,.f-an-soft,.sheet-line),body[data-hl="li"] &:is(.f-li,.f-li-soft,.s-li),
   body[data-hl="el"] &.f-el,body[data-hl="ely"] &.f-ely,body[data-hl="gas"] &:is(.f-gas,.f-gas-soft,.s-gas,.f-sei,.s-sei){opacity:1}
+  body[data-hl="ely"] &.f-ely{fill:var(--ely-strong)}
 }
 
 /* Glossary terms and their tooltip */
@@ -404,6 +463,9 @@ button,a{transition:background-color var(--dur-quick) var(--ease-out),color var(
 #tip{position:absolute;z-index:var(--z-tip);max-width:var(--tip-width);background:var(--inverse);color:var(--on-inverse);font-family:var(--font-ui);font-size:var(--t-sm);line-height:var(--lh-ui);padding:var(--space-1) var(--space-2);border-radius:var(--radius-md);opacity:0;visibility:hidden;transform:translateY(var(--space-half));transition:opacity var(--dur-quick) var(--ease-out),transform var(--dur-quick) var(--ease-out),visibility 0s var(--dur-quick);left:0;top:0}
 /* The tooltip settles into place as it fades in, and sinks back as it fades out */
 #tip.on{opacity:1;visibility:visible;transform:none;transition:opacity var(--dur-quick) var(--ease-out),transform var(--dur-quick) var(--ease-out)}
+/* The arrow points at the term from whichever side the tooltip sits on; the script sets --tip-arrow-x over the term */
+#tip::after{content:"";position:absolute;top:100%;left:var(--tip-arrow-x,50%);width:calc(2 * var(--tip-arrow));height:var(--tip-arrow);margin-left:calc(-1 * var(--tip-arrow));background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
+#tip.below::after{top:auto;bottom:100%;clip-path:polygon(50% 0,100% 100%,0 100%)}
 #tip b{display:block;margin-bottom:var(--space-half);font-weight:var(--weight-semibold)}
 
 /* Zoom: the script sets each scene's --zoom-start (its size inside the previous scene's dashed box) and --zoom-past (the size at which its own dashed box fills the stage) */
@@ -455,6 +517,13 @@ button,a{transition:background-color var(--dur-quick) var(--ease-out),color var(
 .stack .layer.sel .shape,.stack rect.layer.sel{stroke:var(--ink);stroke-width:var(--line-selected)}
 .info{margin-top:var(--space-2);min-height:var(--reserve-info)}
 .info b{display:block;font-size:var(--t-lg);font-weight:var(--weight-semibold);margin-bottom:var(--space-half)}
+
+/* Charging illustration: the branch carrying the electrons keeps its solid wire and ink outline; the idle one turns
+   dashed and muted, its label staying readable */
+.circuit :is(path,rect,text){transition:stroke var(--dur-settle) var(--ease-out),fill var(--dur-settle) var(--ease-out)}
+.circuit:not(.on) path{stroke-width:var(--stroke-fine);stroke-dasharray:var(--dash-sm)}
+.circuit:not(.on) rect{stroke:var(--muted);stroke-dasharray:var(--dash-sm)}
+.circuit:not(.on) text{fill:var(--muted);font-weight:var(--weight-regular)}
 
 /* Grain simulator */
 #sim-g{transition:transform var(--dur-grain) var(--ease-out)}
@@ -529,7 +598,7 @@ button,a{transition:background-color var(--dur-quick) var(--ease-out),color var(
    smaller with added spacing, the kicker convention, so they read as signposts rather than text. */
 /* "Chapters" names the menu in the heading face; the quiz's kicker and the step line stay in the interface face */
 .toc-h{font-family:var(--font-heading)}
-.toc-h,.quiz h3,.run-num{font-size:var(--t-xs);font-weight:var(--weight-semibold);line-height:var(--lh-snug);letter-spacing:var(--tracking-kicker);text-transform:uppercase}
+.toc-h,.quiz h3,.sources-dialog h3,.run-num{font-size:var(--t-xs);font-weight:var(--weight-semibold);line-height:var(--lh-snug);letter-spacing:var(--tracking-kicker);text-transform:uppercase}
 .toc-h,.quiz h3{margin:0 0 var(--space-1)}
 .toc-list{list-style:none;margin:0;padding:0}
 .toc-list a{display:flex;gap:var(--space-1);align-items:center;padding:var(--space-1);border-radius:var(--radius-sm);color:var(--muted);text-decoration:none;font-family:var(--font-ui);font-size:var(--t-sm);line-height:var(--lh-snug)}
@@ -565,7 +634,7 @@ button,a{transition:background-color var(--dur-quick) var(--ease-out),color var(
 .toc-pop{position:fixed;inset:calc(var(--safe-top) + var(--space-2)) calc(var(--safe-right) + var(--space-2)) auto calc(var(--safe-left) + var(--space-2));margin:0;width:auto;max-width:none;max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 2 * var(--space-2));padding:0;border:0;background:none;color:var(--ink);overflow:visible;z-index:var(--z-pop)}
 .toc-pop[open]{display:flex;flex-direction:column}
 /* Focus rests on the panel itself when a tap opens it; the panel is not a control, so it shows no ring */
-.toc-pop:focus{outline:none}
+:is(.toc-pop,.sources-dialog):focus{outline:none}
 /* The panel's surface, a layer of its own so the script can grow it from the button without moving the close button */
 .toc-pop-bg{position:absolute;inset:0;transform-origin:top right}
 .toc-pop-head{position:relative;display:flex;align-items:center;min-height:var(--fab);padding:0 var(--fab) 0 var(--space-2)}
@@ -579,9 +648,9 @@ button,a{transition:background-color var(--dur-quick) var(--ease-out),color var(
 .toc-pop .toc-fab{position:absolute;top:0;right:0}
 /* The menu icon's three bars turn into an X while the menu is open */
 .toc-pop .toc-fab span{transition:transform var(--dur-settle) var(--ease-in-out),opacity var(--dur-settle) var(--ease-in-out)}
-.toc-pop.x .toc-fab span:first-child{transform:translateY(calc(var(--line-mark) + var(--space-half))) rotate(45deg)}
-.toc-pop.x .toc-fab span:nth-child(2){opacity:0}
-.toc-pop.x .toc-fab span:last-child{transform:translateY(calc(-1 * (var(--line-mark) + var(--space-half)))) rotate(-45deg)}
+:is(.toc-pop.x,.sources-dialog) .toc-fab span:first-child{transform:translateY(calc(var(--line-mark) + var(--space-half))) rotate(45deg)}
+:is(.toc-pop.x,.sources-dialog) .toc-fab span:nth-child(2){opacity:0}
+:is(.toc-pop.x,.sources-dialog) .toc-fab span:last-child{transform:translateY(calc(-1 * (var(--line-mark) + var(--space-half)))) rotate(-45deg)}
 /* On phones a tap on the backdrop closes the panel */
 .toc-pop::backdrop{background:transparent;transition:background-color var(--dur-settle) var(--ease-out)}
 /* Phones open the panel as a modal over a dimmed, locked page; wider screens leave the page usable beside it */
@@ -611,7 +680,7 @@ button[aria-pressed="true"]:focus-visible{outline-color:var(--pressed-focus)}
 /* Clears the paper ring drawn by the box-shadow */
 .toc-fab:focus-visible{outline-offset:var(--ring-paper)}
 /* The menu button takes focus back when the panel closes; after a tap or click it shows no ring until a key is pressed */
-.toc-fab.quiet:focus-visible{outline:none}
+:is(.toc-fab,.link-button).quiet:focus-visible{outline:none}
 
 @media (max-width:560px){
 dl.gloss{grid-template-columns:1fr}
@@ -662,7 +731,8 @@ main figure:not(.fig-wide) figcaption{padding-inline:var(--page-inset)}
 <img src="trackpad-700.webp" srcset="trackpad-700.webp 700w, trackpad-1400.webp 1400w" sizes="(max-width:600px) 100vw, 46rem" width="1400" height="335" alt="A silver and white trackpad seen edge-on, lying on a dark desk. Its bottom bulges down in a long curve, so it rests on the middle of the bulge and its ends lift off the desk. A dark gap has opened between its top surface and its frame.">
 <figcaption>The trackpad that inspired this page</figcaption>
 </figure>
-<p>This next diagram gives you an overview of some of the key parts of a lithium-ion battery. Click or tap a button to see its part highlighted. Then keep reading to learn about the details.</p>
+<p>Want to learn more? This page breaks down the science of it starting from basic building blocks (atoms) all the way to how pressing or bending a swollen battery just the wrong way could lead to a chain reaction and self-sustaining fire. Along the way I’ve included interactive illustrations. If you see a button, click it!</p>
+<p>This next diagram gives you an overview of some of the key parts of a lithium-ion battery, before and after the swelling happens. Click or tap a button to see its part highlighted. Then keep reading to dig into the details.</p>
 <figure id="hero" class="fig-wide">
 <svg viewBox="0 11 720 451" role="img" aria-labelledby="hero-t">
 <title id="hero-t">A battery pouch drawn twice: flat when new, and puffed up with gas bubbles when old</title>
@@ -731,13 +801,13 @@ main figure:not(.fig-wide) figcaption{padding-inline:var(--page-inset)}
 <button data-hl="ely" aria-pressed="false"><i></i>Electrolyte</button>
 <button data-hl="gas" aria-pressed="false"><i></i>Gas and crust</button>
 </div>
-<figcaption>In the new battery, lithium (red) and electrons sit in the graphite under a thin crust. Years later, the crust has grown thick, some lithium is stuck in it, and bubbles of gas have collected. A lithium ion is about 0.15 nanometers across, so nearly half a million of them side by side would span the width of a human hair.</figcaption>
+<figcaption>In the new battery, lithium and electrons sit in the graphite under a thin crust. Years later, the crust has grown thick, some lithium is stuck in it, and bubbles of gas have collected. A lithium ion is about 0.15 nanometers across, so nearly half a million of them side by side would span the width of a human hair.</figcaption>
 </figure>
 </header>
 
 
-<section id="atoms" data-toc="Atoms, electrons, and ions">
-<h2 class="chap"><span class="n" aria-hidden="true">1</span><span class="sr-only">Chapter 1: </span>Atoms, electrons, and ions</h2>
+<section id="atoms" data-toc="What are ions?">
+<h2 class="chap"><span class="n" aria-hidden="true">1</span><span class="sr-only">Chapter 1: </span>What ions are, starting from atoms</h2>
 <p>Everything is made of atoms. Each atom has a heavy center, the nucleus, with a positive charge. Much lighter electrons surround it, each with a negative charge. Opposite charges attract, and that pull holds the atom together.</p>
 <p>Electrons can also move from atom to atom. In a copper wire they flow through the metal like water through a pipe, and that flow is electricity.</p>
 <p>Some atoms hold their outermost electron loosely. An atom that loses one has more positive charge than negative, and it becomes an ion.</p>
@@ -774,9 +844,9 @@ main figure:not(.fig-wide) figcaption{padding-inline:var(--page-inset)}
 <div class="quiz" hidden data-q="0"></div>
 </section>
 
-<section id="materials" data-toc="The materials">
-<h2 class="chap"><span class="n" aria-hidden="true">2</span><span class="sr-only">Chapter 2: </span>The materials</h2>
-<p>A lithium-ion battery is made of a handful of materials. Batteries labeled “lithium polymer” or “Li-Po” are lithium-ion batteries in a soft pouch, so they work the same way.</p>
+<section id="materials" data-toc="What’s inside a battery?">
+<h2 class="chap"><span class="n" aria-hidden="true">2</span><span class="sr-only">Chapter 2: </span>The materials inside a battery</h2>
+<p>A lithium-ion battery is made of a handful of materials.</p>
 <div class="cast">
 
 <div class="who">
@@ -890,14 +960,26 @@ main figure:not(.fig-wide) figcaption{padding-inline:var(--page-inset)}
 
 <section id="how-it-works" data-toc="What charging does">
 <h2 class="chap"><span class="n" aria-hidden="true">4</span><span class="sr-only">Chapter 4: </span>What charging does</h2>
-<p>Charging moves lithium from the metal oxide into the graphite. Each lithium <em>ion</em> travels through the liquid and the separator, while its <em>electron</em> goes the long way, through the charger’s wire, and ends up in the graphite too. Using the battery runs the same trip in reverse: the lithium returns to the metal oxide, and its electrons flow through your device on the way, powering it.</p>
+<p>Charging moves lithium from the metal oxide into the graphite. Each lithium ion travels through the liquid and the separator, while its electron goes the long way, through the charger’s wire, and ends up in the graphite too. Using the battery runs the same trip in reverse: the lithium returns to the metal oxide, and its electrons flow through your device on the way, powering it.</p>
 <figure class="fig-wide">
-<svg viewBox="0 12 680 375" role="img" aria-labelledby="anim-t">
-<title id="anim-t">Animated battery: lithium ions travel between cathode and anode through the electrolyte while electrons travel through the outside wire</title>
-<path id="wire" d="M582,96 L582,46 L98,46 L98,96" class="f-none s-muted stroke-wire"/>
+<svg viewBox="0 -68 680 455" role="img" aria-labelledby="anim-t">
+<title id="anim-t">Animated battery wired to a device and a charger: lithium ions travel between cathode and anode through the electrolyte while electrons travel through the outside wire, through the device when it is in use and through the charger when charging</title>
+<!-- Two branches across the battery's terminals, each a full loop the electrons follow; the idle one is dashed and muted -->
+<g class="circuit" id="branch-charger">
+<path id="wire-charger" d="M582,96 L582,-34 L98,-34 L98,96" class="f-none s-muted stroke-wire"/>
+</g>
+<g class="circuit on" id="branch-device">
+<path id="wire-device" d="M582,96 L582,46 L98,46 L98,96" class="f-none s-muted stroke-wire"/>
+</g>
 <g id="elecs"></g>
+<g class="circuit" id="box-charger">
+<rect x="180" y="-56" width="320" height="44" rx="8" class="f-casing s-ink stroke-line"/>
+<text id="chgt" x="340" y="-29" text-anchor="middle" class="lbl">Charger</text>
+</g>
+<g class="circuit on" id="box-device">
 <rect x="180" y="24" width="320" height="44" rx="8" class="f-casing s-ink stroke-line"/>
 <text id="devt" x="340" y="51" text-anchor="middle" class="lbl">Device</text>
+</g>
 <rect x="64" y="96" width="552" height="210" rx="10" class="f-ely"/>
 <rect x="66" y="104" width="14" height="194" rx="2" class="f-al"/>
 <rect x="600" y="104" width="14" height="194" rx="2" class="f-cu"/>
@@ -913,9 +995,9 @@ main figure:not(.fig-wide) figcaption{padding-inline:var(--page-inset)}
 <text x="516" y="324" text-anchor="middle" class="lbl">Anode (graphite)</text>
 <!-- The charge level: the script fills the bar and writes the percentage as the battery charges or drains -->
 <g id="anim-level" hidden><text x="84" y="366" class="lbl">Charge</text><rect x="170" y="352" width="340" height="18" rx="9" class="f-casing s-ink stroke-fine"/><rect id="anim-fill" x="173" y="355" width="167" height="12" rx="6" class="f-ink"/><text id="anim-pct" x="526" y="366" class="lbl-s lbl-m">50%</text></g>
-<!-- Terminal signs: the cathode side is positive, the anode side negative -->
-<circle cx="58" cy="46" r="16" class="f-casing s-ink stroke-line"/><text x="58" y="53.5" text-anchor="middle" class="lbl-sign">+</text>
-<circle cx="622" cy="46" r="16" class="f-casing s-ink stroke-line"/><text x="622" y="53.5" text-anchor="middle" class="lbl-sign">−</text>
+<!-- Terminal signs, beside the battery's own leads: the cathode side is positive, the anode side negative -->
+<circle cx="58" cy="74" r="16" class="f-casing s-ink stroke-line"/><text x="58" y="81.5" text-anchor="middle" class="lbl-sign">+</text>
+<circle cx="622" cy="74" r="16" class="f-casing s-ink stroke-line"/><text x="622" y="81.5" text-anchor="middle" class="lbl-sign">−</text>
 </svg>
 <div class="controls" id="anim-ctl" role="group" aria-label="Battery animation controls" hidden>
 <button id="b-dis">Use the device</button>
@@ -929,7 +1011,7 @@ main figure:not(.fig-wide) figcaption{padding-inline:var(--page-inset)}
 <div class="quiz" hidden data-q="3"></div>
 </section>
 
-<section id="zoom" data-toc="Zoom in to where it happens">
+<section id="zoom" data-toc="Zoom in">
 <h2 class="chap"><span class="n" aria-hidden="true">5</span><span class="sr-only">Chapter 5: </span>Zoom in to where it happens</h2>
 <p>Everything that puffs up a battery happens at sizes far too small to see. Click or tap Zoom in to step down through those sizes, from a whole gadget to a single lithium ion.</p>
 <figure class="fig-wide">
@@ -1060,8 +1142,8 @@ main figure:not(.fig-wide) figcaption{padding-inline:var(--page-inset)}
 </figure>
 </section>
 
-<section id="sei" data-toc="The SEI crust">
-<h2 class="chap"><span class="n" aria-hidden="true">6</span><span class="sr-only">Chapter 6: </span>The SEI crust and where the gas comes from</h2>
+<section id="sei" data-toc="How the gas forms">
+<h2 class="chap"><span class="n" aria-hidden="true">6</span><span class="sr-only">Chapter 6: </span>How the gas forms, starting with the SEI crust</h2>
 <p>A charged battery’s graphite is crowded with electrons. Where the graphite touches the liquid, some of those electrons leak into it and break the liquid’s molecules apart.</p>
 <p>The broken-down pieces settle on the graphite as a thin, solid crust. Once the graphite is covered, the breakdown almost stops, because electrons can’t get through the crust to reach the liquid. Lithium ions can: they hop through it, so the battery keeps working. Chemists call this crust the SEI, short for solid electrolyte interphase. It is a few tens of nanometers thick, over a thousand times thinner than a hair.</p>
 <p>So new crust grows wherever bare graphite touches the liquid, and stops once the graphite is covered. Manufacturers use this on purpose: the battery’s first charge, at the factory, grows the first crust. That charge also makes gas, which they remove before sealing the pouch shut.</p>
@@ -1140,8 +1222,8 @@ main figure:not(.fig-wide) figcaption{padding-inline:var(--page-inset)}
 <div class="quiz" hidden data-q="4"></div>
 </section>
 
-<section id="bulging" data-toc="Why the gas makes it bulge">
-<h2 class="chap"><span class="n" aria-hidden="true">7</span><span class="sr-only">Chapter 7: </span>Why the gas makes it bulge</h2>
+<section id="bulging" data-toc="Why it bulges">
+<h2 class="chap"><span class="n" aria-hidden="true">7</span><span class="sr-only">Chapter 7: </span>Why the gas makes a pouch bulge</h2>
 <p>Gas takes up far more room than the liquid it came from. Many batteries with a rigid metal case, like the cylinders in power tools, hold that gas under pressure, and a built-in vent lets it out if the pressure gets too high.</p>
 <p>Thin gadgets have no room for cylinders, so they use pouch cells. A pouch has no vent and no rigid walls, so it inflates like a balloon. Inside a thin device, the battery is often squeezed between rigid parts such as a glass screen and a metal case. As it swells, it pushes them apart and can bend or split the case. Repair technicians call swollen pouches “spicy pillows.”</p>
 <figure class="fig-wide">
@@ -1166,8 +1248,8 @@ main figure:not(.fig-wide) figcaption{padding-inline:var(--page-inset)}
 <div class="quiz" hidden data-q="6"></div>
 </section>
 
-<section id="charge-and-heat" data-toc="Full charge and heat">
-<h2 class="chap"><span class="n" aria-hidden="true">8</span><span class="sr-only">Chapter 8: </span>How full charge and heat speed up aging</h2>
+<section id="charge-and-heat" data-toc="What makes it happen faster?">
+<h2 class="chap"><span class="n" aria-hidden="true">8</span><span class="sr-only">Chapter 8: </span>How full charge and heat make it happen faster</h2>
 <p>The gas-making reactions at both electrodes run slowly all the time, even in a battery sitting unused. Two conditions speed them up, and together their effects multiply.</p>
 <p><strong>A high charge level.</strong> At 100%, the graphite is at its most crowded with electrons, and the metal oxide is at its most short of them, so both break down the liquid fastest. The lower the charge, the slower the aging. Battery makers still recommend storing batteries about half full, because a battery stored empty can drain too far to recover.</p>
 <p><strong>Heat.</strong> Almost every chemical reaction runs faster when it is warmer, because molecules move faster and collide harder. A battery next to a computer’s warm vent, at 35°C (95°F), ages noticeably faster than one at a room temperature of 25°C (77°F).</p>
@@ -1208,8 +1290,8 @@ main figure:not(.fig-wide) figcaption{padding-inline:var(--page-inset)}
 <div class="quiz" hidden data-q="5"></div>
 </section>
 
-<section id="danger" data-toc="What the swelling puts at risk">
-<h2 class="chap"><span class="n" aria-hidden="true">9</span><span class="sr-only">Chapter 9: </span>Why a swollen battery still works, and what the swelling puts at risk</h2>
+<section id="danger" data-toc="Self-sustaining fires">
+<h2 class="chap"><span class="n" aria-hidden="true">9</span><span class="sr-only">Chapter 9: </span>Why a swollen battery still works, and how damage can lead to a self-sustaining fire</h2>
 <p>The gas doesn’t stop the battery from working. The anode, cathode, and liquid all keep doing their jobs, just with less lithium than when new. Many small gadgets draw so little power that a battery missing a good part of its capacity still runs them.</p>
 <p>Only the separator, a plastic film thinner than paper, keeps the anode and cathode apart. Swelling strains the layers and makes the battery easier to puncture. If something presses, bends, or punctures it and damages the separator, a chain reaction called thermal runaway can start. Each step makes heat that helps trigger the next. In a real battery the steps overlap, and the temperatures vary with the design. Charging a swollen battery makes this worse: it adds energy for a short circuit to release, and it drives more of the reactions that make gas.</p>
 <p id="run-intro" hidden>Click or tap Next step to follow a damaged battery into thermal runaway, one step at a time.</p>
@@ -1243,8 +1325,8 @@ main figure:not(.fig-wide) figcaption{padding-inline:var(--page-inset)}
 <div class="quiz" hidden data-q="7"></div>
 </section>
 
-<section id="in-practice" data-toc="What this means in practice">
-<h2 class="chap"><span class="n" aria-hidden="true">10</span><span class="sr-only">Chapter 10: </span>What this means in practice</h2>
+<section id="in-practice" data-toc="What to do about it">
+<h2 class="chap"><span class="n" aria-hidden="true">10</span><span class="sr-only">Chapter 10: </span>What to do about a swollen battery, and how to protect a healthy one</h2>
 <h3>For a swollen battery</h3>
 <p>General guidance only. For a specific device, follow its maker’s instructions and your local fire service.</p>
 <ul class="takeaways">
@@ -1270,6 +1352,7 @@ main figure:not(.fig-wide) figcaption{padding-inline:var(--page-inset)}
 <dt data-term="nucleus">Nucleus</dt><dd id="def-nucleus">The heavy, positively charged center of an atom.</dd>
 <dt data-term="electron">Electron</dt><dd id="def-electron">A tiny, negatively charged particle. In wires, electricity is a flow of electrons.</dd>
 <dt data-term="ion">Ion</dt><dd id="def-ion">An atom that has lost or gained electrons, so it carries an electric charge.</dd>
+<dt data-term="lithium ion">Lithium ion</dt><dd id="def-lithium-ion-particle">A lithium atom missing its outer electron, so it has one more positive charge than negative. It is the particle that moves between the electrodes as the battery charges and drains.</dd>
 <dt data-term="lithium">Lithium</dt><dd id="def-lithium">The lightest metal. It gives up one electron easily, which is why batteries use it.</dd>
 <dt data-term="electrode">Electrode</dt><dd id="def-electrode">A solid surface where electricity enters or leaves and chemical changes happen. A battery has two.</dd>
 <dt data-term="anode">Anode</dt><dd id="def-anode">The negative electrode, made of graphite. It stores lithium when the battery is charged.</dd>
@@ -1279,6 +1362,8 @@ main figure:not(.fig-wide) figcaption{padding-inline:var(--page-inset)}
 <dt data-term="electrolyte">Electrolyte</dt><dd id="def-electrolyte">The liquid that carries ions, but not electrons, between the two electrodes.</dd>
 <dt data-term="organic solvent">Organic solvent</dt><dd id="def-organic-solvent">A carbon-based liquid that dissolves things. In batteries, it’s flammable and one source of gas.</dd>
 <dt data-term="separator">Separator</dt><dd id="def-separator">A thin plastic film full of tiny holes that keeps the two electrodes from touching.</dd>
+<dt data-term="micrometer" data-unit="µm">Micrometer (µm)</dt><dd id="def-micrometer">A millionth of a meter, or a thousandth of a millimeter. A human hair is about 70 µm wide.</dd>
+<dt data-term="nanometer" data-unit="nm">Nanometer (nm)</dt><dd id="def-nanometer">A billionth of a meter, or a thousandth of a micrometer. A lithium ion is about 0.15 nm across.</dd>
 <dt data-term="SEI">SEI</dt><dd id="def-sei">Solid electrolyte interphase: a very thin protective crust on the graphite, made from broken-down electrolyte. Lithium ions can pass through it; electrons can’t.</dd>
 <dt data-term="lithium-ion battery">Lithium-ion battery</dt><dd id="def-lithium-ion">A rechargeable battery that stores lithium as ions inside graphite and a metal oxide.</dd>
 <dt data-term="pouch cell">Pouch cell</dt><dd id="def-pouch-cell">A battery sealed in a soft foil bag instead of a rigid metal can.</dd>
@@ -1294,7 +1379,11 @@ main figure:not(.fig-wide) figcaption{padding-inline:var(--page-inset)}
 </nav>
 <dialog class="toc-pop" id="toc-sheet" aria-labelledby="toc-sheet-h" tabindex="-1"><div class="toc-pop-bg"></div><div class="toc-pop-head"><p class="toc-h" id="toc-sheet-h">Chapters</p><button class="toc-fab" id="toc-close" aria-label="Close the chapter menu"><span></span><span></span><span></span></button></div><div class="toc-pop-body"><div class="toc-goo" aria-hidden="true"><span></span><span></span></div><ol class="toc-list" id="toc-sheet-list"></ol></div></dialog>
 <footer class="page-foot">
+<div class="foot-text">
 <p>The chemistry here is simplified for clarity. Temperatures and rates are approximate and vary with battery chemistry and design.</p>
+<p>This page was created with the assistance of Claude Opus using <button type="button" class="link-button" id="sources-btn" aria-haspopup="dialog" hidden>these sources</button><span id="sources-plain">these sources</span> for the information.</p>
+<p><a class="back" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Go back to the AI Playground</a></p>
+</div>
 <!-- Icons: a sun, a crescent moon, and a monitor -->
 <div class="theme-switch" role="radiogroup" aria-label="Theme" hidden><div class="theme-track">
 <label class="theme-option"><input class="sr-only" type="radio" name="theme" value="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="sr-only">Light</span></label>
@@ -1302,12 +1391,90 @@ main figure:not(.fig-wide) figcaption{padding-inline:var(--page-inset)}
 <label class="theme-option"><input class="sr-only" type="radio" name="theme" value="system"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span class="sr-only">System</span></label>
 </div></div>
 </footer>
+<dialog class="sources-dialog" id="sources" aria-labelledby="sources-h" tabindex="-1">
+<button type="button" class="toc-fab" id="sources-x" aria-label="Close the sources"><span></span><span></span><span></span></button>
+<h2 id="sources-h">Sources</h2>
+<div class="sources-body">
+<!-- Each source marks its parts for styling: author, title (a page or work), publisher (a site or organization),
+     venue (a journal), year, and a note on what it backs up on this page -->
+<h3>Lithium and ions</h3>
+<ul class="sources-list" role="list">
+<li class="source"><a href="https://nobelprize.org/prizes/chemistry/2019/press-release/"><cite class="source-title">Nobel Prize in Chemistry 2019</cite>, <span class="source-publisher">press release</span></a>: <span class="source-note">lithium ions moving between the electrodes</span></li>
+<li class="source"><a href="https://periodic-table.rsc.org/element/3/lithium"><span class="source-publisher">RSC Periodic Table</span>: <cite class="source-title">Lithium</cite></a>: <span class="source-note">lithium as the lightest metal</span></li>
+<li class="source"><a href="https://en.wikipedia.org/wiki/Lithium"><span class="source-publisher">Wikipedia</span>: <cite class="source-title">Lithium</cite></a>: <span class="source-note">how easily lithium gives up its outer electron</span></li>
+<li class="source"><a href="https://www.chm.bris.ac.uk/~paulmay/webprojects2000/atrim/lithium.htm"><span class="source-publisher">University of Bristol</span>: <cite class="source-title">Lithium</cite></a>: <span class="source-note">the size of a lithium ion</span></li>
+</ul>
+<h3>The liquid inside</h3>
+<ul class="sources-list" role="list">
+<li class="source"><a href="https://link.springer.com/content/pdf/10.1007/s00706-023-03163-3.pdf"><span class="source-author">Šimek et al.</span>, <cite class="source-venue">Monatshefte für Chemie</cite>, <span class="source-year">2024</span></a>: <span class="source-note">the lithium salt, the solvents and the metal foils</span></li>
+<li class="source"><a href="https://link.springer.com/content/pdf/10.1007/s40820-023-01220-4.pdf"><span class="source-author">Ji and Kim</span>, <cite class="source-venue">Nano-Micro Letters</cite>, <span class="source-year">2024</span></a>: <span class="source-note">why the liquid can’t be water</span></li>
+</ul>
+<h3>Graphite</h3>
+<ul class="sources-list" role="list">
+<li class="source"><a href="https://arxiv.org/pdf/1108.0846"><span class="source-author">Sethuraman et al.</span>, <cite class="source-venue">Journal of Power Sources</cite>, <span class="source-year">2010</span></a>: <span class="source-note">how far the sheets spread apart</span></li>
+<li class="source"><a href="https://arxiv.org/pdf/1410.5632"><span class="source-author">Hazrati et al.</span>, <cite class="source-venue">arXiv</cite></a>: <span class="source-note">the spacing in fully charged graphite</span></li>
+<li class="source"><a href="https://fis-portal.uni-giessen.de/converis/portal/detail/Publication/123721604?lang=en_GB"><span class="source-author">Schweidler et al.</span>, <cite class="source-venue">Journal of Physical Chemistry C</cite>, <span class="source-year">2018</span></a>: <span class="source-note">how much a graphite grain grows</span></li>
+<li class="source"><a href="https://discovery-pp.ucl.ac.uk/10118813/1/Michael_2021_J._Electrochem._Soc._168_010507.pdf"><span class="source-author">Michael et al.</span>, <cite class="source-venue">Journal of the Electrochemical Society</cite>, <span class="source-year">2021</span></a>: <span class="source-note">how much graphite swells in a real electrode</span></li>
+</ul>
+<h3>The SEI crust</h3>
+<ul class="sources-list" role="list">
+<li class="source"><a href="https://boisestate.edu/coen-eeml/wp-content/uploads/sites/705/2022/12/smll.202105292.pdf"><span class="source-author">Zhu et al.</span>, <cite class="source-venue">Small</cite>, <span class="source-year">2021</span></a>: <span class="source-note">how the crust forms on graphite</span></li>
+<li class="source"><a href="https://www.osti.gov/pages/servlets/purl/1879455"><span class="source-author">McShane et al.</span>, <span class="source-publisher">OSTI</span></a>: <span class="source-note">the gases from the first charge</span></li>
+<li class="source"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9792388"><span class="source-author">Zhang et al.</span>, <cite class="source-venue">iScience</cite>, <span class="source-year">2022</span></a>: <span class="source-note">how thick the crust is</span></li>
+</ul>
+<h3>Gas and swelling</h3>
+<ul class="sources-list" role="list">
+<li class="source"><a href="https://www.frontiersin.org/articles/10.3389/fceng.2022.828375"><span class="source-author">Aalund, Endreddy and Pecht</span>, <cite class="source-venue">Frontiers in Chemical Engineering</cite>, <span class="source-year">2022</span></a>: <span class="source-note">why pouches swell, and how heat and full charge speed it up</span></li>
+<li class="source"><a href="https://eprints.soton.ac.uk/441348/1/A_review_of_gas_evolution_in_lithium_ion_batteries.pdf"><span class="source-author">Rowden and Garcia-Araez</span>, <cite class="source-venue">Energy Reports</cite>, <span class="source-year">2020</span></a>: <span class="source-note">which gases form, and how they burn</span></li>
+<li class="source"><a href="https://discovery.ucl.ac.uk/10041857/1/Finegan_et_al-2018-Advanced_Science.pdf"><span class="source-author">Finegan et al.</span>, <cite class="source-venue">Advanced Science</cite>, <span class="source-year">2018</span></a>: <span class="source-note">vented metal cans</span></li>
+</ul>
+<h3>Aging</h3>
+<ul class="sources-list" role="list">
+<li class="source"><a href="https://mdpi.com/2076-3417/8/10/1786"><span class="source-author">Diao et al.</span>, <cite class="source-venue">Applied Sciences</cite>, <span class="source-year">2018</span></a>: <span class="source-note">how heat speeds up aging</span></li>
+<li class="source"><a href="https://apple.com/batteries/service-and-recycling"><span class="source-publisher">Apple</span>, <cite class="source-title">Battery Service and Recycling</cite></a>: <span class="source-note">how many cycles a battery lasts</span></li>
+</ul>
+<h3>Thermal runaway</h3>
+<ul class="sources-list" role="list">
+<li class="source"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6014713"><span class="source-author">Liu et al.</span>, <cite class="source-venue">Science Advances</cite>, <span class="source-year">2018</span></a>: <span class="source-note">the temperature of each step</span></li>
+<li class="source"><a href="https://link.springer.com/article/10.1007/s41918-019-00060-4"><cite class="source-venue">Electrochemical Energy Reviews</cite>, <span class="source-year">2019</span></a>: <span class="source-note">when the separator melts</span></li>
+</ul>
+<h3>How a battery is built</h3>
+<ul class="sources-list" role="list">
+<li class="source"><a href="https://publikationen.bibliothek.kit.edu/1000162410/157161045"><span class="source-author">Lingappan et al.</span>, <cite class="source-title">separator review</cite></a>: <span class="source-note">how thick the separator is</span></li>
+<li class="source"><a href="https://www.sciencedirect.com/science/article/pii/S2667141723000812"><span class="source-author">Lauro, Burrow and Mullins</span>, <cite class="source-venue">eScience</cite>, <span class="source-year">2023</span></a>: <span class="source-note">how thick the coatings are</span></li>
+<li class="source"><a href="https://mediatum.ub.tum.de/doc/1654613/document.pdf"><span class="source-author">Günter and Wassiliadis</span>, <cite class="source-venue">Journal of the Electrochemical Society</cite>, <span class="source-year">2022</span></a>: <span class="source-note">grain, coating and foil sizes in a real battery</span></li>
+<li class="source"><a href="https://link.springer.com/article/10.1007/s11837-018-2784-5"><span class="source-author">Wang, Gai and Yang</span>, <cite class="source-venue">JOM</cite>, <span class="source-year">2018</span></a>: <span class="source-note">how big graphite grains are</span></li>
+</ul>
+</div>
+</dialog>
 <script type="module">
 const SVG_NS = "http://www.w3.org/2000/svg";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const $ = (id) => document.getElementById(id);
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const reveal = (...nodes) => { for (const node of nodes) node.removeAttribute("hidden"); };
+/* Whether the reader's last input was a press rather than a key. Focus a script returns to a control after a tap or
+   click shows no ring (the control turns "quiet"); a key pressed on the control brings the ring back. */
+let lastInputPointer = false;
+addEventListener("pointerdown", () => { lastInputPointer = true; }, { capture: true, passive: true });
+addEventListener("keydown", () => { lastInputPointer = false; }, { capture: true, passive: true });
+function quietOnPress(control) {
+  control.addEventListener("keydown", () => control.classList.remove("quiet"));
+  control.addEventListener("blur", () => control.classList.remove("quiet"));
+}
+function returnFocus(control) {
+  control.classList.toggle("quiet", lastInputPointer);
+  control.focus();
+}
+/** Calls `close` on a press on a modal dialog's backdrop. That press lands on the dialog itself, outside its box. Both
+    the press and the release have to be there: a drag that starts inside the panel and ends outside also clicks the
+    dialog, outside its box. */
+function closeOnBackdrop(dialog, close) {
+  const outside = (e, r = dialog.getBoundingClientRect()) => e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+  let pressedOutside = false;
+  dialog.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+  dialog.addEventListener("click", (e) => { if (pressedOutside && outside(e)) close(); });
+}
 /* Tokens the script reads; the computed style stays live, so later reads see current values */
 const rootStyle = getComputedStyle(document.documentElement);
 const token = (name) => rootStyle.getPropertyValue(name).trim();
@@ -1508,7 +1675,8 @@ tip.setAttribute("aria-hidden", "true");
 document.body.append(tip);
 let tipFor = null;
 let hideTimer;
-/* Tooltip geometry, in CSS pixels: the least distance from the window's edges, and the gap to its term */
+/* Tooltip geometry, in CSS pixels: the least distance from the window's edges, and the gap to its term, which the
+   arrow (--tip-arrow) partly fills */
 const TIP_EDGE = 8, TIP_GAP = 10;
 /* The grace period that lets the pointer cross from a term onto its tooltip without the tooltip closing */
 const TIP_HIDE_GRACE_MS = 150;
@@ -1526,8 +1694,15 @@ function showTip(term) {
   const r = term.getBoundingClientRect();
   const x = Math.max(TIP_EDGE, Math.min(scrollX + r.left + r.width / 2 - tip.offsetWidth / 2, scrollX + document.documentElement.clientWidth - tip.offsetWidth - TIP_EDGE));
   const above = r.top - tip.offsetHeight - TIP_GAP;
+  const below = above < tipTopLimit();
   tip.style.left = `${x}px`;
-  tip.style.top = `${scrollY + (above < tipTopLimit() ? r.bottom + TIP_GAP : above)}px`;
+  tip.style.top = `${scrollY + (below ? r.bottom + TIP_GAP : above)}px`;
+  tip.classList.toggle("below", below);
+  /* The arrow stays clear of the rounded corners when the tooltip is pushed in from a window edge */
+  const style = getComputedStyle(tip);
+  const inset = parseFloat(style.borderTopLeftRadius) + parseFloat(style.getPropertyValue("--tip-arrow"));
+  const arrowX = Math.max(inset, Math.min(scrollX + r.left + r.width / 2 - x, tip.offsetWidth - inset));
+  tip.style.setProperty("--tip-arrow-x", `${arrowX}px`);
 }
 function hideTip() {
   clearTimeout(hideTimer);
@@ -1536,12 +1711,38 @@ function hideTip() {
 }
 const hideTipSoon = () => { hideTimer = setTimeout(hideTip, TIP_HIDE_GRACE_MS); };
 
-for (const term of document.querySelectorAll(".term")) {
+function wireTerm(term) {
   term.addEventListener("mouseenter", () => showTip(term));
   term.addEventListener("mouseleave", hideTipSoon);
   term.addEventListener("focus", () => showTip(term));
   term.addEventListener("blur", hideTip);
   term.addEventListener("click", (e) => { e.stopPropagation(); showTip(term); });
+}
+document.querySelectorAll(".term").forEach(wireTerm);
+
+/* Units: "µm" and "nm" appear only in the layer info box and the zoom's text, which the chapter pass never reaches.
+   There every unit gets the hover and tap tooltip of a term's later uses. A glossary entry names its unit in
+   data-unit. */
+const UNIT_TERMS = Object.fromEntries([...document.querySelectorAll("dl.gloss dt[data-unit]")].map((dt) => [dt.dataset.unit, dt.dataset.term]));
+const unitPattern = new RegExp(`(?<![\\w-])(${Object.keys(UNIT_TERMS).map(escapeRegExp).join("|")})(?!\\w)`, "g");
+/** Marks every unit in `element`'s text as a term. Call it again after the text is rewritten. */
+function markUnits(element) {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  while (walker.nextNode()) if (!walker.currentNode.parentElement.closest(".term")) textNodes.push(walker.currentNode);
+  for (const node of textNodes) {
+    /* Last match first, so splitting the text node leaves earlier offsets valid */
+    for (const match of [...node.nodeValue.matchAll(unitPattern)].reverse()) {
+      const word = node.splitText(match.index);
+      word.splitText(match[0].length);
+      const term = document.createElement("span");
+      term.className = "term";
+      term.dataset.term = UNIT_TERMS[match[1]];
+      word.replaceWith(term);
+      term.append(word);
+      wireTerm(term);
+    }
+  }
 }
 tip.addEventListener("mouseenter", () => clearTimeout(hideTimer));
 tip.addEventListener("mouseleave", hideTipSoon);
@@ -1631,6 +1832,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipFor) 
     field.className = "zoom-view";
     field.textContent = view;
     item.append(b, p, field);
+    markUnits(item);
     $("ztext").append(item);
     return item;
   });
@@ -1691,7 +1893,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipFor) 
   const INFO = {
     al: ["Aluminum foil", "A metal foil about 10 to 15 µm thick. It carries electrons to and from the cathode and connects to the battery’s positive tab."],
     cath: ["Cathode (positive electrode)", "A coating of metal oxide grains, often lithium cobalt oxide in gadgets. When the battery is empty, most of the lithium is here."],
-    sep: ["Separator", "A porous plastic film, often about 8 to 30 µm thick. It keeps the electrodes from touching. The electrolyte, and the lithium ions in it, pass through its holes."],
+    sep: ["Separator", "A porous plastic film, often about 12 to 25 µm thick. It keeps the electrodes from touching. The electrolyte, and the lithium ions in it, pass through its holes."],
     an: ["Anode (negative electrode)", "A coating of graphite grains. When the battery is charged, most of the lithium is packed in here between the graphite’s sheets. Its surface is coated with the SEI crust."],
     cu: ["Copper foil", "A metal foil about 10 µm thick. It carries electrons to and from the anode and connects to the battery’s negative tab."],
     ely: ["Electrolyte", "The liquid soaking every layer, made of lithium salt dissolved in flammable organic solvents. It fills the tiny gaps in both coatings and in the separator. Lithium ions travel through it. It is also what breaks down into gas."],
@@ -1744,7 +1946,10 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipFor) 
       button.setAttribute("aria-pressed", String(button.dataset.k === k));
       leaders[i].g.classList.toggle("sel", button.dataset.k === k);
     });
-    changeText($("stack-info"), () => titled($("stack-info"), ...INFO[k]));
+    changeText($("stack-info"), () => {
+      titled($("stack-info"), ...INFO[k]);
+      markUnits($("stack-info"));
+    });
   }
   for (const button of layerButtons) button.addEventListener("click", () => pick(button.dataset.k));
   for (const layer of layers) layer.addEventListener("click", () => pick(layer.dataset.k));
@@ -1782,40 +1987,63 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipFor) 
     svg("text", { y: 4.5, "text-anchor": "middle", class: "lbl-w" }, g).textContent = "+";
     return { g, from: i < 6 ? 204 : 124, to: i < 6 ? 476 : 556, y: ROWS[i % 6] };
   });
-  const wire = $("wire"), wireLength = wire.getTotalLength();
-  const electrons = Array.from({ length: 6 }, () => svg("circle", { r: 6, class: "f-el" }, $("elecs")));
-  const device = $("devt"), status = $("anim-status"), charge = $("anim-pct"), chargeFill = $("anim-fill");
+  /* The device and the charger each have a branch: a wire loop the electrons follow, and a box with its label. The
+     branch last run keeps the electrons, so a paused or finished charge still shows them on the charger's wire. */
+  const branches = Object.fromEntries(["device", "charger"].map((name) => {
+    const wire = $(`wire-${name}`);
+    return [name, { wire, length: wire.getTotalLength(), parts: [$(`branch-${name}`), $(`box-${name}`)], label: $(name === "device" ? "devt" : "chgt") }];
+  }));
+  let active = "device";
+  const electronGroup = $("elecs");
+  const electrons = Array.from({ length: 6 }, () => svg("circle", { r: 6, class: "f-el" }, electronGroup));
+  const status = $("anim-status"), charge = $("anim-pct"), chargeFill = $("anim-fill");
   /* The level bar's inside, read from the drawing; the fill keeps at least its own height, a round dot, when empty */
   const FILL_MAX = +chargeFill.parentElement.querySelector("rect").getAttribute("width") - 2 * (+chargeFill.getAttribute("x") - +chargeFill.parentElement.querySelector("rect").getAttribute("x")), FILL_MIN = +chargeFill.getAttribute("height");
   const buttons = { use: $("b-dis"), charge: $("b-chg"), pause: $("b-stop") };
   const FULL_RUN_SECONDS = 7;
   let level = 0.5, direction = 0, wireOffset = 0, lastTime = null, frame = 0, shownText = null;
 
-  /** The label over the wire's end and the status line for a state. The charge level counts in its own readout, so
-      the line stays the same while the battery charges or drains. */
+  /** The status line for a state. The charge level counts in its own readout, so the line stays the same while the
+      battery charges or drains. */
   function describe(level, direction) {
-    if (direction < 0) return ["Device (using power)", `Discharging. Lithium ions cross back to the metal oxide, and their electrons travel through the wire, powering the device.`];
-    if (direction > 0) return ["Charger (pushing power in)", `Charging. The charger pushes electrons through the wire into the graphite, and lithium ions cross the electrolyte to meet them.`];
-    if (level >= 1) return ["Charger", "Fully charged. Most of the lithium is packed into the graphite, holding the energy the charger put in. This is when the liquid breaks down fastest."];
-    if (level <= 0) return ["Device", "Empty. Most of the lithium is back in the metal oxide. Plug in the charger to push it back."];
-    return ["Device", "Paused. Click or tap a button to watch the lithium ions and electrons move."];
+    if (direction < 0) return `Discharging. Lithium ions cross back to the metal oxide, and their electrons travel through the wire, powering the device.`;
+    if (direction > 0) return `Charging. The charger pushes electrons through the wire into the graphite, and lithium ions cross the electrolyte to meet them.`;
+    if (level >= 1) return "Fully charged. Most of the lithium is packed into the graphite, holding the energy the charger put in. This is when the liquid breaks down fastest.";
+    if (level <= 0) return "Empty. Most of the lithium is back in the metal oxide. Plug in the charger to push it back.";
+    return "Paused. Click or tap a button to watch the lithium ions and electrons move.";
+  }
+  /** Each branch's label: what it is doing while the battery runs through it, else its name alone. */
+  function branchLabel(name) {
+    if (name === "device") return direction < 0 ? "Device (using power)" : "Device";
+    return direction > 0 ? "Charger (pushing power in)" : "Charger";
+  }
+  /** Moves the electrons to the other branch's wire; they fade in there instead of jumping across the drawing. */
+  function setActive(name) {
+    if (name === active) return;
+    active = name;
+    for (const [key, branch] of Object.entries(branches)) branch.parts.forEach((part) => part.classList.toggle("on", key === name));
+    if (!reducedMotion.matches) electronGroup.animate([{ opacity: 0 }, { opacity: 1 }], { duration: tokenMs("--dur-settle"), easing: token("--ease-out") });
   }
   /* Every kind of line describe() writes, with the widest percentage */
-  reserveTallest(status, [[1, -1], [0.99, 1], [1, 0], [0, 0], [0.99, 0]].map(([l, d]) => (box) => setStatus(box, describe(l, d)[1], false)));
+  reserveTallest(status, [[1, -1], [0.99, 1], [1, 0], [0, 0], [0.99, 0]].map(([l, d]) => (box) => setStatus(box, describe(l, d), false)));
   function draw() {
     ions.forEach((ion, i) => {
       const t = clamp(level * 12 - i);
       const x = ion.from + (ion.to - ion.from) * t, y = ion.y - 14 * Math.sin(Math.PI * t);
       ion.g.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)})`);
     });
+    const { wire, length } = branches[active];
     electrons.forEach((electron, j) => {
-      const p = wire.getPointAtLength((((wireOffset + j * wireLength / 6) % wireLength) + wireLength) % wireLength);
+      const p = wire.getPointAtLength((((wireOffset + j * length / 6) % length) + length) % length);
       electron.setAttribute("cx", p.x.toFixed(1));
       electron.setAttribute("cy", p.y.toFixed(1));
     });
-    /* The label and the line change only with the battery's state; the level bar and its percentage follow every frame */
-    const [who, what] = describe(level, direction);
-    if (device.textContent !== who) changeText(device, () => { device.textContent = who; });
+    /* The labels and the line change only with the battery's state; the level bar and its percentage follow every frame */
+    for (const [name, { label }] of Object.entries(branches)) {
+      const text = branchLabel(name);
+      if (label.textContent !== text) changeText(label, () => { label.textContent = text; });
+    }
+    const what = describe(level, direction);
     if (what !== shownText) {
       setStatus(status, what);
       shownText = what;
@@ -1856,6 +2084,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipFor) 
     if (newDirection === direction || (newDirection > 0 && level >= 1) || (newDirection < 0 && level <= 0)) return;
     cancelAnimationFrame(frame);
     direction = newDirection;
+    if (direction !== 0) setActive(direction > 0 ? "charger" : "device");
     if (reducedMotion.matches && direction !== 0) {
       level = direction > 0 ? 1 : 0;
       direction = 0;
@@ -2472,13 +2701,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipFor) 
   /* Phones open the panel as a modal; wider screens open it beside a page that stays usable. The menu button under
      the panel's close button takes no clicks or focus while the panel is open. */
   const phone = matchMedia("(max-width: 699.98px)");
-  /* Whether the reader's last input was a press rather than a key, so focus returning to the menu button after a tap
-     or click shows no ring; a key pressed on the button brings the ring back */
-  let lastInputPointer = false;
-  addEventListener("pointerdown", () => { lastInputPointer = true; }, { capture: true, passive: true });
-  addEventListener("keydown", () => { lastInputPointer = false; }, { capture: true, passive: true });
-  opener.addEventListener("keydown", () => opener.classList.remove("quiet"));
-  opener.addEventListener("blur", () => opener.classList.remove("quiet"));
+  quietOnPress(opener);
   opener.addEventListener("click", (e) => {
     popping?.cancel();
     if (phone.matches) sheet.showModal();
@@ -2535,21 +2758,13 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipFor) 
      it, and the press still does whatever it does on the page */
   addEventListener("keydown", (e) => { if (e.key === "Escape" && sheet.open && !phone.matches) closeMenu(); });
   addEventListener("pointerdown", (e) => { if (sheet.open && !phone.matches && !sheet.contains(e.target)) closeMenu(); });
-  /* A press on the backdrop lands on the dialog itself, outside its box. Both the press and the release have to be
-     there: a drag that starts inside the panel and ends outside also clicks the dialog, outside its box. */
-  const onBackdrop = (e, r = sheet.getBoundingClientRect()) => e.target === sheet && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
-  let pressedBackdrop = false;
-  sheet.addEventListener("pointerdown", (e) => { pressedBackdrop = onBackdrop(e); });
-  sheet.addEventListener("click", (e) => { if (pressedBackdrop && onBackdrop(e)) closeMenu(); });
+  closeOnBackdrop(sheet, () => closeMenu());
   /* Browsers differ on restoring focus when a dialog closes; a chapter link has already moved it to a heading. A
      browser can also close the dialog itself, on a second Escape, so the panel's classes are cleared here too. */
   sheet.addEventListener("close", () => {
     sheet.classList.remove("shown", "x", "closing");
     opener.inert = false;
-    if (document.activeElement === document.body || sheet.contains(document.activeElement)) {
-      opener.classList.toggle("quiet", lastInputPointer);
-      opener.focus();
-    }
+    if (document.activeElement === document.body || sheet.contains(document.activeElement)) returnFocus(opener);
   });
   /* The side list replaces the panel on wide screens, where the menu button is hidden; and a panel open as a modal or
      beside the page closes when the window crosses between the two */
@@ -2577,7 +2792,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipFor) 
         closeMenu(() => heading && focusHeading(heading));
       }
       scrollToChapter(a.dataset.id, true, !fromPanel);
-      history.replaceState(null, "", `#${a.dataset.id}`);
+      showInAddress(sections.findIndex((s) => s.id === a.dataset.id));
     });
   }
 
@@ -2653,12 +2868,23 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipFor) 
   function releaseFill() {
     if (!gooHeld) return;
     gooHeld = false;
-    if (current >= 0) fillTo(current);
+    if (current >= 0) {
+      fillTo(current);
+      showInAddress(current);
+    }
   }
 
-  /* Scroll spy: a chapter counts as current once its top passes 30% of the viewport height */
+  /* The address names the chapter being read, so a copied link or a bookmark opens there; the introduction takes no
+     hash. replaceState adds no history entry, so Back leaves the page instead of stepping through chapters. */
+  function showInAddress(i) {
+    const hash = i > 0 ? `#${sections[i].id}` : "";
+    if (location.hash !== hash) history.replaceState(null, "", `${location.pathname}${location.search}${hash}`);
+  }
+
+  /* Scroll spy: a chapter counts as current once its top passes 30% of the viewport height. Only a scroll writes the
+     address: the first reading, before the page reaches a linked chapter, would overwrite the link. */
   let pending = false, current = -1;
-  function spy() {
+  function spy(fromScroll = false) {
     pending = false;
     const line = innerHeight * 0.3;
     let now = 0;
@@ -2670,25 +2896,32 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipFor) 
         if (a.dataset.id === sections[now].id) a.setAttribute("aria-current", "location");
         else a.removeAttribute("aria-current");
       }
-      if (!gooHeld) fillTo(now);
+      if (!gooHeld) {
+        fillTo(now);
+        if (fromScroll) showInAddress(now);
+      }
     }
   }
   addEventListener("scroll", () => {
     if (pending) return;
     pending = true;
-    requestAnimationFrame(spy);
+    requestAnimationFrame(() => spy(true));
   }, { passive: true });
   spy();
 
   /* The ids are plain ASCII, so the hash is compared undecoded; decoding a malformed hash would throw */
-  function fromHash(smooth) {
-    const id = location.hash.slice(1);
+  function fromHash(hash, smooth) {
+    const id = hash.slice(1);
     if (sections.some((s) => s.id === id)) scrollToChapter(id, smooth);
   }
-  addEventListener("hashchange", () => fromHash(true));
-  /* Waits for web fonts, whose arrival shifts every section's position, and then a frame, so the scroll reads the
-     layout in those fonts */
-  if (location.hash) document.fonts.ready.then(() => requestAnimationFrame(() => fromHash(false)));
+  addEventListener("hashchange", () => fromHash(location.hash, true));
+  /* A link into a chapter scrolls there once web fonts arrive, since they shift every section's position, and a frame
+     later, so the scroll reads the layout in those fonts. The hash is read now, before any scroll can rewrite it. A
+     reload or a Back visit leaves the scroll to the browser, which returns the reader to where they were. */
+  const arrivedAt = location.hash;
+  if (arrivedAt && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+    document.fonts.ready.then(() => requestAnimationFrame(() => fromHash(arrivedAt, false)));
+  }
   reveal($("skip-chapters"), $("toc-side-wrap"), $("toc-fab-wrap"));
   /* The fill is placed again once the menu shows, and whenever its rows can move: fonts arriving, the window resizing */
   replaceGoo();
@@ -2725,6 +2958,86 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipFor) 
     });
   }
   reveal(themeSwitch);
+}
+
+/* SOURCES DIALOG: "these sources" in the footer opens the list as a modal dialog, which grows out of the words and
+   draws back into them. Focus rests on the dialog itself, so a screen reader hears its name before the links. Escape,
+   the X or a press on the dimmed page closes it, and focus returns to "these sources", since browsers differ
+   on restoring it, without a ring after a press. Every source opens in a new tab, marked by an icon and, for screen
+   readers, in words. With scripts off, the sentence keeps the words as plain text. */
+{
+  const dialog = $("sources"), opener = $("sources-btn");
+  /* How small the panel starts and ends, at the trigger */
+  const SOURCES_SCALE = 0.2;
+  let moving = null, closing = false;
+  /** The panel's transform when it sits over the trigger: its center on the trigger's, scaled down. */
+  function atTrigger() {
+    const d = dialog.getBoundingClientRect(), t = opener.getBoundingClientRect();
+    const dx = t.left + t.width / 2 - (d.left + d.width / 2), dy = t.top + t.height / 2 - (d.top + d.height / 2);
+    return `translate(${dx}px, ${dy}px) scale(${SOURCES_SCALE})`;
+  }
+  opener.addEventListener("click", () => {
+    moving?.cancel();
+    dialog.showModal();
+    dialog.focus();
+    /* Reading the layout first lets the backdrop ease in as a transition */
+    void dialog.offsetWidth;
+    dialog.classList.add("shown");
+    if (reducedMotion.matches) return;
+    moving = dialog.animate([{ transform: atTrigger(), opacity: 0 }, { transform: "none", opacity: 1 }], { duration: tokenMs("--dur-pop"), easing: token("--ease-out") });
+  });
+  function closeSources() {
+    if (!dialog.open || closing) return;
+    closing = true;
+    dialog.classList.remove("shown");
+    const finish = () => {
+      dialog.close();
+      moving?.cancel();
+      moving = null;
+    };
+    if (reducedMotion.matches) {
+      finish();
+      return;
+    }
+    moving?.cancel();
+    moving = dialog.animate([{ transform: "none", opacity: 1 }, { transform: atTrigger(), opacity: 0 }], { duration: tokenMs("--dur-pop-close"), easing: token("--ease-in"), fill: "forwards" });
+    moving.finished.then(finish, () => {});
+  }
+  $("sources-x").addEventListener("click", closeSources);
+  closeOnBackdrop(dialog, closeSources);
+  /* Escape draws the panel back in too, instead of closing it at once */
+  dialog.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    closeSources();
+  });
+  /* A browser can close the dialog itself, on a second Escape, so the state is cleared here too */
+  dialog.addEventListener("close", () => {
+    closing = false;
+    dialog.classList.remove("shown");
+    returnFocus(opener);
+  });
+  quietOnPress(opener);
+  for (const link of dialog.querySelectorAll("a[href^='http']")) {
+    link.target = "_blank";
+    link.rel = "noopener";
+    const icon = svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", class: "external" });
+    svg("path", { d: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" }, icon);
+    /* The link's last word moves into an unbreakable span with the icon, wherever that word sits (a year, a title) */
+    const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+    let last = null;
+    while (walker.nextNode()) if (walker.currentNode.textContent.trim()) last = walker.currentNode;
+    const split = last.textContent.trimEnd().lastIndexOf(" ") + 1;
+    const end = document.createElement("span");
+    end.className = "source-end";
+    end.append(last.splitText(split), icon);
+    last.after(end);
+    const words = document.createElement("span");
+    words.className = "sr-only";
+    words.textContent = " (opens in a new tab)";
+    link.append(words);
+  }
+  $("sources-plain").remove();
+  reveal(opener);
 }
 </script>
 </body>

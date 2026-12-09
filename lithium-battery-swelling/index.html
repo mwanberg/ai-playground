@@ -73,6 +73,10 @@ try {
   --sep:light-dark(#7B8690,#727E8A);
   /* Gas fill: holds 3:1 against --panel, behind the simulator's gas meter */
   --gas:light-dark(#C6880C,#F0B640);--gas-soft:light-dark(#FBEFD3,#3A2E12);
+  /* Flames at the runaway's last step, base to tip: a pale core, yellow, orange and red; and the glow around them, faint
+     in light mode, where a strong glow reads as haze */
+  --flame-core:light-dark(#FFF6D6,#FFF8E1);--flame-yellow:light-dark(#FFC93C,#FFD24D);--flame-orange:light-dark(#F57C1F,#FF8A2A);
+  --flame-red:light-dark(#D2321E,#F0452A);--flame-glow:light-dark(rgb(245 124 31 / .16),rgb(255 120 40 / .5));
   /* Graphite sheets, drawn as lines or as shapes, over the graphite; and the crust's texture at zoom level 7 */
   --sheet:color-mix(in srgb,var(--an-soft) 60%,var(--an));--sei-texture:color-mix(in srgb,var(--gas-soft) 50%,var(--sei));
   /* Roles that share lithium's red: heat in the thermal runaway, and the accent on sliders and the zoom's target box */
@@ -130,7 +134,7 @@ try {
   --measure:46rem;--measure-lede:38rem;--measure-h1:16ch;
   --target:44px;--target-chip:36px;--target-dot-w:28px;--target-dot-h:28px;
   --dot:11px;--swatch:14px;--badge:2rem;--toc-num:1.5rem;
-  --icon:88px;--thermo:108px;--fab:48px;--fab-bar:18px;
+  --icon:88px;--thermo:108px;--fab:48px;--fab-bar:18px;--run-flames-h:88px;
   --tip-width:18rem;--tip-arrow:7px;--toc-width:13rem;--gloss-term:10rem;--stat-min:9.5rem;
   --slider-label:11rem;--slider-value:4.5rem;
   /* Space held for text that scripts change, so the layout below it stays put */
@@ -161,6 +165,8 @@ try {
   /* Motion: ease-out for things arriving; quick for small feedback, settle for things moving into place. The zoom,
      the stack, the meters and the grain run longer, since each is a change the reader watches happen. */
   --ease-out:cubic-bezier(.2,.7,.2,1);
+  /* Flames catching: steeper than --ease-out, so the fire leaps up early, yet one unbroken motion to a gentle stop */
+  --ease-flame:cubic-bezier(.12,.85,.3,1);
   /* Ease-in for motion that speeds up as it leaves: the gas bubble rising to the meter */
   --ease-in:cubic-bezier(.42,0,1,1);
   /* Ease-in-out for a part that moves between two resting places: the theme switch's thumb, the runaway chain's line
@@ -177,6 +183,10 @@ try {
   --dur-chain:var(--dur-meter);--dur-fill:.5s;
   /* The same, faster, for each step of a jump across several steps */
   --dur-chain-fast:.25s;--dur-fill-fast:.2s;
+  /* Flames catching at the runaway's last step: each colour layer grows to full height and width over
+     --dur-flame-grow, each layer --dur-flame-layer after the one inside it; a flash of light at the base lasts
+     --dur-flame-flash; stepping back, the fire dies down over --dur-flame-out */
+  --dur-flame-grow:.5s;--dur-flame-layer:35ms;--dur-flame-flash:.45s;--dur-flame-out:.25s;
   /* A runaway step's inset inside its rounded hover box, and the space between two steps' boxes */
   --step-pad:var(--space-1);--step-gap:calc(var(--space-3) - 2 * var(--step-pad));
   /* A charged grain, across and along its sheets: the sheets 10% further apart, about 13% more volume in all */
@@ -576,6 +586,24 @@ button,a{transition:background-color var(--dur-quick) var(--ease-out),color var(
 /* A jump across several steps runs at an even pace, so the line flows through the badges instead of easing to a stop at each */
 .runaway.fast :is(#thermo-fill,#run-hfill),.runaway.fast .chain.js li::after,.runaway.fast .chain.js li.on:has(+ li.on)::after{transition-timing-function:linear}
 .run-card{display:none}
+/* Flames at the last step: behind the thermometer on wide screens, along the card's foot on phones. The script draws
+   them; they are decorative, since the step's text says the fire sustains itself. */
+.run-flames:not(.lit){visibility:hidden}
+/* The flames spill past the thermometer's drawing box, which would otherwise cut them off */
+#thermo{overflow:visible}
+.st-flame-core{stop-color:var(--flame-core)}.st-flame-yellow{stop-color:var(--flame-yellow)}.st-flame-orange{stop-color:var(--flame-orange)}
+.st-flame-red{stop-color:var(--flame-red)}.st-flame-glow{stop-color:var(--flame-glow)}
+/* Dark mode: overlapping flames add light, so overlaps brighten instead of covering; light mode keeps them plain,
+   where adding light would wash them out */
+.run-flames .flames{isolation:isolate}
+:root[data-theme="dark"] .flame-layer{mix-blend-mode:screen}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flame-layer{mix-blend-mode:screen}}
+/* A halo in the panel's color keeps the thermometer's labels readable over the flames */
+.runaway.burning #thermo-ticks text{stroke:var(--panel);stroke-width:3px;stroke-linejoin:round;paint-order:stroke}
+.run-card{position:relative;overflow:hidden}
+.run-card :is(.run-num,.run-text,#run-heat){position:relative}
+.run-card .run-flames{position:absolute;left:0;bottom:0;width:100%;height:var(--run-flames-h)}
+.run-flames-room{height:calc(var(--run-flames-h) - var(--space-2))}
 
 /* Quizzes */
 .quiz{margin:var(--space-5) 0 0}
@@ -2421,6 +2449,146 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipFor) 
   reveal($("sim-ctl"), status);
 }
 
+/* Flames, drawn from a seed so they come out the same on every load. Each flame is built along a centre line that
+   wavers more the higher it climbs, with its own width curve around that line: full low down, where its base overlaps
+   its neighbours into one mass, pinched at its own height, then tapering at its own rate. Its top is one of four
+   kinds: a dome as wide as the flame is there, a lopsided top, a soft point, or a long thin wisp. */
+let flameGradients = 0;
+/** A smooth closed path through the points (Catmull-Rom as cubic Béziers). */
+function smoothClosed(points) {
+  const n = points.length, at = (i) => points[(i + n) % n];
+  const f = (p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+  let d = `M${f(at(0))}`;
+  for (let i = 0; i < n; i++) {
+    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    d += ` C${f([p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6])} ${f([p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6])} ${f(p2)}`;
+  }
+  return `${d}Z`;
+}
+/** A slow bend in [-1, 1]: under one and a half cycles over a flame's height, so an edge curves once or twice. */
+function flameWave(random) {
+  const frequency = 0.5 + random() * 0.9, phase = random() * 6.28;
+  return (t) => Math.sin(frequency * 6.28 * t + phase);
+}
+/** A random width curve; a broad one barely pinches, for the core and for short flames, where a deep pinch makes a spike */
+function flameProfile(random, broad) {
+  const { pinchAt, pinchTo, power } = broad
+    ? { pinchAt: 0.3 + random() * 0.2, pinchTo: 0.55 + random() * 0.2, power: 0.8 + random() * 0.4 }
+    : { pinchAt: 0.25 + random() * 0.35, pinchTo: 0.3 + random() * 0.45, power: 0.6 + random() * 1.2 };
+  const fullAt = pinchAt * 0.45;
+  return (t) => {
+    if (t < fullAt) return 0.85 + 0.15 * (t / fullAt);
+    if (t < pinchAt) return 1 - (1 - pinchTo) * ((t - fullAt) / (pinchAt - fullAt));
+    return pinchTo * Math.pow(Math.max(0, 1 - (t - pinchAt) / (1 - pinchAt)), power);
+  };
+}
+/** A tip kind, by weight */
+function flameTip(random, weights) {
+  let roll = random() * Object.values(weights).reduce((a, b) => a + b, 0);
+  for (const [tip, weight] of Object.entries(weights)) if ((roll -= weight) < 0) return tip;
+  return "dome";
+}
+/** One flame's outline. */
+function flamePath(random, { x, base, w, h, lean, tip, profile }) {
+  const centerWave = flameWave(random), leftWave = flameWave(random), rightWave = flameWave(random);
+  /* Each flame's own character: some stand almost straight, others sway */
+  const sway = random() * random();
+  const topAt = tip === "wisp" ? 0.6 : 0.74, N = 8;
+  /* Above half height the centre line swings a little either way, capped so no tip bends over */
+  const whip = (random() - 0.5) * Math.min(w, h * 0.3) * 0.4;
+  const center = (t) => x + lean * Math.pow(t, 1.5) + whip * Math.pow(Math.max(0, (t - 0.45) / 0.55), 2) + centerWave(t) * w * 0.3 * sway * t;
+  const left = [], right = [];
+  for (let i = 0; i <= N; i++) {
+    const t = (i / N) * topAt, y = base - t * h, half = (w / 2) * profile(t);
+    left.push([center(t) - half * (1 + 0.18 * sway * leftWave(t) * t), y]);
+    right.push([center(t) + half * (1 + 0.18 * sway * rightWave(t) * t), y]);
+  }
+  const neck = (w / 2) * profile(topAt);
+  const close = (top) => smoothClosed([...left, ...top, ...right.reverse(), [x, base + w * 0.12]]);
+  if (tip === "dome") {
+    const crownT = topAt + (1 - topAt) * (0.45 + random() * 0.5), c = center(crownT), r = neck * (0.75 + random() * 0.2);
+    const shoulderY = base - h * (topAt + (crownT - topAt) * 0.55);
+    /* The crown stands well above the shoulders, so no dome comes out flat-topped */
+    return close([[c - r, shoulderY], [c, Math.min(base - h * crownT, shoulderY - r * 0.8)], [c + r, shoulderY]]);
+  }
+  if (tip === "lopsided") {
+    const side = random() < 0.5 ? -1 : 1, crownT = topAt + (1 - topAt) * (0.6 + random() * 0.4), c = center(crownT) + side * neck * 0.45;
+    const low = [center(topAt) - side * neck * 0.6, base - h * (topAt + (crownT - topAt) * 0.25)];
+    const high = [c + side * neck * 0.25, base - h * (topAt + (crownT - topAt) * 0.8)];
+    return close(side > 0 ? [low, [c, base - h * crownT], high] : [high, [c, base - h * crownT], low]);
+  }
+  if (tip === "wisp") {
+    const tailT = 1 + random() * 0.05;
+    return close([[center(0.82) - neck * 0.45, base - h * 0.82], [center(tailT) + lean * 0.3, base - h * tailT], [center(0.82) + neck * 0.45, base - h * 0.82]]);
+  }
+  const tipT = 1 - random() * 0.12;
+  return close([[center(tipT) + (random() - 0.5) * w * 0.16 + lean * 0.25, base - tipT * h]]);
+}
+/**
+ * A fire across [x0, x1] standing on `base`, up to `height` tall, in still air: flames rise nearly straight, with one
+ * or two tall leaders over medium flames and short flames at the edges. Four colour layers, back to front, each its
+ * own flames, lower and narrower toward the pale core; a narrow fire has fewer flames per layer, so they stay
+ * distinct. `leadersAt` places the leaders, as shares of the half width from the middle, and `leaderWidth` sets their
+ * width as a share of their height. A radial glow sits behind.
+ */
+function drawFire(target, { x0, x1, base, height, seed, density = 1, leadersAt = null, leaderWidth = 0.34 }) {
+  const random = seeded(seed);
+  const defs = svg("defs", {}, target), group = svg("g", { class: "flames", "aria-hidden": "true" }, target);
+  const width = x1 - x0, mid = (x0 + x1) / 2;
+  const gradient = (attrs, stops) => {
+    const id = `flame-g${flameGradients++}`;
+    const node = svg(attrs.r ? "radialGradient" : "linearGradient", { id, gradientUnits: "userSpaceOnUse", ...attrs }, defs);
+    for (const [offset, color, opacity] of stops) svg("stop", { offset, class: `st-flame-${color}`, "stop-opacity": opacity }, node);
+    return `url(#${id})`;
+  };
+  /* The glow: an elliptical fade as wide as the fire and three quarters as tall, so it dies away inside the fire's
+     own box and never tints the text beside or above it */
+  const rx = width * 0.6, ry = height * 0.75, cy = base - height * 0.1;
+  svg("rect", { class: "flame-glow", x: mid - rx, y: cy - ry, width: rx * 2, height: ry + height * 0.1, fill: gradient({ cx: mid, cy, r: rx, gradientTransform: `translate(${mid} ${cy}) scale(1 ${ry / rx}) translate(${-mid} ${-cy})` }, [[0, "glow", 1], [1, "glow", 0]]) }, group);
+  /* The flash as the fire catches: a burst of pale light at the base, unseen at rest; the entrance flares it once */
+  /* Sized by the fire's height as well as its width, so a long, low fire flashes at its middle, not along its length */
+  const fr = Math.min(width * 0.55, height * 1.1), fy = base - height * 0.12;
+  svg("rect", { class: "flame-flash", opacity: 0, x: mid - fr, y: fy - fr * 0.7, width: fr * 2, height: fr * 0.7 + height * 0.12, fill: gradient({ cx: mid, cy: fy, r: fr, gradientTransform: `translate(${mid} ${fy}) scale(1 0.7) translate(${-mid} ${-fy})` }, [[0, "core", 1], [0.4, "yellow", 0.6], [1, "yellow", 0]]) }, group);
+  const layers = [
+    { reach: 1, span: 1, count: 6, tips: { dome: 3, lopsided: 3, point: 2.5, wisp: 1 }, stops: [[0, "orange", 1], [0.3, "red", 1], [0.7, "red", 0.75], [1, "orange", 0]] },
+    { reach: 0.76, span: 0.84, count: 5, tips: { dome: 4, lopsided: 3.5, point: 2 }, stops: [[0, "yellow", 1], [0.3, "orange", 1], [0.75, "orange", 0.8], [1, "orange", 0]] },
+    { reach: 0.5, span: 0.64, count: 4, tips: { dome: 5, lopsided: 4, point: 1 }, stops: [[0, "core", 1], [0.35, "yellow", 1], [0.8, "yellow", 0.8], [1, "yellow", 0]] },
+    /* The core's height follows the fire's width: in a narrow fire a tall core stacks into a pale tent */
+    { reach: Math.min(0.3, (width / height) * 0.45), span: 0.46, count: 3, broad: true, tips: { dome: 1, lopsided: 1 }, stops: [[0, "core", 1], [0.4, "core", 0.9], [1, "yellow", 0]] },
+  ];
+  for (const [index, layer] of layers.entries()) {
+    const fill = gradient({ x1: 0, y1: base, x2: 0, y2: base - height * layer.reach }, layer.stops);
+    const g = svg("g", { class: "flame-layer" }, group);
+    const half = (width / 2) * layer.span;
+    const count = Math.max(2, Math.round(layer.count * density * Math.min(1, width / (height * 0.9))));
+    const step = (half * 2) / count;
+    const leaderSlots = index === 0 && !leadersAt ? new Set([Math.floor(count / 2), ...(count > 4 ? [Math.floor(count / 2) - 1 - Math.floor(random() * 2)] : [])]) : new Set();
+    if (index === 0 && leadersAt) {
+      for (const share of leadersAt) {
+        const x = mid + share * half, h = height * (0.94 + random() * 0.06);
+        svg("path", { d: flamePath(random, { x, base, w: h * leaderWidth, h, lean: -share * h * 0.03, tip: flameTip(random, layer.tips), profile: flameProfile(random, false) }), fill, "data-x": x, "data-base": base, "data-layer": index }, g);
+      }
+    }
+    for (let i = 0; i < count; i++) {
+      const x = mid - half + step * (i + 0.5) + (random() - 0.5) * step * 0.7;
+      const fromMid = (x - mid) / half;
+      const envelope = Math.max(0.25, 1 - Math.pow(Math.abs(fromMid), 1.6) * 0.8);
+      const leader = leaderSlots.has(i);
+      const h = height * layer.reach * (leader ? 0.94 + random() * 0.06 : envelope * (0.6 + random() * 0.3));
+      /* Wide enough at the base to overlap its neighbours, but never wider than it is tall, which makes a low fin, and
+         never so wide that its base spreads far past the fire's edges */
+      const w = Math.min(Math.max(Math.min(step * (2.2 + random() * 0.8), h * (layer.broad ? 0.9 : 0.75)), step * 1.6), h, 2 * (Math.min(x - x0, x1 - x) + step * 0.5));
+      /* Still air: only a hint of a lean toward the middle */
+      const lean = -fromMid * h * 0.05 + (random() - 0.5) * h * 0.04;
+      /* Leaders end in a point or a wisp; a short flame is a dome or a point, and stays full */
+      const short = h < height * layer.reach * 0.45;
+      const tip = leader ? (random() < 0.5 ? "point" : "wisp") : short ? (random() < 0.6 ? "dome" : "point") : flameTip(random, layer.tips);
+      /* Each flame records its centre, base and layer, from which the fire's entrance grows it */
+      svg("path", { d: flamePath(random, { x, base, w, h, lean, tip, profile: flameProfile(random, layer.broad || short) }), fill, "data-x": x, "data-base": base, "data-layer": index }, g);
+    }
+  }
+}
+
 /* Thermal runaway stepper */
 {
   const steps = $("chain").querySelectorAll("li"), back = $("run-back"), next = $("run-next");
@@ -2460,6 +2628,72 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipFor) 
     title.replaceWith(button);
   });
   let step = 0;
+  const figure = $("chain").closest("figure");
+  /* Flames for the last step: behind the thermometer, centred on its tube (x 55), their base on the bulb's foot, their
+     leaders either side of the tube and kept clear of the panel's edges; and along the foot of the card, drawn again
+     whenever the card's width changes */
+  const thermoFlames = svg("g", { class: "run-flames" });
+  $("thermo").insertBefore(thermoFlames, $("thermo").querySelector("rect"));
+  drawFire(thermoFlames, { x0: 19, x1: 91, base: 322, height: 220, seed: 7, leadersAt: [-0.66, 0.66], leaderWidth: 0.24 });
+  const card = $("run-card"), cardFlames = svg("svg", { class: "run-flames", "aria-hidden": "true", focusable: "false" });
+  card.prepend(cardFlames);
+  let cardWidth = 0;
+  new ResizeObserver(() => {
+    const width = Math.round(card.clientWidth), height = parseFloat(token("--run-flames-h"));
+    if (!width || width === cardWidth) return;
+    cardWidth = width;
+    cardFlames.replaceChildren();
+    cardFlames.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    drawFire(cardFlames, { x0: -10, x1: width + 10, base: height + 6, height: height - 6, seed: 11, density: 2.4 * width / 343 });
+  }).observe(card);
+  /* The fire catches as the last step begins, rising together with the thermometer's fill. It catches at one point
+     (the thermometer's bulb; the middle of the card) with a single flash of light. Each colour layer moves as one
+     shape, so the fire's outline stays continuous at every moment: in one continuous motion on --ease-flame it leaps
+     up from the base and widens out from the point where it caught, with no overshoot. The pale core leads and each layer outside it
+     follows a moment later, while the glow swells in. Stepping back,
+     it dies down quickly. With reduced motion, the flames simply appear and go, and the flash never shows. */
+  const fires = [{ fire: thermoFlames, origin: () => 55 }, { fire: cardFlames, origin: () => cardWidth / 2 }];
+  let lit = false;
+  function lightFires() {
+    const grow = tokenMs("--dur-flame-grow"), layerGap = tokenMs("--dur-flame-layer"), out = token("--ease-flame");
+    for (const { fire, origin } of fires) {
+      fire.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      fire.classList.add("lit");
+      if (reducedMotion.matches) continue;
+      const from = origin();
+      for (const layer of fire.querySelectorAll(".flame-layer")) {
+        const first = layer.querySelector("path");
+        if (!first) continue;
+        const base = +first.dataset.base;
+        const at = (sx, sy) => `translate(${from}px, ${base}px) scale(${sx}, ${sy}) translate(${-from}px, ${-base}px)`;
+        /* One continuous motion: height and width grow together on one curve, the width from a narrower start */
+        layer.animate([{ transform: at(0.4, 0), opacity: 0 }, { transform: at(1, 1), opacity: 1 }], { duration: grow, delay: (3 - first.dataset.layer) * layerGap, easing: out, fill: "backwards" });
+      }
+      fire.querySelector(".flame-glow")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: grow, easing: out, fill: "backwards" });
+      /* One flash, rising fast and fading slower: a single flare, far below the three-flashes-a-second limit */
+      fire.querySelector(".flame-flash")?.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.2 }, { opacity: 0 }], { duration: tokenMs("--dur-flame-flash"), easing: "linear" });
+    }
+  }
+  function douseFires() {
+    const out = tokenMs("--dur-flame-out");
+    for (const { fire } of fires) {
+      fire.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      if (reducedMotion.matches || !fire.checkVisibility()) {
+        fire.classList.remove("lit");
+        continue;
+      }
+      const dying = [...fire.querySelectorAll(".flame-layer path")].map((path) => {
+        const x = +path.dataset.x, base = +path.dataset.base;
+        const at = (sx, sy) => `translate(${x}px, ${base}px) scale(${sx}, ${sy}) translate(${-x}px, ${-base}px)`;
+        return path.animate([{ transform: at(1, 1), opacity: 1 }, { transform: at(0.85, 0.2), opacity: 0 }], { duration: out, easing: token("--ease-in"), fill: "forwards" });
+      });
+      dying.push(fire.querySelector(".flame-glow")?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: out, easing: token("--ease-in"), fill: "forwards" }));
+      Promise.all(dying.filter(Boolean).map((a) => a.finished)).then(() => {
+        fire.classList.remove("lit");
+        fire.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      }, () => {});
+    }
+  }
   /* The card's text is written only where a move lands, so a jump across several steps never shows text that changes
      before it can be read */
   function show(landing = true) {
@@ -2476,6 +2710,12 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipFor) 
     $("thermo-t").textContent = `Thermometer showing the approximate temperature at the current step: ${reading}`;
     $("run-hfill").setAttribute("width", Math.max(12, barX(t)).toFixed(1));
     $("run-heat").setAttribute("aria-label", `Temperature bar for the current step: ${reading}`);
+    figure.classList.toggle("burning", step === LAST);
+    if ((step === LAST) !== lit) {
+      lit = step === LAST;
+      if (lit) lightFires();
+      else douseFires();
+    }
     back.setAttribute("aria-disabled", String(step === 0));
     next.setAttribute("aria-disabled", String(step === LAST));
     $("run-reset").setAttribute("aria-disabled", String(step === 0));
@@ -2500,7 +2740,12 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipFor) 
     }
     box.replaceChildren(...copy.childNodes);
   }
-  reserveTallest($("run-text"), Array.from({ length: LAST + 1 }, (_, at) => (box) => writeCard(box, at)));
+  /* The last step's text and the card's flames below it count together, so the card holds that height too and the
+     flames never cover the text */
+  reserveTallest($("run-text"), Array.from({ length: LAST + 1 }, (_, at) => (box) => {
+    writeCard(box, at);
+    if (at === LAST) box.append(Object.assign(document.createElement("div"), { className: "run-flames-room" }));
+  }));
   /** Moves to step `to`; `landing` is false for a step passed on the way to another, which updates the drawings only. */
   function stepTo(to, landing = true) {
     if (to < 0 || to > LAST || to === step) return;
@@ -2511,7 +2756,6 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipFor) 
   /* A move of more than one step plays each step in turn at the faster pace the "fast" class sets, so the chain still
      builds one link at a time; only the step it lands on is announced. A new move starts from wherever a run has got
      to. With reduced motion, the stepper goes straight to the step. */
-  const figure = $("chain").closest("figure");
   /* Each step of a jump starts as the line reaches the step before, while that badge is still filling */
   const FAST_STEP_MS = tokenMs("--dur-chain-fast");
   let run = 0;

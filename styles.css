@@ -88,7 +88,7 @@
     --shadow-print: 0 2px 6px light-dark(rgb(20 24 40 / 0.18), rgb(0 0 0 / 0.5));
     --print-tilt: 1.35deg;
 
-    --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-display: "Familjen Grotesk", system-ui, sans-serif;
     --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
     --font-size-small: 0.875rem;
     --font-size-body: 1.0625rem;
@@ -103,9 +103,12 @@
        lower arms. */
     --title-space-above: 0;
     --title-space-below: var(--space-5);
-    --font-weight-display: 800;
+    --font-weight-display: 700;
     --font-weight-strong: 700;
     --letter-spacing-display: -0.035em;
+    /* Headings at card-title size take looser spacing, so their letters
+       stay apart. */
+    --letter-spacing-card-title: -0.02em;
     --line-height-body: 1.6;
     --line-height-tight: 1.15;
 
@@ -166,10 +169,13 @@
     --highlight-radius: 0.1em 0.7em 0.9em 0.22em / 0.1em 0.12em 0.3em 0.22em;
     --highlight-tilt: -2deg;
     /* The splash behind the title's "AI": centered on the letters, nudged
-       right, and sized to them as in the logo. The gaps keep it clear of
+       right, and sized to them as in the logo. The heading font sets its
+       capitals below the center of their line box, so the downward nudge
+       brings the splash's center to theirs. The gaps keep it clear of
        the paper's edge and of "Playground". In em of the title. */
     --title-splash-size: 2.4em;
     --title-splash-nudge: 0.045em;
+    --title-splash-nudge-down: 0.075em;
     --title-splash-gap-start: 0.25em;
     --title-splash-gap-end: 0.4em;
     /* The "AI" and its splash lean back a little, like a stamp set down by
@@ -581,7 +587,7 @@
     inset-inline-start: 50%;
     inline-size: var(--title-splash-size);
     block-size: var(--title-splash-size);
-    translate: calc(-50% + var(--title-splash-nudge)) -50%;
+    translate: calc(-50% + var(--title-splash-nudge)) calc(-50% + var(--title-splash-nudge-down));
     fill: var(--color-title-splash);
   }
 
@@ -745,6 +751,7 @@
   .card-title {
     margin: var(--space-2) 0 0;
     font-size: var(--font-size-card-title);
+    letter-spacing: var(--letter-spacing-card-title);
   }
 
   /* Stretches the link's click area over the whole card body, so the image
@@ -1036,6 +1043,7 @@
     flex: 1;
     margin: 0;
     font-size: var(--font-size-card-title);
+    letter-spacing: var(--letter-spacing-card-title);
   }
 
   .backstory p {

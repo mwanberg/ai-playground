@@ -118,9 +118,17 @@ try {
   --bg: light-dark(#f3f5f2,#101512);         /* page background */
   --card: light-dark(#ffffff,#19211c);       /* cards and resting buttons */
   --tint: light-dark(#eef3ef,#222c26);       /* quiet fill inside a card: the picture, totals, done rows; the lowest-contrast surface text sits on */
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='table' tableValues='0 .5 .5'/%3E%3CfeFuncG type='table' tableValues='0 .5 .5'/%3E%3CfeFuncB type='table' tableValues='0 .5 .5'/%3E%3CfeFuncA type='linear' slope='0' intercept='.42'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cfilter id='f' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02 .32' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='table' tableValues='.1 .5 .5'/%3E%3CfeFuncG type='table' tableValues='.1 .5 .5'/%3E%3CfeFuncB type='table' tableValues='.1 .5 .5'/%3E%3CfeFuncA type='linear' slope='0' intercept='.28'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");   /* paper grain and fibers, laid over the header and footer green with soft-light */
+  --tear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='24'%3E%3Cpath d='M0 0 L0 13.3 L1.5 13.3 L3 13.3 L4.5 13.9 L6 14.5 L7.5 14 L9 13.6 L10.5 13.9 L12 14.2 L13.5 13.9 L15 13.6 L16.5 13.1 L18 12.7 L19.5 12.7 L21 12.8 L22.5 11.9 L24 11.1 L25.5 11.2 L27 11.2 L28.5 10.6 L30 10 L31.5 9.8 L33 9.6 L34.5 9.8 L36 9.9 L37.5 10 L39 10.1 L40.5 9.1 L42 8.2 L43.5 8 L45 7.9 L46.5 8.1 L48 8.5 L49.5 8.8 L51 9.1 L52.5 8.7 L54 8.4 L55.5 8.8 L57 9.3 L58.5 10.5 L60 11.7 L61.5 11.4 L63 11.1 L64.5 11.8 L66 12.5 L67.5 11.9 L69 11.2 L70.5 10.6 L72 10.1 L73.5 10.3 L75 10.4 L76.5 10.8 L78 11.1 L79.5 11.8 L81 12.4 L82.5 11.7 L84 10.9 L85.5 11.2 L87 11.5 L88.5 11.4 L90 11.3 L91.5 10.4 L93 9.6 L94.5 9.2 L96 8.9 L97.5 7.8 L99 6.8 L100.5 6.6 L102 6.5 L103.5 6.5 L105 6.5 L106.5 6.8 L108 7.2 L109.5 7.2 L111 7.2 L112.5 7.3 L114 7.5 L115.5 8.1 L117 8.6 L118.5 8.2 L120 7.8 L121.5 7.5 L123 7.1 L124.5 7.4 L126 7.8 L127.5 7.3 L129 6.9 L130.5 6.1 L132 5.4 L133.5 5.4 L135 5.5 L136.5 5.5 L138 5.5 L139.5 6.1 L141 6.7 L142.5 6.8 L144 6.9 L145.5 6.8 L147 6.6 L148.5 7.6 L150 8.6 L151.5 8 L153 7.5 L154.5 8.5 L156 9.6 L157.5 10.6 L159 11.7 L160.5 11.8 L162 11.8 L163.5 12.2 L165 12.6 L166.5 12.2 L168 11.7 L169.5 12.3 L171 12.9 L172.5 12.6 L174 12.3 L175.5 11.6 L177 11 L178.5 10.8 L180 10.7 L181.5 10.5 L183 10.4 L184.5 11.1 L186 11.9 L187.5 12.2 L189 12.5 L190.5 12.5 L192 12.5 L193.5 12.5 L195 12.4 L196.5 12.9 L198 13.3 L199.5 13.2 L201 13.1 L202.5 12.4 L204 11.8 L205.5 11.8 L207 11.8 L208.5 11 L210 10.2 L211.5 10.7 L213 11.2 L214.5 11 L216 10.8 L217.5 11.4 L219 12 L220.5 12.1 L222 12.2 L223.5 11.9 L225 11.6 L226.5 11.6 L228 11.6 L229.5 11.7 L231 11.9 L232.5 11.3 L234 10.6 L235.5 11.2 L237 11.8 L238.5 11.6 L240 11.5 L241.5 11.5 L243 11.6 L244.5 12.3 L246 13 L247.5 14.5 L249 15.9 L250.5 16 L252 16.1 L253.5 16 L255 15.8 L256.5 15.5 L258 15.3 L259.5 15.4 L261 15.4 L262.5 14.4 L264 13.3 L265.5 13.3 L267 13.3 L268.5 13.1 L270 12.8 L271.5 13.2 L273 13.5 L274.5 13.4 L276 13.4 L277.5 13.6 L279 13.8 L280.5 12.7 L282 11.7 L283.5 11.4 L285 11.1 L286.5 10.6 L288 10.2 L289.5 11 L291 11.7 L292.5 12.1 L294 12.4 L295.5 11.9 L297 11.4 L298.5 11.5 L300 11.5 L301.5 11.5 L303 11.5 L304.5 11.5 L306 11.5 L307.5 11.3 L309 11.2 L310.5 10.9 L312 10.7 L313.5 10 L315 9.3 L316.5 9.1 L318 8.9 L319.5 9.4 L321 9.8 L322.5 9.9 L324 10 L325.5 10.3 L327 10.6 L328.5 11.1 L330 11.5 L331.5 11.3 L333 11.1 L334.5 10.9 L336 10.7 L337.5 10.8 L339 10.8 L340.5 10.7 L342 10.7 L343.5 10.2 L345 9.7 L346.5 10.6 L348 11.4 L349.5 11.2 L351 11 L352.5 10.6 L354 10.2 L355.5 9.6 L357 9 L358.5 8.1 L360 7.2 L361.5 7 L363 6.9 L364.5 6.4 L366 5.9 L367.5 6.3 L369 6.8 L370.5 5.8 L372 4.9 L373.5 4.6 L375 4.3 L376.5 4.2 L378 4.1 L379.5 4.5 L381 4.9 L382.5 5.6 L384 6.3 L385.5 6.5 L387 6.8 L388.5 6.4 L390 6.1 L391.5 6 L393 5.9 L394.5 5.6 L396 5.4 L397.5 5.9 L399 6.4 L400.5 6.3 L402 6.3 L403.5 7.4 L405 8.5 L406.5 8.5 L408 8.5 L409.5 8.3 L411 8.1 L412.5 8.5 L414 8.8 L415.5 9.2 L417 9.6 L418.5 9.9 L420 10.1 L421.5 10.1 L423 10.1 L424.5 10.5 L426 10.9 L427.5 10.7 L429 10.5 L430.5 9.5 L432 8.6 L433.5 8.9 L435 9.1 L436.5 9 L438 8.9 L439.5 9.2 L441 9.5 L442.5 9.4 L444 9.4 L445.5 9 L447 8.6 L448.5 8.9 L450 9.2 L451.5 8.5 L453 7.9 L454.5 7.8 L456 7.7 L457.5 8.7 L459 9.7 L460.5 9.3 L462 8.9 L463.5 8.6 L465 8.3 L466.5 8.7 L468 9.2 L469.5 8.5 L471 7.7 L472.5 8 L474 8.4 L475.5 8.6 L477 8.9 L478.5 9.3 L480 9.7 L481.5 10 L483 10.3 L484.5 10.4 L486 10.6 L487.5 10.8 L489 11 L490.5 10.9 L492 10.8 L493.5 11.5 L495 12.2 L496.5 12.1 L498 11.9 L499.5 12.3 L501 12.6 L502.5 12.2 L504 11.8 L505.5 12.4 L507 12.9 L508.5 14.1 L510 15.2 L511.5 15.9 L513 16.7 L514.5 16.1 L516 15.5 L517.5 15 L519 14.5 L520.5 14 L522 13.5 L523.5 13.5 L525 13.5 L526.5 13.1 L528 12.7 L529.5 13 L531 13.4 L532.5 13.3 L534 13.2 L535.5 13 L537 12.7 L538.5 12.8 L540 12.9 L541.5 13 L543 13.1 L544.5 12.9 L546 12.8 L547.5 13.1 L549 13.4 L550.5 13.5 L552 13.7 L553.5 13.1 L555 12.5 L556.5 12.9 L558 13.4 L559.5 13.6 L561 14 L562.5 14.2 L564 14.4 L565.5 14.1 L567 13.8 L568.5 13.9 L570 13.9 L571.5 14.1 L573 14.3 L574.5 14.4 L576 14.6 L577.5 14.9 L579 15.2 L580.5 15.8 L582 16.5 L583.5 17 L585 17.5 L586.5 17.1 L588 16.6 L589.5 15.8 L591 15 L592.5 14.6 L594 14.3 L595.5 14.4 L597 14.5 L598.5 13.9 L600 13.3 L600 0Z'/%3E%3C/svg%3E");    /* the torn edge's shape, as a mask */
+  --tear-under: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='24'%3E%3Cfilter id='b' x='-5%25' y='-50%25' width='110%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='1.4'/%3E%3C/filter%3E%3Cpath d='M0 0 L0 19.4 L1.5 18.5 L3 17.5 L4.5 18 L6 19 L7.5 19.1 L9 18.8 L10.5 19.1 L12 19.4 L13.5 18.1 L15 18.4 L16.5 18.4 L18 17.4 L19.5 16.9 L21 16.9 L22.5 16.2 L24 15.4 L25.5 15.9 L27 16.3 L28.5 16.1 L30 15.8 L31.5 15.9 L33 15.2 L34.5 14.4 L36 14.2 L37.5 14 L39 14.5 L40.5 13.6 L42 12.5 L43.5 12.1 L45 11.9 L46.5 12.1 L48 12.5 L49.5 13.2 L51 13.9 L52.5 13.6 L54 12.8 L55.5 12.9 L57 13.4 L58.5 14.5 L60 15.9 L61.5 15.5 L63 15.1 L64.5 16 L66 17.6 L67.5 17.8 L69 17.2 L70.5 16.1 L72 15.1 L73.5 15.6 L75 16.1 L76.5 16.8 L78 17.2 L79.5 18 L81 17.8 L82.5 15.8 L84 16.2 L85.5 15.9 L87 15.6 L88.5 16 L90 16.6 L91.5 16.5 L93 15.7 L94.5 15.2 L96 14.6 L97.5 12.2 L99 11.8 L100.5 12.5 L102 12.4 L103.5 12.4 L105 12 L106.5 11.7 L108 11.5 L109.5 12.2 L111 12.9 L112.5 13.4 L114 13.3 L115.5 13.5 L117 14.1 L118.5 14.1 L120 14.1 L121.5 12.5 L123 11.2 L124.5 12.4 L126 13 L127.5 12.7 L129 12.5 L130.5 12 L132 11.4 L133.5 10 L135 10.3 L136.5 10.9 L138 9.9 L139.5 10.9 L141 11.8 L142.5 11.8 L144 11.8 L145.5 11 L147 11.8 L148.5 13 L150 12.7 L151.5 13.5 L153 13.6 L154.5 14.8 L156 16 L157.5 15.6 L159 16.2 L160.5 16.8 L162 16.3 L163.5 18.1 L165 18.2 L166.5 16.7 L168 16.2 L169.5 16.7 L171 17.1 L172.5 16.9 L174 17.5 L175.5 17.9 L177 17.3 L178.5 16.9 L180 16.4 L181.5 14.9 L183 15.2 L184.5 16.7 L186 17 L187.5 16.7 L189 16.7 L190.5 16.6 L192 16.6 L193.5 16.7 L195 17 L196.5 17.8 L198 18.5 L199.5 18.7 L201 18.5 L202.5 17.6 L204 16.7 L205.5 15.9 L207 16.4 L208.5 15.7 L210 14.9 L211.5 16.8 L213 17 L214.5 15.8 L216 15.1 L217.5 15.5 L219 16.2 L220.5 16.7 L222 17.6 L223.5 18.1 L225 17.7 L226.5 17.1 L228 16.4 L229.5 16 L231 16.2 L232.5 15.8 L234 14.9 L235.5 15.3 L237 16.3 L238.5 17 L240 17.7 L241.5 16 L243 16.9 L244.5 18.7 L246 19 L247.5 20.1 L249 21.7 L250.5 22.1 L252 22.5 L253.5 20.7 L255 20.7 L256.5 21.5 L258 20.9 L259.5 20.7 L261 21 L262.5 20.3 L264 19.6 L265.5 18.3 L267 17.8 L268.5 18.2 L270 17 L271.5 18 L273 18.9 L274.5 19.1 L276 19.3 L277.5 18.9 L279 18.5 L280.5 16.8 L282 16.6 L283.5 17.2 L285 17.1 L286.5 16.5 L288 15.9 L289.5 15.5 L291 16.3 L292.5 17.4 L294 18 L295.5 17.7 L297 16.3 L298.5 16.2 L300 17.7 L301.5 17 L303 16.3 L304.5 15.9 L306 16.2 L307.5 16.3 L309 15.4 L310.5 15.9 L312 16.8 L313.5 16.2 L315 15.5 L316.5 15 L318 13.6 L319.5 13.9 L321 14.5 L322.5 14 L324 14.3 L325.5 15.4 L327 16.4 L328.5 16.7 L330 15.6 L331.5 17.1 L333 17 L334.5 16.2 L336 15.4 L337.5 15.8 L339 16.1 L340.5 15.8 L342 15 L343.5 15.9 L345 14.9 L346.5 14.9 L348 17.2 L349.5 15.5 L351 16.3 L352.5 16.4 L354 14.4 L355.5 15 L357 14.4 L358.5 12.7 L360 11.4 L361.5 11.5 L363 11.6 L364.5 11.1 L366 10.2 L367.5 10.5 L369 11.5 L370.5 11.3 L372 11.2 L373.5 9.6 L375 8.7 L376.5 9.5 L378 9.6 L379.5 10.3 L381 10.3 L382.5 10.2 L384 10.4 L385.5 11 L387 11.8 L388.5 11.9 L390 11.8 L391.5 11.9 L393 11.9 L394.5 11.5 L396 11.1 L397.5 11.9 L399 12.6 L400.5 12.6 L402 12.2 L403.5 13 L405 13.9 L406.5 13.7 L408 13.5 L409.5 13.3 L411 13.1 L412.5 13.2 L414 13 L415.5 14.3 L417 14.3 L418.5 14 L420 15.2 L421.5 14.8 L423 14.4 L424.5 14.7 L426 15.7 L427.5 16.1 L429 15.9 L430.5 14.7 L432 13.4 L433.5 14.3 L435 15.2 L436.5 15.3 L438 14.8 L439.5 14.6 L441 15.1 L442.5 15.5 L444 15.9 L445.5 14.1 L447 12.9 L448.5 14 L450 13.9 L451.5 12.9 L453 12.1 L454.5 12.7 L456 13.3 L457.5 13.8 L459 14.2 L460.5 13.5 L462 14 L463.5 14.5 L465 13.4 L466.5 13.1 L468 15.2 L469.5 13.1 L471 12.5 L472.5 13.4 L474 13 L475.5 12.7 L477 13.2 L478.5 13.4 L480 13.7 L481.5 14.6 L483 15.6 L484.5 15.9 L486 15.2 L487.5 15.1 L489 15.4 L490.5 15.1 L492 14.8 L493.5 15.9 L495 16.9 L496.5 17.2 L498 17.7 L499.5 18.6 L501 18.3 L502.5 16.6 L504 16.6 L505.5 16.5 L507 18 L508.5 19.7 L510 20.6 L511.5 21.1 L513 21.6 L514.5 20.9 L516 20.2 L517.5 19.2 L519 18.6 L520.5 18.5 L522 18.1 L523.5 18.3 L525 18.7 L526.5 18.8 L528 19 L529.5 19.2 L531 19.4 L532.5 19.3 L534 19.3 L535.5 19.2 L537 18.1 L538.5 16.9 L540 18.2 L541.5 17.3 L543 17.7 L544.5 18.3 L546 18.3 L547.5 18.8 L549 19.3 L550.5 19.5 L552 19.8 L553.5 17.8 L555 17.3 L556.5 18.7 L558 19.2 L559.5 19.6 L561 19.6 L562.5 19.5 L564 19.3 L565.5 18.3 L567 18.4 L568.5 19 L570 19.1 L571.5 19.4 L573 19.6 L574.5 19.6 L576 19.7 L577.5 19.6 L579 19.6 L580.5 20.3 L582 21.5 L583.5 22.6 L585 22.9 L586.5 21.9 L588 20.9 L589.5 20.4 L591 19.9 L592.5 19.4 L594 18.9 L595.5 20.4 L597 19.8 L598.5 18.3 L600 19.4 L600 0Z' fill='rgba(0,0,0,.3)' filter='url(%23b)'/%3E%3Cpath d='M0 0 L0 17.6 L1.5 16.7 L3 15.7 L4.5 16.2 L6 17.2 L7.5 17.3 L9 17 L10.5 17.3 L12 17.6 L13.5 16.3 L15 16.6 L16.5 16.6 L18 15.6 L19.5 15.1 L21 15.1 L22.5 14.4 L24 13.6 L25.5 14.1 L27 14.5 L28.5 14.3 L30 14 L31.5 14.1 L33 13.4 L34.5 12.6 L36 12.4 L37.5 12.2 L39 12.7 L40.5 11.8 L42 10.7 L43.5 10.3 L45 10.1 L46.5 10.3 L48 10.7 L49.5 11.4 L51 12.1 L52.5 11.8 L54 11 L55.5 11.1 L57 11.6 L58.5 12.7 L60 14.1 L61.5 13.7 L63 13.3 L64.5 14.2 L66 15.8 L67.5 16 L69 15.4 L70.5 14.3 L72 13.3 L73.5 13.8 L75 14.3 L76.5 15 L78 15.4 L79.5 16.2 L81 16 L82.5 14 L84 14.4 L85.5 14.1 L87 13.8 L88.5 14.2 L90 14.8 L91.5 14.7 L93 13.9 L94.5 13.4 L96 12.8 L97.5 10.4 L99 10 L100.5 10.7 L102 10.6 L103.5 10.6 L105 10.2 L106.5 9.9 L108 9.7 L109.5 10.4 L111 11.1 L112.5 11.6 L114 11.5 L115.5 11.7 L117 12.3 L118.5 12.3 L120 12.3 L121.5 10.7 L123 9.4 L124.5 10.6 L126 11.2 L127.5 10.9 L129 10.7 L130.5 10.2 L132 9.6 L133.5 8.2 L135 8.5 L136.5 9.1 L138 8.1 L139.5 9.1 L141 10 L142.5 10 L144 10 L145.5 9.2 L147 10 L148.5 11.2 L150 10.9 L151.5 11.7 L153 11.8 L154.5 13 L156 14.2 L157.5 13.8 L159 14.4 L160.5 15 L162 14.5 L163.5 16.3 L165 16.4 L166.5 14.9 L168 14.4 L169.5 14.9 L171 15.3 L172.5 15.1 L174 15.7 L175.5 16.1 L177 15.5 L178.5 15.1 L180 14.6 L181.5 13.1 L183 13.4 L184.5 14.9 L186 15.2 L187.5 14.9 L189 14.9 L190.5 14.8 L192 14.8 L193.5 14.9 L195 15.2 L196.5 16 L198 16.7 L199.5 16.9 L201 16.7 L202.5 15.8 L204 14.9 L205.5 14.1 L207 14.6 L208.5 13.9 L210 13.1 L211.5 15 L213 15.2 L214.5 14 L216 13.3 L217.5 13.7 L219 14.4 L220.5 14.9 L222 15.8 L223.5 16.3 L225 15.9 L226.5 15.3 L228 14.6 L229.5 14.2 L231 14.4 L232.5 14 L234 13.1 L235.5 13.5 L237 14.5 L238.5 15.2 L240 15.9 L241.5 14.2 L243 15.1 L244.5 16.9 L246 17.2 L247.5 18.3 L249 19.9 L250.5 20.3 L252 20.7 L253.5 18.9 L255 18.9 L256.5 19.7 L258 19.1 L259.5 18.9 L261 19.2 L262.5 18.5 L264 17.8 L265.5 16.5 L267 16 L268.5 16.4 L270 15.2 L271.5 16.2 L273 17.1 L274.5 17.3 L276 17.5 L277.5 17.1 L279 16.7 L280.5 15 L282 14.8 L283.5 15.4 L285 15.3 L286.5 14.7 L288 14.1 L289.5 13.7 L291 14.5 L292.5 15.6 L294 16.2 L295.5 15.9 L297 14.5 L298.5 14.4 L300 15.9 L301.5 15.2 L303 14.5 L304.5 14.1 L306 14.4 L307.5 14.5 L309 13.6 L310.5 14.1 L312 15 L313.5 14.4 L315 13.7 L316.5 13.2 L318 11.8 L319.5 12.1 L321 12.7 L322.5 12.2 L324 12.5 L325.5 13.6 L327 14.6 L328.5 14.9 L330 13.8 L331.5 15.3 L333 15.2 L334.5 14.4 L336 13.6 L337.5 14 L339 14.3 L340.5 14 L342 13.2 L343.5 14.1 L345 13.1 L346.5 13.1 L348 15.4 L349.5 13.7 L351 14.5 L352.5 14.6 L354 12.6 L355.5 13.2 L357 12.6 L358.5 10.9 L360 9.6 L361.5 9.7 L363 9.8 L364.5 9.3 L366 8.4 L367.5 8.7 L369 9.7 L370.5 9.5 L372 9.4 L373.5 7.8 L375 6.9 L376.5 7.7 L378 7.8 L379.5 8.5 L381 8.5 L382.5 8.4 L384 8.6 L385.5 9.2 L387 10 L388.5 10.1 L390 10 L391.5 10.1 L393 10.1 L394.5 9.7 L396 9.3 L397.5 10.1 L399 10.8 L400.5 10.8 L402 10.4 L403.5 11.2 L405 12.1 L406.5 11.9 L408 11.7 L409.5 11.5 L411 11.3 L412.5 11.4 L414 11.2 L415.5 12.5 L417 12.5 L418.5 12.2 L420 13.4 L421.5 13 L423 12.6 L424.5 12.9 L426 13.9 L427.5 14.3 L429 14.1 L430.5 12.9 L432 11.6 L433.5 12.5 L435 13.4 L436.5 13.5 L438 13 L439.5 12.8 L441 13.3 L442.5 13.7 L444 14.1 L445.5 12.3 L447 11.1 L448.5 12.2 L450 12.1 L451.5 11.1 L453 10.3 L454.5 10.9 L456 11.5 L457.5 12 L459 12.4 L460.5 11.7 L462 12.2 L463.5 12.7 L465 11.6 L466.5 11.3 L468 13.4 L469.5 11.3 L471 10.7 L472.5 11.6 L474 11.2 L475.5 10.9 L477 11.4 L478.5 11.6 L480 11.9 L481.5 12.8 L483 13.8 L484.5 14.1 L486 13.4 L487.5 13.3 L489 13.6 L490.5 13.3 L492 13 L493.5 14.1 L495 15.1 L496.5 15.4 L498 15.9 L499.5 16.8 L501 16.5 L502.5 14.8 L504 14.8 L505.5 14.7 L507 16.2 L508.5 17.9 L510 18.8 L511.5 19.3 L513 19.8 L514.5 19.1 L516 18.4 L517.5 17.4 L519 16.8 L520.5 16.7 L522 16.3 L523.5 16.5 L525 16.9 L526.5 17 L528 17.2 L529.5 17.4 L531 17.6 L532.5 17.5 L534 17.5 L535.5 17.4 L537 16.3 L538.5 15.1 L540 16.4 L541.5 15.5 L543 15.9 L544.5 16.5 L546 16.5 L547.5 17 L549 17.5 L550.5 17.7 L552 18 L553.5 16 L555 15.5 L556.5 16.9 L558 17.4 L559.5 17.8 L561 17.8 L562.5 17.7 L564 17.5 L565.5 16.5 L567 16.6 L568.5 17.2 L570 17.3 L571.5 17.6 L573 17.8 L574.5 17.8 L576 17.9 L577.5 17.8 L579 17.8 L580.5 18.5 L582 19.7 L583.5 20.8 L585 21.1 L586.5 20.1 L588 19.1 L589.5 18.6 L591 18.1 L592.5 17.6 L594 17.1 L595.5 18.6 L597 18 L598.5 16.5 L600 17.6 L600 0Z' fill='%239fc2aa'/%3E%3C/svg%3E");  /* under the tear: the paper's paler green core and a slight shadow */
+  --tear-core: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='24'%3E%3Cpath d='M0 0 L0 17.6 L1.5 16.7 L3 15.7 L4.5 16.2 L6 17.2 L7.5 17.3 L9 17 L10.5 17.3 L12 17.6 L13.5 16.3 L15 16.6 L16.5 16.6 L18 15.6 L19.5 15.1 L21 15.1 L22.5 14.4 L24 13.6 L25.5 14.1 L27 14.5 L28.5 14.3 L30 14 L31.5 14.1 L33 13.4 L34.5 12.6 L36 12.4 L37.5 12.2 L39 12.7 L40.5 11.8 L42 10.7 L43.5 10.3 L45 10.1 L46.5 10.3 L48 10.7 L49.5 11.4 L51 12.1 L52.5 11.8 L54 11 L55.5 11.1 L57 11.6 L58.5 12.7 L60 14.1 L61.5 13.7 L63 13.3 L64.5 14.2 L66 15.8 L67.5 16 L69 15.4 L70.5 14.3 L72 13.3 L73.5 13.8 L75 14.3 L76.5 15 L78 15.4 L79.5 16.2 L81 16 L82.5 14 L84 14.4 L85.5 14.1 L87 13.8 L88.5 14.2 L90 14.8 L91.5 14.7 L93 13.9 L94.5 13.4 L96 12.8 L97.5 10.4 L99 10 L100.5 10.7 L102 10.6 L103.5 10.6 L105 10.2 L106.5 9.9 L108 9.7 L109.5 10.4 L111 11.1 L112.5 11.6 L114 11.5 L115.5 11.7 L117 12.3 L118.5 12.3 L120 12.3 L121.5 10.7 L123 9.4 L124.5 10.6 L126 11.2 L127.5 10.9 L129 10.7 L130.5 10.2 L132 9.6 L133.5 8.2 L135 8.5 L136.5 9.1 L138 8.1 L139.5 9.1 L141 10 L142.5 10 L144 10 L145.5 9.2 L147 10 L148.5 11.2 L150 10.9 L151.5 11.7 L153 11.8 L154.5 13 L156 14.2 L157.5 13.8 L159 14.4 L160.5 15 L162 14.5 L163.5 16.3 L165 16.4 L166.5 14.9 L168 14.4 L169.5 14.9 L171 15.3 L172.5 15.1 L174 15.7 L175.5 16.1 L177 15.5 L178.5 15.1 L180 14.6 L181.5 13.1 L183 13.4 L184.5 14.9 L186 15.2 L187.5 14.9 L189 14.9 L190.5 14.8 L192 14.8 L193.5 14.9 L195 15.2 L196.5 16 L198 16.7 L199.5 16.9 L201 16.7 L202.5 15.8 L204 14.9 L205.5 14.1 L207 14.6 L208.5 13.9 L210 13.1 L211.5 15 L213 15.2 L214.5 14 L216 13.3 L217.5 13.7 L219 14.4 L220.5 14.9 L222 15.8 L223.5 16.3 L225 15.9 L226.5 15.3 L228 14.6 L229.5 14.2 L231 14.4 L232.5 14 L234 13.1 L235.5 13.5 L237 14.5 L238.5 15.2 L240 15.9 L241.5 14.2 L243 15.1 L244.5 16.9 L246 17.2 L247.5 18.3 L249 19.9 L250.5 20.3 L252 20.7 L253.5 18.9 L255 18.9 L256.5 19.7 L258 19.1 L259.5 18.9 L261 19.2 L262.5 18.5 L264 17.8 L265.5 16.5 L267 16 L268.5 16.4 L270 15.2 L271.5 16.2 L273 17.1 L274.5 17.3 L276 17.5 L277.5 17.1 L279 16.7 L280.5 15 L282 14.8 L283.5 15.4 L285 15.3 L286.5 14.7 L288 14.1 L289.5 13.7 L291 14.5 L292.5 15.6 L294 16.2 L295.5 15.9 L297 14.5 L298.5 14.4 L300 15.9 L301.5 15.2 L303 14.5 L304.5 14.1 L306 14.4 L307.5 14.5 L309 13.6 L310.5 14.1 L312 15 L313.5 14.4 L315 13.7 L316.5 13.2 L318 11.8 L319.5 12.1 L321 12.7 L322.5 12.2 L324 12.5 L325.5 13.6 L327 14.6 L328.5 14.9 L330 13.8 L331.5 15.3 L333 15.2 L334.5 14.4 L336 13.6 L337.5 14 L339 14.3 L340.5 14 L342 13.2 L343.5 14.1 L345 13.1 L346.5 13.1 L348 15.4 L349.5 13.7 L351 14.5 L352.5 14.6 L354 12.6 L355.5 13.2 L357 12.6 L358.5 10.9 L360 9.6 L361.5 9.7 L363 9.8 L364.5 9.3 L366 8.4 L367.5 8.7 L369 9.7 L370.5 9.5 L372 9.4 L373.5 7.8 L375 6.9 L376.5 7.7 L378 7.8 L379.5 8.5 L381 8.5 L382.5 8.4 L384 8.6 L385.5 9.2 L387 10 L388.5 10.1 L390 10 L391.5 10.1 L393 10.1 L394.5 9.7 L396 9.3 L397.5 10.1 L399 10.8 L400.5 10.8 L402 10.4 L403.5 11.2 L405 12.1 L406.5 11.9 L408 11.7 L409.5 11.5 L411 11.3 L412.5 11.4 L414 11.2 L415.5 12.5 L417 12.5 L418.5 12.2 L420 13.4 L421.5 13 L423 12.6 L424.5 12.9 L426 13.9 L427.5 14.3 L429 14.1 L430.5 12.9 L432 11.6 L433.5 12.5 L435 13.4 L436.5 13.5 L438 13 L439.5 12.8 L441 13.3 L442.5 13.7 L444 14.1 L445.5 12.3 L447 11.1 L448.5 12.2 L450 12.1 L451.5 11.1 L453 10.3 L454.5 10.9 L456 11.5 L457.5 12 L459 12.4 L460.5 11.7 L462 12.2 L463.5 12.7 L465 11.6 L466.5 11.3 L468 13.4 L469.5 11.3 L471 10.7 L472.5 11.6 L474 11.2 L475.5 10.9 L477 11.4 L478.5 11.6 L480 11.9 L481.5 12.8 L483 13.8 L484.5 14.1 L486 13.4 L487.5 13.3 L489 13.6 L490.5 13.3 L492 13 L493.5 14.1 L495 15.1 L496.5 15.4 L498 15.9 L499.5 16.8 L501 16.5 L502.5 14.8 L504 14.8 L505.5 14.7 L507 16.2 L508.5 17.9 L510 18.8 L511.5 19.3 L513 19.8 L514.5 19.1 L516 18.4 L517.5 17.4 L519 16.8 L520.5 16.7 L522 16.3 L523.5 16.5 L525 16.9 L526.5 17 L528 17.2 L529.5 17.4 L531 17.6 L532.5 17.5 L534 17.5 L535.5 17.4 L537 16.3 L538.5 15.1 L540 16.4 L541.5 15.5 L543 15.9 L544.5 16.5 L546 16.5 L547.5 17 L549 17.5 L550.5 17.7 L552 18 L553.5 16 L555 15.5 L556.5 16.9 L558 17.4 L559.5 17.8 L561 17.8 L562.5 17.7 L564 17.5 L565.5 16.5 L567 16.6 L568.5 17.2 L570 17.3 L571.5 17.6 L573 17.8 L574.5 17.8 L576 17.9 L577.5 17.8 L579 17.8 L580.5 18.5 L582 19.7 L583.5 20.8 L585 21.1 L586.5 20.1 L588 19.1 L589.5 18.6 L591 18.1 L592.5 17.6 L594 17.1 L595.5 18.6 L597 18 L598.5 16.5 L600 17.6 L600 0Z' fill='%239fc2aa'/%3E%3C/svg%3E");  /* the pale core alone, for the footer, whose top edge casts no shadow with light from above */
+  --tear-h: 18px;               /* how far the torn paper reaches past the header and footer */
+  --shadow-contact: light-dark(rgba(18,40,26,.43),rgba(0,0,0,.75)); /* loop shadows, matching the chain picture's: the sharp one where paper meets the table */
+  --shadow-soft: light-dark(rgba(18,40,26,.27),rgba(0,0,0,.6));     /* and the soft one around it */
   --well: light-dark(#f6f8f6,#121915);       /* the fill of a field you type in */
   --ink: light-dark(#18201b,#edf2ee);        /* main text, and the toast's surface */
-  --soft: light-dark(#46524a,#b4c0b8);       /* secondary text, placeholders and disabled controls */
+  --soft: light-dark(#46524a,#b4c0b8);       /* secondary text and placeholders */
+  --off: light-dark(#8f9a93,#69756d);        /* disabled controls: clearly grayed, still legible; disabled text has no contrast minimum */
   --line: light-dark(#dde3de,#2c3830);       /* decorative edges only: cards, rows, a disabled outline */
   --field: light-dark(#c3ccc5,#3a4840);      /* decorative outline of a button, whose label identifies it */
   --field-edge: light-dark(#7d8a82,#6f7f75); /* border of a text or number field, the only sign the field is there */
@@ -128,8 +136,9 @@ try {
   --on-brand: #ffffff;                       /* text and marks on --brand */
   --on-brand-soft: #e6f0ea;                  /* secondary text on --brand */
   --brand-ink: light-dark(#145a37,#8fdcae);  /* green text, icons and indicators on page surfaces */
-  --accent: #f2b632;                         /* the header's accent: the step underline and current step disc */
-  --on-accent: #1a1a14;                      /* text on --accent */
+  --accent: #f2b632;                         /* the action color: the header's current step, and below it the one thing to do next on each screen. Light mode keeps it to fills, since it is too light for text or lines there */
+  --on-accent: #1a1a14;                      /* text and marks on --accent */
+  --accent-edge: light-dark(#b07c0a,#f2b632); /* the outline of a gold fill, so its shape holds against light surfaces */
   --on-inverse-accent: light-dark(#f2b632,#145a37);  /* action text on the toast, whose surface is --ink */
   --focus: light-dark(#145a37,#f2b632);      /* the focus ring on page surfaces; redefined on .top and .toast for theirs */
   --bad: light-dark(#9a1b12,#ffa294);        /* a destructive action's label on hover */
@@ -167,6 +176,10 @@ try {
   --lift-main-hover: 0 1px 0 var(--lift-edge-main),0 4px 10px var(--lift-shade);
   --lift-main-pressed: inset 0 2px 5px rgba(0,0,0,.35);
   --main-hover-bg: color-mix(in srgb,var(--brand),#000 var(--tint-light));  /* solid button on hover: a touch darker */
+  --lift-edge-accent: light-dark(#8a6008,#6b4a06);   /* bottom edge of a gold button */
+  --lift-accent: 0 1px 0 var(--lift-edge-accent),0 2px 4px var(--lift-shade);
+  --lift-accent-hover: 0 1px 0 var(--lift-edge-accent),0 4px 10px var(--lift-shade);
+  --accent-hover-bg: color-mix(in srgb,var(--accent),#000 var(--tint-light));  /* gold on hover: a touch darker */
 }
 
 * {
@@ -202,6 +215,13 @@ h1,h2,h3,p {
   background: center/contain no-repeat;
   filter: drop-shadow(0 .5px .5px rgba(0,0,0,.25));
 }
+/* The larger loops, in Strips to cut and the Build steps, cast the chain picture's two shadows, down and
+   to the right, away from the light. Sizes follow the loop's width: a chain loop is about 22 of the
+   units the chain's shadows are set in. */
+:is(.cut,.lp) .loop {
+  --u: calc(var(--loop,20px) / 22);
+  filter: drop-shadow(calc(var(--u) * .5) var(--u) calc(var(--u) * .65) var(--shadow-contact)) drop-shadow(calc(var(--u) * 1.6) calc(var(--u) * 3.2) calc(var(--u) * 1.75) var(--shadow-soft));
+}
 input,select,button {
   font: inherit;
   color: inherit;
@@ -228,11 +248,14 @@ button,.dn,.chip,.sumbtn,.field select {
 .btn,.dn,.chip,.sumbtn,.field select {
   box-shadow: var(--lift);
 }
-/* Hover only on things that can be pressed right now */
-.btn:hover:not(:disabled),.addc:hover,.chip:has([data-use]:not(:disabled)):hover,.row:hover .dn,summary:hover .sumbtn,.field select:hover {
-  border-color: var(--press-hover-b);
-  background: var(--press-hover-bg);
-  box-shadow: var(--lift-hover);
+/* Hover only on things that can be pressed right now, and only where a pointer can rest on them: a touch
+   screen keeps whatever was tapped "hovered" until the next tap, so every hover style is in @media(hover:hover) */
+@media(hover:hover) {
+  .btn:hover:not(:disabled),.addc:hover,.chip:has([data-use]:not(:disabled)):hover,.row:hover .dn,summary:hover .sumbtn,.field select:hover {
+    border-color: var(--press-hover-b);
+    background: var(--press-hover-bg);
+    box-shadow: var(--lift-hover);
+  }
 }
 .btn:active:not(:disabled),.addc:active,.chip:has([data-use]:not(:disabled):active),.row:active .dn,summary:active .sumbtn,.field select:active {
   box-shadow: var(--lift-pressed);
@@ -264,6 +287,19 @@ button,.dn,.chip,.sumbtn,.field select {
   border-color: var(--brand);
   color: var(--on-brand);
 }
+/* Gold: the next thing to do. Next: Build on Plan, the current step's Done, and the next chain once a chain is
+   complete; one per screen besides the header, so it stays a signal. */
+/* A step's Done is gold only until it is ticked: then it is green, done, at once */
+.btn.accent,.pager.fin .pgbtn.pgnext,.row.upnext input:not(:checked)~.dn {
+  --lift: var(--lift-accent);
+  --lift-hover: var(--lift-accent-hover);
+  --lift-pressed: var(--lift-main-pressed);
+  --press-hover-b: var(--accent-edge);
+  --press-hover-bg: var(--accent-hover-bg);
+  background: var(--accent);
+  border-color: var(--accent-edge);
+  color: var(--on-accent);
+}
 /* On the toast's inverse surface: flat, an outline in the label's own color */
 .btn.inverse {
   --lift: none;
@@ -279,8 +315,10 @@ button,.dn,.chip,.sumbtn,.field select {
   --press-hover-b: var(--bad);
   --press-hover-bg: color-mix(in srgb,var(--bad) var(--tint-faint),var(--card));
 }
-.btn.danger:hover:not(:disabled) {
-  color: var(--bad);
+@media(hover:hover) {
+  .btn.danger:hover:not(:disabled) {
+    color: var(--bad);
+  }
 }
 /* A toggle that is on: the label and outline turn green and its icon fills */
 .btn[aria-pressed=true] {
@@ -290,16 +328,16 @@ button,.dn,.chip,.sumbtn,.field select {
 .btn[aria-pressed=true] svg.ic {
   fill: currentColor;
 }
-/* Disabled, every kind alike: flat, in the secondary text color, with a quiet outline */
+/* Disabled, every kind alike: flat, grayed, with a quiet outline */
 :is(.btn,.chip [data-use]):disabled,.chip:has([data-use]:disabled) {
-  color: var(--soft);
+  color: var(--off);
   border-color: var(--line);
   background: transparent;
   box-shadow: none;
   cursor: default;
 }
 :disabled .plus {
-  background: var(--soft);
+  background: var(--off);
   color: var(--card);
 }
 /* Outline icons drawn in the text color */
@@ -519,9 +557,92 @@ main {
 /* Header and step bar */
 .top {
   --focus: var(--accent);
+  position: relative;
   background: var(--brand);
   color: var(--on-brand);
   padding: var(--s6) 0 0;
+}
+/* The header and footer are colored paper: a faint grain, and a torn edge where they meet the page. The tear
+   reaches --tear-h past each band: the pale core and its shadow first, then the green paper over it. */
+.top,.foot {
+  background: var(--paper),var(--brand);
+  background-size: 400px 400px,auto;
+  background-blend-mode: soft-light,normal;
+}
+.top {
+  margin-bottom: var(--tear-h);
+}
+.foot {
+  position: relative;
+  margin-top: var(--tear-h);
+}
+/* Room below the content for the 73 chain resting along the bottom; more specific than the footer's own
+   padding rule */
+footer.foot {
+  --chain-band: 56px;
+  padding-bottom: calc(var(--s5) + var(--chain-band));
+}
+.footchain {
+  position: absolute;
+  left: 0;
+  bottom: var(--s2);
+  width: 100%;
+  height: var(--chain-band);
+  pointer-events: none;
+}
+.foot>.wrap {
+  position: relative;
+  z-index: 2;
+}
+.top::before,.top::after,.foot::before,.foot::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 24px;
+  pointer-events: none;
+}
+.top::before,.top::after {
+  top: 100%;
+}
+.foot::before,.foot::after {
+  bottom: 100%;
+  transform: scaleY(-1);
+}
+.top::before {
+  background: var(--tear-under) 0 0/600px 24px repeat-x;
+}
+.foot::before {
+  background: var(--tear-core) 0 0/600px 24px repeat-x;
+}
+:is(.top,.foot)::after {
+  background: var(--paper),var(--brand);
+  background-size: 400px 400px,auto;
+  background-blend-mode: soft-light,normal;
+  -webkit-mask: var(--tear) 0 0/600px 24px repeat-x;
+  mask: var(--tear) 0 0/600px 24px repeat-x;
+}
+.foot::before,.foot::after {
+  /* A different stretch of the tear from the header's */
+  background-position-x: -237px;
+  -webkit-mask-position: -237px 0;
+  mask-position: -237px 0;
+}
+/* The paper-chain garland hung along the top of the header: one still picture behind the header's content,
+   drawn with the chains' own loops and shadows. It leaves room for itself above the title. */
+.top.has-garland {
+  padding-top: calc(var(--s6) + var(--s6));
+}
+.top>.wrap {
+  position: relative;
+  z-index: 1;
+}
+.garland {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 .top h1 {
   font-size: var(--fs-display);
@@ -616,20 +737,8 @@ main {
 .steps .cur {
   color: var(--on-brand);
 }
-/* The gold underline glides to the current step; the steps' grid gap separates the two halves */
-.stepind {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: var(--indicator);
-  width: calc(50% - var(--s2) / 2);
-  background: var(--accent);
-  border-radius: var(--r-round) var(--r-round) 0 0;
-  transition: transform var(--dur-gentle) var(--e-settle);
-}
-.stepind.atBuild {
-  transform: translateX(calc(100% + var(--s2)));
-}
+/* The current step: its disc fills gold and its text turns white; the other step's text stays soft. The torn
+   edge below ends the header, so there is no underline. */
 .steps .cur b {
   background: var(--accent);
   border-color: var(--accent);
@@ -669,6 +778,23 @@ main {
   border-radius: var(--r-card);
   padding: var(--s5);
   margin: 0 0 var(--s4);
+}
+/* The phrases sit straight on the page, so each chain's card isn't a card inside a card. Like Build's
+   heading, they start at the screen's own top padding. */
+.phrases {
+  margin: 0 0 var(--s5);
+}
+/* Saved phrases and Strips to cut side by side when there is room; Saved holds less, so it is narrower */
+@media(min-width:760px) {
+  .duo {
+    display: grid;
+    grid-template-columns: minmax(0,2fr) minmax(0,3fr);
+    gap: var(--s4);
+    margin: 0 0 var(--s4);
+  }
+  .duo>.card {
+    margin: 0;
+  }
 }
 .qh {
   display: flex;
@@ -759,8 +885,10 @@ main {
   color: var(--brand-ink);
   cursor: pointer;
 }
-.addc:hover {
-  border-style: solid;
+@media(hover:hover) {
+  .addc:hover {
+    border-style: solid;
+  }
 }
 .addc .plus {
   font-size: var(--fs-lg);
@@ -878,8 +1006,10 @@ main {
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
 }
-:is(.linkbtn,.tip a,.foot a):hover {
-  text-decoration-thickness: 2px;
+@media(hover:hover) {
+  :is(.linkbtn,.tip a,.foot a):hover {
+    text-decoration-thickness: 2px;
+  }
 }
 /* Links that open a new tab end with a small box-and-arrow icon */
 a.ext::after {
@@ -941,6 +1071,8 @@ a.ext::after {
 .viz canvas {
   display: block;
   flex: none;
+  /* Pinned to the top, so the chain stays put while the box's height glides */
+  align-self: flex-start;
 }
 .viz .empty {
   height: 40px;
@@ -999,7 +1131,7 @@ a.ext::after {
   min-width: 120px;
 }
 .cut .loop {
-  --loop: 36px;
+  --loop: 54px;
 }
 .cut b {
   font-size: var(--fs-3xl);
@@ -1069,7 +1201,7 @@ a.ext::after {
     font-size: var(--fs-2xl);
   }
   .cut .loop {
-    --loop: 26px;
+    --loop: 39px;
   }
 }
 
@@ -1101,8 +1233,10 @@ a.ext::after {
   color: var(--soft);
   font-size: var(--fs-sm);
 }
-.chip [data-del]:hover {
-  color: var(--bad);
+@media(hover:hover) {
+  .chip [data-del]:hover {
+    color: var(--bad);
+  }
 }
 .chip [data-use] {
   display: inline-flex;
@@ -1214,8 +1348,10 @@ details[open] .pm::before {
   padding: var(--s3) var(--s4);
   font-size: var(--fs-lg);
 }
-:is(.fld,.field) input:hover:not(:focus) {
-  background: color-mix(in srgb,var(--well) var(--tint-mid),var(--card));
+@media(hover:hover) {
+  :is(.fld,.field) input:hover:not(:focus) {
+    background: color-mix(in srgb,var(--well) var(--tint-mid),var(--card));
+  }
 }
 :is(.fld,.field) input:focus {
   background: var(--card);
@@ -1260,8 +1396,10 @@ details[open] .pm::before {
   mask: var(--icon) center/contain no-repeat;
   transition: background-color var(--dur-quick) var(--e-settle);
 }
-.selw:hover::after {
-  background: var(--brand-ink);
+@media(hover:hover) {
+  .selw:hover::after {
+    background: var(--brand-ink);
+  }
 }
 .ctip {
   margin: calc(-1 * var(--s1)) 0 var(--s4);
@@ -1304,7 +1442,13 @@ details[open] .pm::before {
   bottom: 0;
   height: var(--indicator);
   border-radius: var(--r-round) var(--r-round) 0 0;
-  background: var(--brand-ink);
+  /* Plain gold, to match the header's step underline. On light surfaces it is below the 3:1 used for other
+     lines; that is allowed here because it is not the only sign of the selected tab: the selected tab's
+     label is green and its phrase dark, where the others are gray. */
+  background: var(--accent);
+  /* Above the tabs, so a tab's hover fill never covers it */
+  z-index: 1;
+  pointer-events: none;
   transition: transform var(--dur-std) var(--e-settle),width var(--dur-std) var(--e-settle);
 }
 .tabs button {
@@ -1324,8 +1468,11 @@ details[open] .pm::before {
   cursor: pointer;
   text-align: start;
 }
-.tabs button:hover {
-  background: var(--tint);
+/* Only where a pointer can rest on a tab: a touch screen keeps a tapped tab "hovered" until the next tap */
+@media(hover:hover) {
+  .tabs button:hover {
+    background: var(--tint);
+  }
 }
 /* Drawn inside the tab, since the tab bar's sideways scrolling clips anything outside it, and clear of the
    selected tab's underline */
@@ -1360,15 +1507,28 @@ details[open] .pm::before {
 .tabs [aria-selected=true] .tp {
   color: var(--ink);
 }
-/* Progress: how far along, then the bar; the loop count is secondary. Tall enough for Reset progress, so
-   the row keeps its height while that button is hidden. */
+/* Progress: how far along, then the bar; the loop count is secondary. Reset is a small link at the end of
+   the line: it keeps its place while hidden, so nothing moves when it appears, and a long count wraps
+   its own text instead of pushing Reset onto a line of its own. */
 .prog {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s2) var(--s4);
+  gap: var(--s4);
   min-height: var(--target-min);
+}
+.prog>p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+/* "· 81 loops" wraps as a whole */
+.prog .pl {
+  white-space: nowrap;
+}
+#clear {
+  flex: none;
+  margin: 0 calc(-1 * var(--s1)) 0 0;
 }
 :is(.prog,.pgstat) p {
   font-variant-numeric: tabular-nums;
@@ -1423,7 +1583,8 @@ details[open] .pm::before {
 }
 /* Where to pick up: the first step not yet done */
 .row.upnext {
-  box-shadow: 0 0 0 var(--border-thick) var(--brand-ink);
+  /* The step to do next: a gold ring, with a darker gold edge outside it for contrast on light surfaces */
+  box-shadow: 0 0 0 var(--border-thick) var(--accent),0 0 0 calc(var(--border-thick) + 1px) var(--accent-edge);
 }
 .bar {
   height: 10px;
@@ -1438,6 +1599,32 @@ details[open] .pm::before {
   width: 0;
   background: var(--brand-ink);
   transition: width var(--dur-gentle) var(--e-settle);
+}
+/* The spacers between two letters: a slim divider between their steps, with a dashed rule each side */
+.spacer {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s1) var(--s4);
+  font-size: var(--fs-sm);
+  color: var(--soft);
+  transition: opacity var(--dur-std) var(--e-settle);
+}
+.spacer::before,.spacer::after {
+  content: "";
+  flex: 1;
+  border-top: var(--border-thin) dashed var(--field);
+}
+.sploops {
+  display: inline-flex;
+  gap: var(--s1);
+}
+.spacer .loop {
+  --loop: 16px;
+}
+/* Done with the letter after it */
+.spacer:has(+ .row.done) {
+  opacity: .45;
 }
 .wordh {
   font-size: var(--fs-2xl);
@@ -1469,7 +1656,8 @@ details[open] .pm::before {
   padding: var(--s3) var(--s4);
   margin: var(--s2) 0;
   cursor: pointer;
-  transition: background-color var(--dur-std) var(--e-settle),box-shadow var(--dur-std) var(--e-settle);
+  /* The ring marks the current step together with its Done button, so it changes at the button's pace */
+  transition: background-color var(--dur-std) var(--e-settle),box-shadow var(--dur-quick) var(--e-settle);
 }
 .row :is(.let,.let small,.t,.cn) {
   transition: color var(--dur-std) var(--e-settle);
@@ -1477,8 +1665,10 @@ details[open] .pm::before {
 .row .loop {
   transition: opacity var(--dur-std) var(--e-settle);
 }
-.row:hover {
-  background: var(--tint);
+@media(hover:hover) {
+  .row:hover {
+    background: var(--tint);
+  }
 }
 /* The "Done" control at the end of each row: an empty circle that fills with a check */
 .dn {
@@ -1568,13 +1758,13 @@ details[open] .pm::before {
   align-items: center;
   min-width: 44px;
 }
+.lp .loop {
+  --loop: 30px;
+}
 .lp .cn {
   font-size: var(--fs-xs);
   color: var(--soft);
   line-height: var(--lh-snug);
-}
-.sep {
-  width: var(--s3);
 }
 @media(max-width:560px) {
   .row {
@@ -1638,6 +1828,9 @@ details[open] .pm::before {
 .pgbtn.pgnext .pgk {
   color: var(--on-brand-soft);
 }
+.pager.fin .pgbtn.pgnext .pgk {
+  color: var(--on-accent);
+}
 .pgbtn svg.ic {
   width: var(--icon-md);
   height: var(--icon-md);
@@ -1665,7 +1858,7 @@ details[open] .pm::before {
   --focus: var(--accent);
   --switch-pad: 3px;  /* the track's inset around the options */
   --switch-hover: color-mix(in srgb,var(--on-brand) var(--tint-light),var(--brand));
-  background: var(--brand);
+  /* The background is the paper, set with the header's */
   color: var(--on-brand-soft);
   padding: var(--s6) 0;
 }
@@ -1782,7 +1975,7 @@ details[open] .pm::before {
   .theme-switch {
     display: none;
   }
-  .tabs .ind,.stepind {
+  .tabs .ind {
     background: Highlight;
   }
   .steps .cur b {
@@ -1823,7 +2016,8 @@ details[open] .pm::before {
 <!-- /icons -->
 </head>
 <body>
-<header class="top">
+<header class="top has-garland" id="top">
+  <canvas class="garland" id="garland" aria-hidden="true"></canvas>
   <div class="wrap">
     <h1>Morse code paper chains</h1>
     <p>Spell a message with colored paper loops.</p>
@@ -1832,7 +2026,6 @@ details[open] .pm::before {
         <li><button type="button" data-go="plan" id="step-plan"><b><span class="num">1</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></b><span>Plan<small>Pick phrases and see what you need</small></span></button></li>
         <li><button type="button" data-go="build" id="step-build"><b><span class="num">2</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></b><span>Build<small>Follow the loops in order</small></span></button></li>
       </ol>
-      <span class="stepind" id="stepind" aria-hidden="true"></span>
     </div>
   </div>
 </header>
@@ -1842,7 +2035,7 @@ details[open] .pm::before {
   <section class="wrap screen" id="plan" hidden>
     <h2 tabindex="-1" id="planH" class="sr">Step 1 of 2: plan your chains</h2>
 
-    <div class="card">
+    <div class="phrases">
       <h3 class="qh">What should each chain say?</h3>
       <p class="qsub">Create Morse code chains by typing the words you want to use. Preview what your chain will look like and get the exact counts you'll need for the different loop colors.</p>
       <div class="keyrow">
@@ -1854,14 +2047,15 @@ details[open] .pm::before {
       <p class="hint addnote fold" id="addNote" hidden></p>
     </div>
 
-    <div class="card">
+    <div class="duo">
+    <div class="card saved">
       <h3 class="qh" id="savedH" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" class="qic"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1z"/></svg>Saved phrases</h3>
       <p class="qsub" id="savedHint"></p>
       <div class="ideas" id="saved"></div>
     </div>
 
     <div class="card sum" id="sum">
-      <h3 class="qh">Strips to cut</h3>
+      <h3 class="qh"><svg viewBox="0 0 24 24" aria-hidden="true" class="qic"><path fill-rule="evenodd" d="M6 1.9a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2zm0 3a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM6 12.9a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2zm0 3a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"/><path d="M9.4 7.6 22.6 17l-2 2.9L7.6 10.6zM9.4 16.4 22.6 7l-2-2.9L7.6 13.4z"/></svg>Strips to cut</h3>
       <p class="qsub" id="sumSub"></p>
       <div class="cut" id="cut"></div>
       <div class="fold" id="balWrap" hidden><p class="msg" id="bal"></p></div>
@@ -1870,6 +2064,7 @@ details[open] .pm::before {
         <div class="fold" id="haveBox" hidden><div class="hgrid" id="hgrid"></div><p class="msg" id="lack"></p></div>
       </div>
     </div>
+    </div>
 
     <details class="card" id="settings">
       <summary><span class="sumt"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37 1 .608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>Colors and spacing</span> <span class="sumbtn" aria-hidden="true"><span class="pm" aria-hidden="true"></span></span></summary>
@@ -1877,7 +2072,7 @@ details[open] .pm::before {
         <div class="sgrid">
           <label class="field"><span>Dot color</span><span class="selw"><i class="loop" id="sw-dot" aria-hidden="true"></i><select id="c-dot"></select></span></label>
           <label class="field"><span>Dash color</span><span class="selw"><i class="loop" id="sw-dash" aria-hidden="true"></i><select id="c-dash"></select></span></label>
-          <label class="field"><span>Letter space color</span><span class="selw"><i class="loop" id="sw-gap" aria-hidden="true"></i><select id="c-gap"></select></span></label>
+          <label class="field"><span>Letter spacer color</span><span class="selw"><i class="loop" id="sw-gap" aria-hidden="true"></i><select id="c-gap"></select></span></label>
           <label class="field"><span>Word space color</span><span class="selw"><i class="loop" id="sw-wgap" aria-hidden="true"></i><select id="c-wgap"></select></span></label>
         </div>
         <p class="hint ctip">Tip: pick colors that differ in lightness, like blue and yellow, so they're easy to tell apart.</p>
@@ -1890,11 +2085,16 @@ details[open] .pm::before {
       </div>
     </details>
 
-    <div class="planfoot"><button class="btn main" type="button" data-go="build">Next: Build <span aria-hidden="true">→</span></button></div>
+    <div class="planfoot"><button class="btn accent" type="button" data-go="build">Next: Build <span aria-hidden="true">→</span></button></div>
   </section>
 
   <section class="wrap screen" id="build" hidden>
     <h2 tabindex="-1" id="buildH" class="qh bhead"><span class="sr">Step 2 of 2: </span>Build your chains</h2>
+    <div class="keyrow">
+      <div class="key" id="buildKey"></div>
+      <button type="button" class="linkbtn" id="buildToSettings" aria-describedby="buildSettingsNote">Change color assignments</button>
+      <span class="sr" id="buildSettingsNote">Opens Colors and spacing on the Plan step.</span>
+    </div>
     <div class="tabs" role="tablist" id="tabs" aria-label="Chains"></div>
     <div id="panel" role="tabpanel" tabindex="0">
       <div class="card progc">
@@ -1902,7 +2102,7 @@ details[open] .pm::before {
         <div class="prog">
           <p class="pstat"><b id="pDone">0</b> of <span id="pAll">0</span> steps done <span class="pl">· <span id="pLoops">0</span> loops</span></p>
           <p class="pfin" id="pFin"><span class="fck" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span>Chain complete</p>
-          <button type="button" id="clear" class="btn small off" inert>Reset progress</button>
+          <button type="button" id="clear" class="linkbtn off" inert>Reset<span class="sr"> progress</span></button>
         </div>
         <div class="bar" aria-hidden="true"><i id="barfill"></i></div>
       </div>
@@ -1937,6 +2137,7 @@ details[open] .pm::before {
       </div>
     </div>
   </div>
+  <canvas class="footchain" id="footchain" aria-hidden="true"></canvas>
 </footer>
 
 <script>
@@ -2591,15 +2792,27 @@ const LIGHT = ((v) => {
 // STEP: the distance between loop centers along the path; SEG: pieces per loop; TILT: each loop's
 // turn toward the viewer; R: half the gap between rows; DROP: how much each row slopes; WOBBLE: how
 // far a row drifts sideways; MARGIN: the space kept clear at each side.
-const LOOP_GEOMETRY = { A: 11, B: 10, WID: 6, STEP: 15, SEG: 24, TILT: Math.PI / 4, R: 15, DROP: 4, WOBBLE: 0.7 };
+const LOOP_GEOMETRY = { A: 11, B: 10, WID: 6, STEP: 15, SEG: 32, TILT: Math.PI / 4, R: 15, DROP: 4, WOBBLE: 0.7 };
 LOOP_GEOMETRY.MARGIN = LOOP_GEOMETRY.A + 3;
+// Room kept below a chain for its shadows, in the same units
+const SHADOW_ROOM = 7;
 
 // Angle tables shared by every loop. Each piece reaches 6% into its neighbors, so they overlap
 // and no hairline seams show.
-const ANGLES = (() => {
+// The facet angles for a loop of seg facets, worked out once per count
+const angleTables = new Map();
+function anglesFor(seg) {
+  let table = angleTables.get(seg);
+  if (!table) {
+    table = makeAngles(seg);
+    angleTables.set(seg, table);
+  }
+  return table;
+}
+const makeAngles = (seg) => {
   const t = { cos0: [], sin0: [], cos1: [], sin1: [], cosMid: [], sinMid: [] };
-  const F = 2 * Math.PI / LOOP_GEOMETRY.SEG;
-  for (let k = 0; k < LOOP_GEOMETRY.SEG; k++) {
+  const F = 2 * Math.PI / seg;
+  for (let k = 0; k < seg; k++) {
     const a0 = (k - 0.06) * F;
     const a1 = (k + 1.06) * F;
     const am = (k + 0.5) * F;
@@ -2611,7 +2824,8 @@ const ANGLES = (() => {
     t.sinMid[k] = Math.sin(am);
   }
   return t;
-})();
+};
+const ANGLES = anglesFor(LOOP_GEOMETRY.SEG);
 
 // One path per chain picture (seed and row width): its points, its random numbers, and the shape
 // of every loop already worked out. A loop's shape depends only on its place in the chain and
@@ -2620,9 +2834,14 @@ const pathCache = new Map();
 function pathFor(seed, wrap) {
   const key = seed + '|' + wrap.toFixed(1);
   let path = pathCache.get(key);
-  if (!path) {
-    if (pathCache.size > 12) {
-      pathCache.clear();
+  if (path) {
+    // Most recently used last, so the one dropped when the cache is full is the longest unused
+    pathCache.delete(key);
+    pathCache.set(key, path);
+  } else {
+    // Enough for every chain on screen at two widths (a phone turning, say); each holds its loops' shapes
+    if (pathCache.size >= 6) {
+      pathCache.delete(pathCache.keys().next().value);
     }
     let seedValue = seed;
     const random = () => {
@@ -2635,6 +2854,11 @@ function pathFor(seed, wrap) {
   }
   return path;
 }
+// A loop's own random number k (-0.5 to 0.5), worked out from its place and the path, so it needs no stored list
+const loopRandom = (path, i, k) => {
+  const x = Math.sin((i + 1) * 12.9898 + k * 78.233 + path.waves[0][2] * 37.719) * 43758.5453;
+  return x - Math.floor(x) - 0.5;
+};
 // The path's j-th random number, the same on every call
 const seededRandom = (path, j) => {
   while (path.randoms.length <= j) {
@@ -2703,20 +2927,54 @@ function ensurePath(path, length) {
   path.loops.clear();
 }
 
+// How paper looks at light level L, where 1 is the color itself. Below 1 the color moves toward a
+// deep shade of itself, leaning cool; above 1 toward a warm white. Darkening by scaling RGB instead
+// turns white gray and red muddy. Yellows and golds darkened toward blue turn olive, so their
+// shade leans amber instead.
+const SHADE_COOL = [22, 34, 70];
+const SHADE_AMBER = [96, 40, 8];
+const SHADE_WARM = [255, 249, 238];
+function hueOf([r, g, b]) {
+  const mx = Math.max(r, g, b);
+  const mn = Math.min(r, g, b);
+  // Grays and white have no hue to keep
+  if (mx - mn < 24) {
+    return -1;
+  }
+  const h = mx === r ? (g - b) / (mx - mn) : mx === g ? 2 + (b - r) / (mx - mn) : 4 + (r - g) / (mx - mn);
+  return (h * 60 + 360) % 360;
+}
+function paperAt(rgb, L) {
+  if (L <= 1) {
+    const hue = hueOf(rgb);
+    const tint = hue >= 35 && hue <= 75 ? SHADE_AMBER : SHADE_COOL;
+    return rgb.map((c, i) => {
+      const deep = c * 0.2 + tint[i] * 0.3;
+      return deep + (c - deep) * L;
+    });
+  }
+  const t = Math.min(1, (L - 1) * 2.4) * 0.55;
+  return rgb.map((c, i) => c + (SHADE_WARM[i] - c) * t);
+}
+const rgbText = (c) => `rgb(${c.map((x) => Math.round(Math.max(0, Math.min(255, x))))})`;
+
 // A color at light level q, where 64 is the color itself: [fill, edge]. Shapes store q, and colors
-// are applied when drawing. One small table per color, so a lookup is two array reads.
+// are applied when drawing. The edges of a strip's outer side catch the light like cut paper; inner
+// edges are darker. One small table per color and side, so a lookup is two array reads.
 const shadeCache = new Map();
-function shade(hex, q) {
-  let table = shadeCache.get(hex);
+function shade(hex, q, front) {
+  const key = front ? hex + '+' : hex;
+  let table = shadeCache.get(key);
   if (!table) {
     table = [];
-    shadeCache.set(hex, table);
+    shadeCache.set(key, table);
   }
   let value = table[q];
   if (!value) {
-    const f = q / 64;
-    const c = [1, 3, 5].map((j) => Math.round(Math.min(255, parseInt(hex.slice(j, j + 2), 16) * f)));
-    value = [`rgb(${c})`, `rgb(${c.map((x) => Math.round(x * 0.72))})`];
+    const rgb = [1, 3, 5].map((j) => parseInt(hex.slice(j, j + 2), 16));
+    const fill = paperAt(rgb, q / 64);
+    const edge = front ? paperAt(rgb, q / 64 + 0.16) : fill.map((x) => x * 0.72);
+    value = [rgbText(fill), rgbText(edge)];
     table[q] = value;
   }
   return value;
@@ -2724,33 +2982,44 @@ function shade(hex, q) {
 
 // The flat pieces of one paper loop: a strip bent into an oval whose long axis points along
 // (tx, ty), turned th radians toward the viewer. Used for the chains and for the small icons.
-function loopPieces(cx, cy, tx, ty, th, loopIndex, wid = LOOP_GEOMETRY.WID) {
-  const { A, B, SEG } = LOOP_GEOMETRY;
+// paper: where the strip's glued end lies (seamAt, an angle, or null for none) and how much lighter
+// or darker this loop's paper is (vary, 1 for none).
+// Each piece also keeps what the shadows need: its corners' heights above the table (h, and their
+// average hAvg) and its middle (mx, my).
+const PLAIN_PAPER = { seamAt: null, vary: 1 };
+// seg: how many facets the loop has; the garland, drawn once, uses more than the animated chains
+function loopPieces(cx, cy, tx, ty, th, loopIndex, wid = LOOP_GEOMETRY.WID, paper = PLAIN_PAPER, seg = LOOP_GEOMETRY.SEG) {
+  const { A, B } = LOOP_GEOMETRY;
+  const SEG = seg;
   const hw = wid / 2;
-  const { cos0, sin0, cos1, sin1, cosMid, sinMid } = ANGLES;
+  const { cos0, sin0, cos1, sin1, cosMid, sinMid } = anglesFor(seg);
   const ct = Math.cos(th);
   const st = Math.sin(th);
-  // screen x = cx + A·cos·tx + B·sin·ty·ct − s·ty·st ; screen y (down) = cy + A·cos·ty − B·sin·tx·ct + s·tx·st ; depth = B·sin·st + s·ct
-  const X = (c, sn, s) => cx + A * c * tx + B * sn * ty * ct - s * ty * st;
-  const Y = (c, sn, s) => cy + A * c * ty - B * sn * tx * ct + s * tx * st;
-  const Z = (sn, s) => B * sn * st + s * ct;
+  // The loop's lowest point rests on the table, this far below its middle
+  const zMax = B * Math.abs(st) + hw * Math.abs(ct);
   const pieces = [];
   let x0 = 1e9;
   let y0 = 1e9;
   let x1 = -1e9;
   let y1 = -1e9;
-  for (let k = 0; k < SEG; k++) {
+  // One piece from angle (c0, s0) to (c1, s1), its middle at (cm, sm); k > 1 sets it just outside the band.
+  // screen x = cx + k·A·cos·tx + k·B·sin·ty·ct − s·ty·st ; screen y (down) = cy + k·A·cos·ty − k·B·sin·tx·ct + s·tx·st ; depth = k·B·sin·st + s·ct
+  const piece = (c0, s0, c1, s1, cm, sm, k, seam) => {
+    const X = (c, sn, s) => cx + k * A * c * tx + k * B * sn * ty * ct - s * ty * st;
+    const Y = (c, sn, s) => cy + k * A * c * ty - k * B * sn * tx * ct + s * tx * st;
+    const Z = (sn, s) => k * B * sn * st + s * ct;
     const corners = new Float32Array([
-      X(cos0[k], sin0[k], -hw), Y(cos0[k], sin0[k], -hw),
-      X(cos1[k], sin1[k], -hw), Y(cos1[k], sin1[k], -hw),
-      X(cos1[k], sin1[k], hw), Y(cos1[k], sin1[k], hw),
-      X(cos0[k], sin0[k], hw), Y(cos0[k], sin0[k], hw),
+      X(c0, s0, -hw), Y(c0, s0, -hw),
+      X(c1, s1, -hw), Y(c1, s1, -hw),
+      X(c1, s1, hw), Y(c1, s1, hw),
+      X(c0, s0, hw), Y(c0, s0, hw),
     ]);
-    const z = (Z(sin0[k], -hw) + Z(sin1[k], -hw) + Z(sin1[k], hw) + Z(sin0[k], hw)) / 4;
+    const h = new Float32Array([Z(s0, -hw) + zMax, Z(s1, -hw) + zMax, Z(s1, hw) + zMax, Z(s0, hw) + zMax]);
+    let z = (h[0] + h[1] + h[2] + h[3]) / 4 - zMax;
     // Outward normal, y up
-    let nx = B * cosMid[k] * tx + A * sinMid[k] * ty * ct;
-    let ny = -B * cosMid[k] * ty + A * sinMid[k] * tx * ct;
-    let nz = A * sinMid[k] * st;
+    let nx = B * cm * tx + A * sm * ty * ct;
+    let ny = -B * cm * ty + A * sm * tx * ct;
+    let nz = A * sm * st;
     const length = Math.hypot(nx, ny, nz);
     nx /= length;
     ny /= length;
@@ -2762,17 +3031,70 @@ function loopPieces(cx, cy, tx, ty, th, loopIndex, wid = LOOP_GEOMETRY.WID) {
       nz = -nz;
     }
     const lambert = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
-    const light = Math.round((facesViewer ? 0.74 + 0.3 * lambert : 0.5 + 0.22 * lambert) * 64);
+    // The inside of the band is much darker than the outside, and pieces further back a little dimmer
+    let light = facesViewer ? 0.6 + 0.48 * lambert : 0.3 + 0.3 * lambert;
+    light *= (0.84 + 0.22 * ((z / zMax + 1) / 2)) * paper.vary;
+    if (seam) {
+      light *= 0.9;
+      // Drawn after the band piece it lies on
+      z += 0.05;
+    }
     for (let i = 0; i < 8; i += 2) {
       x0 = Math.min(x0, corners[i]);
       x1 = Math.max(x1, corners[i]);
       y0 = Math.min(y0, corners[i + 1]);
       y1 = Math.max(y1, corners[i + 1]);
     }
+    const mx = (corners[0] + corners[2] + corners[4] + corners[6]) / 4;
+    const my = (corners[1] + corners[3] + corners[5] + corners[7]) / 4;
     // Shape and light only; the color is applied when drawing
-    pieces.push({ loopIndex, z, corners, light });
+    pieces.push({ loopIndex, z, corners, h, hAvg: z + zMax, mx, my, light: Math.max(1, Math.round(light * 64)), front: facesViewer, seam });
+  };
+  for (let k = 0; k < SEG; k++) {
+    piece(cos0[k], sin0[k], cos1[k], sin1[k], cosMid[k], sinMid[k], 1, false);
+  }
+  // The glued overlap: a short piece standing just proud of the band, ending where the strip ends
+  if (paper.seamAt != null) {
+    const a0 = paper.seamAt;
+    const a1 = a0 + 0.42;
+    piece(Math.cos(a0), Math.sin(a0), Math.cos(a1), Math.sin(a1), Math.cos((a0 + a1) / 2), Math.sin((a0 + a1) / 2), 1.045, true);
   }
   return { pieces, box: [x0, y0, x1, y1] };
+}
+
+// The lowest a loop on the same row as a loop centered at height y can reach. Each row is a gentle
+// slope DROP high, joined to the next by a turn 2R high; a loop reaches ROW_REACH below the path,
+// wobble included. A loop on a turn counts as on the row below once it is near it.
+const ROW_REACH = 15;
+function rowBottom(y) {
+  const { DROP, R } = LOOP_GEOMETRY;
+  const row = Math.floor((y + 6) / (DROP + 2 * R));
+  return row * (DROP + 2 * R) + DROP + ROW_REACH;
+}
+
+// Loops shading each other: a piece is dimmed where a neighboring loop passes just above it.
+// Only the loops before and after can touch it. Returns the loop's light levels, in its pieces' order.
+const OCCLUSION = { REACH: 5, DEPTH: 2.5, STRENGTH: 0.55 };
+function shadedLights(loop, neighbors) {
+  const { REACH, DEPTH, STRENGTH } = OCCLUSION;
+  return loop.pieces.map((a) => {
+    let occ = 0;
+    for (const other of neighbors) {
+      for (const b of other.pieces) {
+        const dz = b.z - a.z;
+        if (dz <= 0.3) {
+          continue;
+        }
+        const dx = a.mx - b.mx;
+        const dy = a.my - b.my;
+        if (dx * dx + dy * dy >= REACH * REACH) {
+          continue;
+        }
+        occ = Math.max(occ, (1 - Math.hypot(dx, dy) / REACH) * Math.min(1, dz / DEPTH));
+      }
+    }
+    return occ ? Math.max(1, Math.round(a.light * (1 - STRENGTH * occ))) : a.light;
+  });
 }
 
 // One loop's shape at position i, the same whatever its color
@@ -2785,8 +3107,12 @@ function loopShape(path, i, last) {
   const jitter = seededRandom(path, 9 + 2 * i) * 2;
   const tilt = seededRandom(path, 10 + 2 * i) * 0.22;
   const points = path.points;
-  const [cx, cy, tx, ty] = points[Math.max(0, Math.min(points.length - 1, Math.round((i * LOOP_GEOMETRY.STEP + (i && !last ? jitter : 0)) * 2)))];
-  const loop = loopPieces(cx, cy, tx, ty, (i % 2 ? -LOOP_GEOMETRY.TILT : LOOP_GEOMETRY.TILT) + tilt, i);
+  // Every loop but the first gets the same small random spacing, the last one included, so a loop
+  // stays where it is when another is added after it
+  const [cx, cy, tx, ty] = points[Math.max(0, Math.min(points.length - 1, Math.round((i * LOOP_GEOMETRY.STEP + (i ? jitter : 0)) * 2)))];
+  // Each loop's seam lies somewhere different, and its paper is up to 4% lighter or darker
+  const paper = { seamAt: (loopRandom(path, i, 1) + 0.5) * 2 * Math.PI, vary: 1 + Math.round(loopRandom(path, i, 2) * 4) * 0.02 };
+  const loop = loopPieces(cx, cy, tx, ty, (i % 2 ? -LOOP_GEOMETRY.TILT : LOOP_GEOMETRY.TILT) + tilt, i, LOOP_GEOMETRY.WID, paper);
   shape = { pieces: loop.pieces, center: [cx, cy], box: loop.box };
   path.loops.set(key, shape);
   return shape;
@@ -2809,11 +3135,11 @@ function chainShape(count, options) {
   // The caches are trimmed before a layout, never during one, so every loop below stays available
   if (path.loops.size > 4000) {
     path.loops.clear();
+    path.lights = null;
   }
   if (layouts.size > 8) {
     layouts.clear();
   }
-  const pieces = [];
   const centers = [];
   const boxes = [];
   const loops = new Array(count);
@@ -2822,22 +3148,41 @@ function chainShape(count, options) {
   for (let i = 0; i < count; i++) {
     const loop = loopShape(path, i, i === count - 1);
     loops[i] = loop;
-    for (const piece of loop.pieces) {
-      pieces.push(piece);
-    }
     minY = Math.min(minY, loop.box[1]);
     maxY = Math.max(maxY, loop.box[3]);
   }
-  pieces.sort((p, q) => p.z - q.z);
-  // A fixed top margin, so earlier loops never shift
+  // A loop's shading depends on its neighbors' shapes, which change only for the last loop, so it
+  // is kept per place and per whether it or the next loop is last
+  if (!path.lights) {
+    path.lights = new Map();
+  }
+  const all = [];
+  for (let i = 0; i < count; i++) {
+    const key = i + (i === count - 1 ? 'L' : i === count - 2 ? 'N' : '');
+    let lights = path.lights.get(key);
+    if (!lights) {
+      lights = shadedLights(loops[i], [loops[i - 1], loops[i + 1]].filter(Boolean));
+      path.lights.set(key, lights);
+    }
+    loops[i].pieces.forEach((piece, j) => all.push([piece, lights[j]]));
+  }
+  all.sort((p, q) => p[0].z - q[0].z);
+  const pieces = all.map((entry) => entry[0]);
+  const lights = all.map((entry) => entry[1]);
+  // Each loop's piece indices, for drawing its shadow in one go
+  const byLoop = loops.map(() => []);
+  pieces.forEach((piece, i) => byLoop[piece.loopIndex].push(i));
+  // A fixed top margin, so earlier loops never shift, and room below for the shadows. The height is
+  // the same for every length that ends on the same row, so the box only grows or shrinks when a
+  // row is added or removed, not by a few pixels with every loop.
   const oy = Math.max(24, -minY + 2);
-  const height = maxY + oy + 3;
+  const height = Math.max(maxY, rowBottom(loops[count - 1].center[1])) + oy + 3 + SHADOW_ROOM;
   for (let i = 0; i < count; i++) {
     const loop = loops[i];
     centers.push([loop.center[0], loop.center[1] + oy]);
     boxes.push([loop.box[0], loop.box[1] + oy, loop.box[2], loop.box[3] + oy]);
   }
-  shape = { width: options.wrap, height, oy, pieces, centers, boxes, count };
+  shape = { width: options.wrap, height, oy, pieces, lights, byLoop, centers, boxes, count };
   layouts.set(count, shape);
   return shape;
 }
@@ -2848,7 +3193,7 @@ function colorize(shape, colorOf) {
   const fill = new Array(pieces.length);
   const edge = new Array(pieces.length);
   for (let i = 0; i < pieces.length; i++) {
-    const colors = shade(colorOf(pieces[i].loopIndex), pieces[i].light);
+    const colors = shade(colorOf(pieces[i].loopIndex), shape.lights ? shape.lights[i] : pieces[i].light, pieces[i].front);
     fill[i] = colors[0];
     edge[i] = colors[1];
   }
@@ -2887,6 +3232,14 @@ function drawPieces(context, layout, keep, only) {
     context.lineTo(f[4], f[5]);
     context.strokeStyle = layout.edge[i];
     context.stroke();
+    if (piece.seam) {
+      // Where the strip's end lies over the band
+      context.beginPath();
+      context.moveTo(f[2], f[3]);
+      context.lineTo(f[4], f[5]);
+      context.strokeStyle = 'rgba(20,24,30,.5)';
+      context.stroke();
+    }
   }
 }
 
@@ -2895,7 +3248,7 @@ function drawPieces(context, layout, keep, only) {
 function makeLoopIcons() {
   const css = Object.entries(COLORS).map(([color, [, hex]]) => {
     // Tipped and turned so the wide paper band faces the viewer and the color fills most of the icon
-    const shape = loopPieces(0, 0, Math.sin(0.26), Math.cos(0.26), 1.0, 0, 8);
+    const shape = loopPieces(0, 0, Math.sin(0.26), Math.cos(0.26), 1.0, 0, 8, { seamAt: 2.3, vary: 1 });
     shape.pieces.sort((p, q) => p.z - q.z);
     const [x0, y0, x1, y1] = shape.box;
     const pad = 1.2;
@@ -2913,6 +3266,133 @@ function makeLoopIcons() {
   const style = document.createElement('style');
   style.textContent = css;
   document.head.appendChild(style);
+}
+
+
+// ---------- Chain picture: shadows ----------
+
+// Shadows cast from the 3D shape: each corner moves away from the light by its height above the
+// table, so a loop's base casts a tight shadow and its raised top a longer one, and the table shows
+// through each loop's opening. CAST sets how far, a little short of the light's true slant.
+const CAST = 0.7;
+const CAST_X = -LIGHT[0] / LIGHT[2] * CAST;
+const CAST_Y = LIGHT[1] / LIGHT[2] * CAST;
+// Pieces this low make the sharp shadow where the paper meets the table; the whole loop makes the soft one
+const CONTACT_HEIGHT = 4;
+// Shadows are blurred at this share of the screen's resolution, then stretched to fit. Half was the
+// fastest on a phone and looks the same as full; 1 blurs at full resolution.
+const SHADOW_RES = 0.5;
+// How far a loop's shadow can reach beyond the loop, in chain units: the cast plus the blur
+const SHADOW_REACH = 10;
+
+const darkTheme = matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => (document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : darkTheme.matches);
+
+// The cast shape in black. keep(loopIndex), if given, picks the loops; only, if given, lists the
+// piece indices; maxHeight, if given, leaves out pieces higher than it. One path per loop: a fill per
+// piece is slow, and one path for the whole chain, with hundreds of overlapping shapes, is slower
+// still. Every piece is wound the same way, so where a loop's pieces overlap they add up instead of
+// cutting holes.
+function drawCast(context, layout, keep, only, maxHeight) {
+  const pieces = layout.pieces;
+  context.fillStyle = '#000';
+  for (const list of only ? [only] : layout.byLoop) {
+    if (!list.length || (keep && !keep(pieces[list[0]].loopIndex))) {
+      continue;
+    }
+    context.beginPath();
+    for (const i of list) {
+      const piece = pieces[i];
+      if (maxHeight && piece.hAvg > maxHeight) {
+        continue;
+      }
+      const f = piece.corners;
+      const h = piece.h;
+      const x0 = f[0] + CAST_X * h[0];
+      const y0 = f[1] + CAST_Y * h[0];
+      const x1 = f[2] + CAST_X * h[1];
+      const y1 = f[3] + CAST_Y * h[1];
+      const x2 = f[4] + CAST_X * h[2];
+      const y2 = f[5] + CAST_Y * h[2];
+      const x3 = f[6] + CAST_X * h[3];
+      const y3 = f[7] + CAST_Y * h[3];
+      context.moveTo(x0, y0);
+      if ((x2 - x0) * (y3 - y1) - (x3 - x1) * (y2 - y0) >= 0) {
+        context.lineTo(x1, y1);
+        context.lineTo(x2, y2);
+        context.lineTo(x3, y3);
+      } else {
+        context.lineTo(x3, y3);
+        context.lineTo(x2, y2);
+        context.lineTo(x1, y1);
+      }
+      context.closePath();
+    }
+    context.fill();
+  }
+}
+
+// The two shadows: [maxHeight, blur, offset x, offset y, light alpha, dark alpha], sizes in chain units.
+// The cast already moves them away from the light; the soft one drifts a little further.
+const SHADOWS = {
+  contact: [CONTACT_HEIGHT, 1.3, 0, 0, 0.43, 0.75],
+  soft: [0, 3.5, 0.4, 0.9, 0.27, 0.6],
+};
+
+// Paints the shadow of a black picture. A canvas shadow follows a picture's alpha; drawing the
+// picture far off the left edge and offsetting only its shadow back gives the shadow alone, in one
+// blur. unit: device pixels per chain unit in the picture.
+function shadowOf(context, picture, kind, unit, dark) {
+  const [, blur, ox, oy, lightAlpha, darkAlpha] = SHADOWS[kind];
+  const far = picture.width + 200;
+  context.save();
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.shadowColor = dark ? `rgba(0,0,0,${darkAlpha})` : `rgba(18,40,26,${lightAlpha})`;
+  context.shadowBlur = blur * unit;
+  context.shadowOffsetX = far + ox * unit;
+  context.shadowOffsetY = oy * unit;
+  context.drawImage(picture, -far, 0);
+  context.restore();
+}
+
+// Scratch canvases for shadows, shared by every picture: each is used and finished in one call
+const shadowScratch = {};
+function shadowCanvas(name, width, height) {
+  let canvas = shadowScratch[name];
+  if (!canvas) {
+    canvas = shadowScratch[name] = document.createElement('canvas');
+  }
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  } else {
+    const context = canvas.getContext('2d');
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, width, height);
+  }
+  return canvas;
+}
+
+// Paints a layout's shadows onto a canvas the size of the picture, before the loops go on top.
+// keep(loopIndex), if given, picks the loops whose shadows to paint.
+// dark: the shadow strength for a dark surface, by default when the page is dark; the header is dark in both themes.
+function paintShadows(canvas, layout, keep, dark = isDark()) {
+  const unit = pixelRatio() * LOOP_SCALE * SHADOW_RES;
+  const width = Math.max(1, Math.ceil(canvas.width * SHADOW_RES));
+  const height = Math.max(1, Math.ceil(canvas.height * SHADOW_RES));
+  const context = canvas.getContext('2d');
+  for (const kind of ['contact', 'soft']) {
+    const shape = shadowCanvas('shape', width, height);
+    const shapeContext = shape.getContext('2d');
+    shapeContext.setTransform(unit, 0, 0, unit, 0, layout.oy * unit);
+    drawCast(shapeContext, layout, keep, null, SHADOWS[kind][0]);
+    const blurred = shadowCanvas('blurred', width, height);
+    shadowOf(blurred.getContext('2d'), shape, kind, unit, dark);
+    context.save();
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.drawImage(blurred, 0, 0, width, height, 0, 0, width / SHADOW_RES, height / SHADOW_RES);
+    context.restore();
+  }
 }
 
 
@@ -2943,8 +3423,10 @@ function sizeCanvas(canvas, layout) {
 function paint(canvas, layout) {
   const context = canvas.getContext('2d');
   const ratio = pixelRatio();
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  paintShadows(canvas, layout);
   context.setTransform(ratio * LOOP_SCALE, 0, 0, ratio * LOOP_SCALE, 0, 0);
-  context.clearRect(0, 0, layout.width, layout.height);
   context.translate(0, layout.oy);
   drawPieces(context, layout);
 }
@@ -3030,7 +3512,10 @@ function crossfade(viz, layout, old) {
 // and the moving loops once each into a shared atlas, so every frame only places pictures and its
 // cost does not grow with the chain's length. The exact drawing, where neighboring loops
 // interlock, is redrawn once the page is idle.
-// animation: {loops: indices that move, stateAt(loopIndex, t) -> [alpha, dx, dy], end: ms}
+// Each moving loop's shadows are drawn once too, into two more atlases. A loop rising off the
+// table (lift) leaves its shadow on the table, fainter as the loop rises.
+// animation: {loops: indices that move, stateAt(loopIndex, t) -> [alpha, dx, dy, lift], end: ms,
+// rests: false if the picture must not come to rest in this layout when the motion ends}
 function play(viz, layout, animation) {
   const picture = motion.state(viz);
   cancelAnimationFrame(picture.raf);
@@ -3045,8 +3530,12 @@ function play(viz, layout, animation) {
   const moving = new Set(animation.loops);
   const still = scratch(viz, 'still', canvas.width, canvas.height);
   const stillContext = still.getContext('2d');
-  stillContext.setTransform(ratio * LOOP_SCALE, 0, 0, ratio * LOOP_SCALE, 0, layout.oy * ratio * LOOP_SCALE);
-  drawPieces(stillContext, layout, (loopIndex) => !moving.has(loopIndex));
+  // The still picture holds only the shadows of the loops that stay put. Each frame redraws the loops
+  // in the area that changed piece by piece, in the finished picture's order, so a loop that has
+  // landed is woven through its neighbors at once, exactly as it will be when the picture comes to
+  // rest. Only loops still on their way are separate pictures, laid on top.
+  paintShadows(still, layout, (loopIndex) => !moving.has(loopIndex));
+  const drawLoop = new Uint8Array(layout.count);
   const piecesByLoop = new Map();
   layout.pieces.forEach((piece, i) => {
     if (moving.has(piece.loopIndex)) {
@@ -3089,14 +3578,59 @@ function play(viz, layout, animation) {
     atlasContext.setTransform(ratio * LOOP_SCALE, 0, 0, ratio * LOOP_SCALE, sprite.ax - sprite.x * ratio * LOOP_SCALE, sprite.ay - (sprite.y - layout.oy) * ratio * LOOP_SCALE);
     drawPieces(atlasContext, layout, null, piecesByLoop.get(sprite.loopIndex) || []);
   }
+  // Their shadows, at the shadows' resolution: each loop's box widened by how far a shadow reaches,
+  // packed the same way. Both kinds share one layout, and each is blurred once for all its loops.
+  const shadowUnit = ratio * LOOP_SCALE * SHADOW_RES;
+  let shadowX = 0;
+  let shadowY = 0;
+  let shadowRow = 0;
+  let shadowWidth = 1;
+  for (const sprite of sprites) {
+    const sw = Math.ceil((sprite.w + 2 * SHADOW_REACH) * shadowUnit);
+    const sh = Math.ceil((sprite.h + 2 * SHADOW_REACH) * shadowUnit);
+    if (shadowX + sw > MAX_ATLAS_WIDTH) {
+      shadowX = 0;
+      shadowY += shadowRow;
+      shadowRow = 0;
+    }
+    Object.assign(sprite, { sx: shadowX, sy: shadowY, sw, sh });
+    shadowX += sw + 1;
+    shadowRow = Math.max(shadowRow, sh + 1);
+    shadowWidth = Math.max(shadowWidth, shadowX);
+  }
+  const shadowHeight = Math.max(1, shadowY + shadowRow);
+  const dark = isDark();
+  const shadowAtlas = {};
+  for (const kind of ['contact', 'soft']) {
+    const shape = shadowCanvas('shape', shadowWidth, shadowHeight);
+    const shapeContext = shape.getContext('2d');
+    for (const sprite of sprites) {
+      shapeContext.setTransform(shadowUnit, 0, 0, shadowUnit, sprite.sx - (sprite.x - SHADOW_REACH) * shadowUnit, sprite.sy - (sprite.y - SHADOW_REACH - layout.oy) * shadowUnit);
+      drawCast(shapeContext, layout, null, piecesByLoop.get(sprite.loopIndex) || [], SHADOWS[kind][0]);
+    }
+    shadowAtlas[kind] = scratch(viz, kind + 'Atlas', shadowWidth, shadowHeight);
+    shadowOf(shadowAtlas[kind].getContext('2d'), shape, kind, shadowUnit, dark);
+  }
   // Each frame repaints only the box around the moving loops, where they were last frame and where
   // they are now; the rest of the canvas already shows the right picture
   const startTime = performance.now();
   const scale = ratio * LOOP_SCALE;
   let previousBox = null;
   const frame = (now) => {
+    // A newer drawing of this picture has taken over: this animation's frames and its final
+    // redraw would paint a chain the picture no longer shows
+    if (picture.layout !== layout) {
+      return;
+    }
     const t = Math.min(now - startTime, animation.end);
+    // The last frame is the finished picture itself, so nothing changes after the motion ends.
+    // A lift-off leaves that to the drawing of the shorter chain, which its timer starts.
+    if (t >= animation.end && animation.rests !== false) {
+      rest(viz, layout);
+      return;
+    }
     const states = [];
+    const landed = new Set();
     let x0 = 1e9;
     let y0 = 1e9;
     let x1 = -1e9;
@@ -3104,13 +3638,20 @@ function play(viz, layout, animation) {
     for (const sprite of sprites) {
       const spriteState = animation.stateAt(sprite.loopIndex, t);
       states.push(spriteState);
+      // In its final place, fully shown: drawn woven from now on. Easing curves end a hair short of
+      // exact, so within a hundredth of a unit counts.
+      if (spriteState[0] >= 0.999 && Math.abs(spriteState[1]) < 0.01 && Math.abs(spriteState[2]) < 0.01 && Math.abs(spriteState[3] || 0) < 0.01) {
+        landed.add(sprite.loopIndex);
+      }
       if (spriteState[0] <= 0) {
         continue;
       }
-      x0 = Math.min(x0, sprite.x + spriteState[1]);
-      y0 = Math.min(y0, sprite.y + spriteState[2]);
-      x1 = Math.max(x1, sprite.x + spriteState[1] + sprite.w);
-      y1 = Math.max(y1, sprite.y + spriteState[2] + sprite.h);
+      // The loop and its shadow, which stays on the table below a rising loop
+      const lift = spriteState[3] || 0;
+      x0 = Math.min(x0, sprite.x + spriteState[1] - SHADOW_REACH);
+      y0 = Math.min(y0, sprite.y + spriteState[2] - SHADOW_REACH);
+      x1 = Math.max(x1, sprite.x + spriteState[1] + sprite.w + SHADOW_REACH);
+      y1 = Math.max(y1, sprite.y + spriteState[2] + lift + sprite.h + SHADOW_REACH);
     }
     const box = x1 > x0 ? [Math.floor(x0 * scale) - 2, Math.floor(y0 * scale) - 2, Math.ceil(x1 * scale) + 2, Math.ceil(y1 * scale) + 2] : null;
     let dirty;
@@ -3135,9 +3676,36 @@ function play(viz, layout, animation) {
       context.clearRect(bx, by, bw, bh);
       context.drawImage(still, bx, by, bw, bh, bx, by, bw, bh);
       context.setTransform(scale, 0, 0, scale, 0, 0);
+      // Shadows first, on the table, so none falls over a loop already in place
+      sprites.forEach((sprite, k) => {
+        const [alpha, dx, dy, lift = 0] = states[k];
+        if (alpha <= 0) {
+          return;
+        }
+        const down = 1 - Math.min(1, lift / LIFT_DISTANCE);
+        const x = sprite.x - SHADOW_REACH + dx;
+        const y = sprite.y - SHADOW_REACH + dy + lift;
+        context.globalAlpha = Math.min(1, alpha) * down * down;
+        context.drawImage(shadowAtlas.contact, sprite.sx, sprite.sy, sprite.sw, sprite.sh, x, y, sprite.sw / shadowUnit, sprite.sh / shadowUnit);
+        context.globalAlpha = Math.min(1, alpha) * (0.55 + 0.45 * down);
+        context.drawImage(shadowAtlas.soft, sprite.sx, sprite.sy, sprite.sw, sprite.sh, x, y, sprite.sw / shadowUnit, sprite.sh / shadowUnit);
+      });
+      context.globalAlpha = 1;
+      // Every loop in the area that has stopped moving, in the finished picture's order
+      const left = bx / scale;
+      const top = by / scale;
+      const right = (bx + bw) / scale;
+      const bottom = (by + bh) / scale;
+      layout.boxes.forEach((b, loopIndex) => {
+        drawLoop[loopIndex] = b[2] >= left && b[0] <= right && b[3] >= top && b[1] <= bottom && (!moving.has(loopIndex) || landed.has(loopIndex)) ? 1 : 0;
+      });
+      context.translate(0, layout.oy);
+      drawPieces(context, layout, (loopIndex) => drawLoop[loopIndex] === 1);
+      context.translate(0, -layout.oy);
+      // Loops still on their way, on top
       sprites.forEach((sprite, k) => {
         const [alpha, dx, dy] = states[k];
-        if (alpha <= 0) {
+        if (alpha <= 0 || landed.has(sprite.loopIndex)) {
           return;
         }
         context.globalAlpha = Math.min(1, alpha);
@@ -3147,12 +3715,13 @@ function play(viz, layout, animation) {
     }
     if (t < animation.end) {
       picture.raf = requestAnimationFrame(frame);
-    } else {
-      picture.idle = idle(() => rest(viz, layout));
     }
   };
   frame(startTime);
 }
+
+// A picture's exact height, fractions included, so a height glide ends exactly where the box settles
+const boxHeight = (viz) => viz.getBoundingClientRect().height;
 
 // Animates a picture's height change, when it is large enough to see
 function glideHeight(viz, before, after) {
@@ -3198,7 +3767,8 @@ function queuePictures(options = {}) {
 // the new loops link into the gap.
 function updatePictures(options = {}) {
   measureRowWidth();
-  const sizeKey = `${LOOP_SCALE.toFixed(3)}|${rowWidth.toFixed(1)}|${pixelRatio()}`;
+  // The theme is part of it because the shadows are darker on a dark page
+  const sizeKey = `${LOOP_SCALE.toFixed(3)}|${rowWidth.toFixed(1)}|${pixelRatio()}|${isDark() ? 'dark' : 'light'}`;
   const jobs = [];
   for (const chain of state.ch) {
     const id = chain.id;
@@ -3214,7 +3784,11 @@ function updatePictures(options = {}) {
     }
     picture.drawKey = drawKey;
     const sizeChanged = picture.sizeKey && picture.sizeKey !== sizeKey;
-    const previous = picture.drawnColors;
+    // While loops are still lifting off, the picture is on its way to the colors after the lift,
+    // so a new change is compared with those, not with what was there before the lift began
+    const cutShort = !!picture.liftTimer;
+    const previous = cutShort ? picture.liftColors : picture.drawnColors;
+    const previousText = cutShort ? picture.liftText : picture.drawnText;
     const fresh = options.fresh && options.fresh.has(id);
     const canMove = motion.on && !options.instant && !sizeChanged;
     // Words changed: loops link on and lift off. A setting changed: the picture crossfades.
@@ -3230,12 +3804,15 @@ function updatePictures(options = {}) {
       while (sameEnd < previous.length - sameStart && sameEnd < colors.length - sameStart && previous[previous.length - 1 - sameEnd] === colors[colors.length - 1 - sameEnd]) {
         sameEnd++;
       }
+      // Loops at the end only count as the same if the text there is the same. Otherwise a new letter
+      // whose last loops happen to share colors with the old letter's would glide from the old one's place.
+      sameEnd = Math.min(sameEnd, sharedEndLoops(previousText || '', chain.text));
     }
-    jobs.push({ id, viz, colors, sizeKey, live, fade, sameStart, sameEnd, oldLength: previous && !fresh ? previous.length : 0 });
+    jobs.push({ id, viz, colors, text: chain.text, sizeKey, live, fade, sameStart, sameEnd, cutShort, liftFrom: picture.liftFrom, liftGone: picture.liftGone, oldLength: previous && !fresh ? previous.length : 0 });
   }
   // Every picture's height is read before any is written, so the page lays out once
   for (const job of jobs) {
-    job.heightBefore = job.viz.offsetHeight;
+    job.heightBefore = boxHeight(job.viz);
   }
   for (const job of jobs) {
     const picture = motion.state(job.viz);
@@ -3253,14 +3830,31 @@ function updatePictures(options = {}) {
   }
   for (const job of jobs) {
     if (job.drawn && (job.live || job.fade)) {
-      glideHeight(job.viz, job.heightBefore, job.viz.offsetHeight);
+      glideHeight(job.viz, job.heightBefore, boxHeight(job.viz));
     }
   }
+}
+
+// How many loops at the end of the chain spell the end the two texts share
+function sharedEndLoops(before, after) {
+  const a = before.toUpperCase();
+  const b = after.toUpperCase();
+  let n = 0;
+  while (n < a.length && n < b.length && a[a.length - 1 - n] === b[b.length - 1 - n]) {
+    n++;
+  }
+  // A letter in front counts the gap loops between the shared end and what comes before it
+  return n ? build('E' + b.slice(b.length - n)).seq.length - build('E').seq.length : 0;
 }
 
 function liftOff(job, gone) {
   const viz = job.viz;
   const picture = motion.state(viz);
+  picture.liftColors = job.colors;
+  picture.liftText = job.text;
+  // Where the lifting loops are, so a change cut short can find each other loop where it is shown
+  picture.liftFrom = job.sameStart;
+  picture.liftGone = gone;
   const layout = picture.layout;
   const end = job.oldLength - job.sameEnd;
   const per = motion.spread(gone, 'link-stagger');
@@ -3274,24 +3868,30 @@ function liftOff(job, gone) {
   play(viz, layout, {
     loops,
     end: total,
+    // The loops lifting off are still in this layout: coming to rest would bring them back
+    rests: false,
     stateAt: (loopIndex, t) => {
       const progress = Math.min(1, Math.max(0, (t - (end - 1 - loopIndex) * per) / duration));
       const eased = lift(progress);
-      return [1 - eased, 0, -LIFT_DISTANCE * eased];
+      return [1 - eased, 0, -LIFT_DISTANCE * eased, LIFT_DISTANCE * eased];
     },
   });
   picture.liftTimer = setTimeout(() => {
     picture.liftTimer = 0;
-    const heightBefore = viz.offsetHeight;
+    const heightBefore = boxHeight(viz);
     draw(job);
-    glideHeight(viz, heightBefore, viz.offsetHeight);
+    glideHeight(viz, heightBefore, boxHeight(viz));
   }, total);
 }
 
 function draw(job) {
   const { viz, colors, id, sameStart, sameEnd, oldLength } = job;
   const picture = motion.state(viz);
+  // Whatever this picture was animating ends here, so its last frames can't paint over the new chain
+  cancelAnimationFrame(picture.raf);
+  cancelIdle(picture.idle);
   picture.drawnColors = colors;
+  picture.drawnText = job.text;
   picture.sizeKey = job.sizeKey;
   job.drawn = true;
   if (!colors.length) {
@@ -3315,7 +3915,10 @@ function draw(job) {
   }
   // For a crossfade, a copy of the current picture is kept before the canvas is resized
   const old = job.fade && picture.layout ? snapshot(viz) : null;
+  // Where each loop is shown now. After a lift-off cut short, the picture still shows the chain from
+  // before it, so a loop's place there is past the loops that were lifting off.
   const oldCenters = picture.centers;
+  const shownAt = (k) => (job.cutShort && k >= job.liftFrom ? k + job.liftGone : k);
   sizeCanvas(picture.canvas, layout);
   picture.layout = layout;
   picture.centers = layout.centers;
@@ -3346,7 +3949,7 @@ function draw(job) {
   }
   if (moving) {
     for (let loopIndex = to; loopIndex < colors.length; loopIndex++) {
-      const oldCenter = oldCenters[loopIndex - shift];
+      const oldCenter = oldCenters[shownAt(loopIndex - shift)];
       if (oldCenter) {
         const dx = oldCenter[0] - layout.centers[loopIndex][0];
         const dy = oldCenter[1] - layout.centers[loopIndex][1];
@@ -3371,7 +3974,7 @@ function draw(job) {
           return [0, 0, 0];
         }
         const q = Math.min(1, progress);
-        return [Math.min(1, settle(q) * 1.2), 0, -LIFT_DISTANCE * (1 - give(q))];
+        return [Math.min(1, settle(q) * 1.2), 0, -LIFT_DISTANCE * (1 - give(q)), LIFT_DISTANCE * (1 - give(q))];
       }
       const move = moves[loopIndex];
       if (move) {
@@ -3411,6 +4014,15 @@ function watchPixelRatio() {
 
 new ResizeObserver(onMainResize).observe(document.querySelector('main'));
 watchPixelRatio();
+
+// The theme switch or the system turning dark or light redraws the pictures with the right shadows
+function onThemeChange() {
+  if (state.screen === 'plan') {
+    updatePictures({ instant: true });
+  }
+}
+darkTheme.addEventListener?.('change', onThemeChange);
+new MutationObserver(onThemeChange).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 
 // ---------- Plan: toast ----------
@@ -3559,8 +4171,12 @@ function closeTip(id, refocus) {
 
 function renderKey() {
   const entry = (color, meaning) => `<span>${swatchHTML(color)} ${colorName(color)} = ${meaning}</span>`;
-  const spaces = state.gap === state.wgap ? entry(state.gap, 'space') : entry(state.gap, 'space between letters') + entry(state.wgap, 'space between words');
-  motion.swap($('key'), entry(state.dot, 'dot') + entry(state.dash, 'dash') + spaces);
+  // A spacer is a loop between letters; a space is the gap between words, the Morse term
+  const spaces = state.gap === state.wgap ? entry(state.gap, 'spacer') : entry(state.gap, 'spacer between letters') + entry(state.wgap, 'space between words');
+  const html = entry(state.dot, 'dot') + entry(state.dash, 'dash') + spaces;
+  // The same key on Plan and, as a reminder while building, on Build
+  motion.swap($('key'), html);
+  motion.swap($('buildKey'), html);
 }
 
 function statsHTML(chain) {
@@ -4195,6 +4811,7 @@ function goToSettings() {
 
 function applySettings() {
   renderKey();
+  queueGarland();
   state.ch.forEach((chain) => recount($('st-' + chain.id), statsHTML(chain)));
   queuePictures({ restyle: true });
   renderSum();
@@ -4266,6 +4883,11 @@ function resetSettings() {
 }
 
 $('toSettings').addEventListener('click', goToSettings);
+// From Build, the colors are changed on Plan: go there, then open Colors and spacing
+$('buildToSettings').addEventListener('click', () => {
+  go('plan');
+  goToSettings();
+});
 for (const role of ROLES) {
   $('c-' + role).addEventListener('change', (event) => changeColor(role, event.target.value));
 }
@@ -4450,7 +5072,8 @@ function markNext(scroll) {
     row.classList.remove('upnext');
     row.querySelector('input[data-k]').removeAttribute('aria-current');
   }
-  const next = rows.find((row) => !row.querySelector('input[data-k]').checked);
+  // From the saved progress, not the checkboxes, which a ripple ticks a moment later
+  const next = rows.find((row) => !state.done[row.querySelector('input[data-k]').dataset.k]);
   if (!next) {
     return;
   }
@@ -4488,14 +5111,14 @@ function stepName(step, built) {
   return `Letter ${step.entry.letter}, ${step.letterIndex + 1} of ${length} in word ${step.wordIndex + 1}`;
 }
 
-// A step's checkbox name: what it is, then its loops. A letter's space loops are named as such, so they read apart
+// A step's checkbox name: what it is, then its loops. A letter's spacers are named as such, so they read apart
 // from its dots and dashes even in the same color.
 function stepLabel(step, built) {
   let loops;
   if (step.entry) {
     const sep = step.entry.sep.length;
     const signal = step.entry.loops.map((loop) => colorLabel(loop.color)).join(', ');
-    loops = sep ? `${sep} ${colorLabel(state.gap)} space ${sep === 1 ? 'loop' : 'loops'}, then ${signal}` : signal;
+    loops = sep ? `${sep} ${colorLabel(state.gap)} ${sep === 1 ? 'spacer' : 'spacers'}, then ${signal}` : signal;
   } else {
     loops = `${step.colors.length} ${colorLabel(state.wgap)} ${step.colors.length === 1 ? 'loop' : 'loops'}`;
   }
@@ -4511,16 +5134,28 @@ function stepRowHTML(step, built) {
   if (step.entry) {
     const letter = step.entry;
     head = `<span class="let" aria-hidden="true">${esc(letter.letter)}<small>${dotsAndDashes(letter.code)}</small></span>`;
-    const spacers = letter.sep.length ? letter.sep.map(() => loopHTML(state.gap)).join('') + '<span class="sep"></span>' : '';
-    loops = spacers + letter.loops.map((loop) => loopHTML(loop.color)).join('');
+    loops = letter.loops.map((loop) => loopHTML(loop.color)).join('');
   } else {
     const text = spacerText(step, built);
     head = `<span class="let sp" aria-hidden="true">${text.heading}</span>`;
     loops = step.colors.map(loopHTML).join('') + `<span class="t">${esc(text.where)}</span>`;
   }
   const label = esc(stepLabel(step, built));
-  return `<label class="row${on ? ' done' : ''}"><input type="checkbox" data-k="${esc(step.key)}" ${on ? 'checked' : ''} aria-label="${label}">`
+  return spacerHTML(step)
+    + `<label class="row${on ? ' done' : ''}"><input type="checkbox" data-k="${esc(step.key)}" ${on ? 'checked' : ''} aria-label="${label}">`
     + `${head}<span class="loops" aria-hidden="true">${loops}</span>${DONE_HTML}</label>`;
+}
+
+// The spacer loops between two letters, drawn as a slim divider between their steps rather than inside the
+// letter's row, so they don't read as part of its Morse code. They are added with the letter after them, so
+// that step's checkbox names them and its Done covers them; the divider fades when that step is done.
+function spacerHTML(step) {
+  const count = step.entry ? step.entry.sep.length : 0;
+  if (!count) {
+    return '';
+  }
+  const loops = step.entry.sep.map(() => swatchHTML(state.gap)).join('');
+  return `<div class="spacer" aria-hidden="true"><span class="sploops">${loops}</span><span>${count} ${colorLabel(state.gap)} ${count === 1 ? 'spacer' : 'spacers'} · between letters</span></div>`;
 }
 
 // The steps in order, with each word's heading before its first letter
@@ -4693,9 +5328,35 @@ function onStepChange(event) {
     delete state.done[key];
   }
   setRow(event.target, on);
+  // A chain is built in order, so ticking a step means every step before it is built too: those tick as well,
+  // in a ripple, with Undo. Unticking changes only that step.
+  const inputs = [...$('pattern').querySelectorAll('input[data-k]')];
+  const earlier = on ? inputs.slice(0, inputs.indexOf(event.target)).filter((input) => !state.done[input.dataset.k]) : [];
+  const keys = earlier.map((input) => input.dataset.k);
+  keys.forEach((k) => {
+    state.done[k] = true;
+  });
+  const per = motion.spread(earlier.length);
+  // A row whose tick was undone, or that a redraw replaced, is left alone
+  earlier.forEach((input, i) => setTimeout(() => state.done[input.dataset.k] && input.isConnected && setRow(input, true), i * per));
   renderProgress();
   markNext(false);
   save();
+  if (keys.length) {
+    const tab = state.tab;
+    showToast(`Marked ${keys.length} earlier ${keys.length === 1 ? 'step' : 'steps'} done`, () => {
+      if (state.tab !== tab) {
+        return;
+      }
+      // Undo takes back the whole tap: the step tapped as well as the ones it filled in
+      const undone = [...keys, key];
+      undone.forEach((k) => delete state.done[k]);
+      $('pattern').querySelectorAll('input[data-k]').forEach((input) => undone.includes(input.dataset.k) && setRow(input, false));
+      renderProgress();
+      markNext(false);
+      save();
+    });
+  }
 }
 
 // The rows untick in a ripple; Undo puts the ticks back if the same chain is still showing
@@ -4817,7 +5478,6 @@ function updateSteps() {
       button.removeAttribute('aria-current');
     }
   });
-  $('stepind').classList.toggle('atBuild', state.screen === 'build');
 }
 
 // quiet: the screen is drawn for a load or another tab's state, not a person's change, so the totals are not
@@ -4936,8 +5596,240 @@ function start(data) {
   requestAnimationFrame(() => requestAnimationFrame(motion.begin));
 }
 
+// ---------- Header garland ----------
+
+// A paper chain hung from points above the top of the header, sagging between them like a garland. It spells
+// a phrase in Morse in the current colors, repeated to fill the width. Swags stay above the title and
+// subtitle and dip deeper where there is no text, never reaching the step bar.
+const GARLAND = {
+  PHRASE: 'PEACE ON EARTH GOODWILL TOWARD ALL',
+  SPAN: 240,    // distance between hanging points, in chain units
+  PIN_Y: -14,   // the hanging points sit above the header's top edge, out of sight
+  SAG: 0.42,    // the deepest a swag hangs, as a share of its width
+  CLEAR: 13,    // how far the path stays from text and the step bar: about a loop's half-height
+  SEG: 64,      // facets per loop: drawn once, so twice the animated chains' for smoother curves
+  // Its shadow on the wall behind it, in chain units: how far the garland hangs in front of the wall, then
+  // the blur and strength of a softer near shadow and a wide faint one
+  SHADOWS: [[6, 2.6, 0.4], [14, 9, 0.3]],
+};
+
+// The header's text and the step bar, in chain units from the header's top left corner
+function garlandObstacles(header) {
+  const box = header.getBoundingClientRect();
+  const unit = (v, origin) => (v - origin) / LOOP_SCALE;
+  const rects = [];
+  for (const element of header.querySelectorAll('h1, .wrap > p')) {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    for (const r of range.getClientRects()) {
+      rects.push([unit(r.left, box.left), unit(r.top, box.top), unit(r.right, box.left)]);
+    }
+  }
+  return { rects, floor: unit(header.querySelector('.stepbar').getBoundingClientRect().top, box.top) };
+}
+
+// The garland's path as a polyline of [x, y] points, swag after swag, left to right
+function garlandPolyline(width, obstacles) {
+  const { SPAN, PIN_Y, SAG, CLEAR } = GARLAND;
+  const left = -40;
+  const right = width + 40;
+  const count = Math.max(2, Math.round((right - left) / SPAN));
+  const span = (right - left) / count;
+  // The lowest the path may hang at x: above any text there, and above the step bar
+  const limitAt = (x) => {
+    let limit = obstacles.floor - CLEAR;
+    for (const [x0, y0, x1] of obstacles.rects) {
+      if (x >= x0 - CLEAR && x <= x1 + CLEAR) {
+        limit = Math.min(limit, y0 - CLEAR);
+      }
+    }
+    return limit;
+  };
+  const points = [];
+  for (let k = 0; k < count; k++) {
+    const x0 = left + k * span;
+    let sag = span * SAG;
+    for (let t = 0.02; t < 1; t += 0.02) {
+      sag = Math.min(sag, (limitAt(x0 + t * span) - PIN_Y) / (4 * t * (1 - t)));
+    }
+    sag = Math.max(sag, 4);
+    for (let j = k ? 1 : 0; j <= 200; j++) {
+      const t = j / 200;
+      points.push([x0 + t * span, PIN_Y + 4 * sag * t * (1 - t)]);
+    }
+  }
+  return points;
+}
+
+// A chain laid along a polyline of [x, y] points, in chain units: its loops spaced evenly along the path,
+// drawn with seg facets and shaded by their neighbors. colorsFor(count) gives the loops' colors.
+function chainAlong(points, colorsFor, { seg = GARLAND.SEG, spacing = LOOP_GEOMETRY.STEP, seed = 11 } = {}) {
+  const lengths = [0];
+  for (let j = 1; j < points.length; j++) {
+    lengths.push(lengths[j - 1] + Math.hypot(points[j][0] - points[j - 1][0], points[j][1] - points[j - 1][1]));
+  }
+  const total = lengths[lengths.length - 1];
+  // The point and direction at distance s along the path
+  let j = 1;
+  const at = (s) => {
+    while (j < lengths.length - 1 && lengths[j] < s) {
+      j++;
+    }
+    const f = (s - lengths[j - 1]) / ((lengths[j] - lengths[j - 1]) || 1);
+    const [ax, ay] = points[j - 1];
+    const [bx, by] = points[j];
+    const m = Math.hypot(bx - ax, by - ay) || 1;
+    return [ax + (bx - ax) * f, ay + (by - ay) * f, (bx - ax) / m, (by - ay) / m];
+  };
+  const random = () => {
+    seed = (seed * 9301 + 49297) % 233280;
+    return seed / 233280 - 0.5;
+  };
+  const { TILT } = LOOP_GEOMETRY;
+  const loops = [];
+  for (let i = 0; i * spacing <= total + 0.01; i++) {
+    const [cx, cy, tx, ty] = at(Math.min(total, i * spacing + (i ? random() * 2 : 0)));
+    const paper = { seamAt: (random() + 0.5) * 2 * Math.PI, vary: 1 + Math.round(random() * 4) * 0.02 };
+    loops.push(loopPieces(cx, cy, tx, ty, (i % 2 ? -TILT : TILT) + random() * 0.22, i, LOOP_GEOMETRY.WID, paper, seg));
+  }
+  const all = [];
+  loops.forEach((loop, i) => {
+    const lights = shadedLights(loop, [loops[i - 1], loops[i + 1]].filter(Boolean));
+    loop.pieces.forEach((piece, n) => all.push([piece, lights[n]]));
+  });
+  all.sort((p, q) => p[0].z - q[0].z);
+  const pieces = all.map((entry) => entry[0]);
+  const byLoop = loops.map(() => []);
+  pieces.forEach((piece, i) => byLoop[piece.loopIndex].push(i));
+  const colors = colorsFor(loops.length);
+  const shape = { pieces, lights: all.map((entry) => entry[1]), byLoop, count: loops.length, oy: 0 };
+  return colorize(shape, (loopIndex) => colors[loopIndex % colors.length]);
+}
+
+// The garland: the phrase repeated with a word space between, until there is a color for every loop
+function garlandLayout(width, obstacles, phrase) {
+  return chainAlong(garlandPolyline(width, obstacles), (count) => {
+    let text = phrase;
+    while (build(text).seq.length < count && text.length < 2000) {
+      text += ' ' + phrase;
+    }
+    return build(text).seq.map(colorHex);
+  });
+}
+
+// ---------- Footer chain ----------
+
+// A chain resting along the bottom of the footer, spelling 73, radio shorthand for "best regards", over and
+// over across the width. It lies on the footer like the chain pictures lie on the page: a gentle wobble, and
+// their resting shadows.
+const FOOTER_CHAIN = { TEXT: '73', Y: 19 };  // Y: the chain's middle, in chain units from the top of its band
+
+function renderFooterChain() {
+  const canvas = $('footchain');
+  const ratio = pixelRatio();
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const right = width / LOOP_SCALE + 20;
+  const points = [];
+  for (let x = -20; x <= right; x += 0.5) {
+    // Three waves of different lengths, so the swells never settle into a regular pattern
+    points.push([x, FOOTER_CHAIN.Y + 2.8 * Math.sin(x / 53) + 1.5 * Math.sin(x / 21 + 1.7) + 0.7 * Math.sin(x / 8.5 + 0.4)]);
+  }
+  const layout = chainAlong(points, (count) => {
+    let text = FOOTER_CHAIN.TEXT;
+    while (build(text).seq.length < count && text.length < 600) {
+      text += ' ' + FOOTER_CHAIN.TEXT;
+    }
+    return build(text).seq.map(colorHex);
+  // Small resting loops: the animated chains' facet count is plenty
+  }, { seed: 73, seg: LOOP_GEOMETRY.SEG });
+  const context = canvas.getContext('2d');
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  paintShadows(canvas, layout, null, true);
+  const k = ratio * LOOP_SCALE;
+  context.setTransform(k, 0, 0, k, 0, 0);
+  drawPieces(context, layout);
+}
+
+function renderGarland() {
+  const header = $('top');
+  const canvas = $('garland');
+  const ratio = pixelRatio();
+  const width = header.clientWidth;
+  const height = header.clientHeight;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const layout = garlandLayout(width / LOOP_SCALE, garlandObstacles(header), GARLAND.PHRASE);
+  const context = canvas.getContext('2d');
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  const k = ratio * LOOP_SCALE;
+  garlandShadows(canvas, layout, k);
+  context.setTransform(k, 0, 0, k, 0, 0);
+  drawPieces(context, layout);
+}
+
+// The garland's shadow on the wall behind it: each loop's shape moved away from the light by how far it stands
+// from the wall, blurred more the further it falls, in two layers. Soft shadows have no fine detail, so they
+// are drawn at half resolution and stretched, at a quarter of the cost.
+function garlandShadows(canvas, layout, k) {
+  const f = 0.5;
+  const width = Math.ceil(canvas.width * f);
+  const height = Math.ceil(canvas.height * f);
+  const shape = shadowCanvas('shape', width, height);
+  const shapeContext = shape.getContext('2d');
+  shapeContext.setTransform(k * f, 0, 0, k * f, 0, 0);
+  drawCast(shapeContext, layout, null, null, 0);
+  const blurred = shadowCanvas('blurred', width, height);
+  const blurredContext = blurred.getContext('2d');
+  const far = width + 200;
+  for (const [standoff, blur, alpha] of GARLAND.SHADOWS) {
+    blurredContext.save();
+    blurredContext.shadowColor = `rgba(0,18,8,${alpha})`;
+    blurredContext.shadowBlur = blur * k * f;
+    blurredContext.shadowOffsetX = far + CAST_X * standoff * k * f;
+    blurredContext.shadowOffsetY = CAST_Y * standoff * k * f;
+    blurredContext.drawImage(shape, -far, 0);
+    blurredContext.restore();
+  }
+  const context = canvas.getContext('2d');
+  context.save();
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.drawImage(blurred, 0, 0, width, height, 0, 0, width / f, height / f);
+  context.restore();
+}
+
+// The header and footer chains are decoration, so they are drawn when the browser is idle, each in its own
+// task, so neither holds up typing for long. A newer request replaces any still waiting.
+let decorationJobs = [];
+const queueGarland = () => {
+  decorationJobs.forEach(cancelIdle);
+  decorationJobs = [idle(renderGarland), idle(renderFooterChain)];
+};
+// While a window is being resized, the drawings stretch with it; they are redrawn once it pauses
+const RESIZE_SETTLE_MS = 150;
+let garlandWidth = 0;
+let resizeTimer = 0;
+new ResizeObserver((entries) => {
+  const width = Math.round(entries[0].contentRect.width);
+  if (width !== garlandWidth) {
+    const first = !garlandWidth;
+    garlandWidth = width;
+    clearTimeout(resizeTimer);
+    if (!first) {
+      resizeTimer = setTimeout(queueGarland, RESIZE_SETTLE_MS);
+    }
+  }
+}).observe($('top'));
+document.fonts.ready.then(queueGarland);
+
 makeLoopIcons();
 start(null);
+// The header and footer chains are drawn once the page has appeared and the browser is idle
+queueGarland();
 </script>
 </body>
 </html>

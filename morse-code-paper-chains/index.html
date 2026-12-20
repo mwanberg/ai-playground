@@ -1,0 +1,4784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morse code paper chains</title>
+<style>
+@font-face {
+  font-family: Figtree;
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/figtree-latin.woff2) format("woff2");
+}
+
+/* Motion tokens. The script reads these too, so every animation follows them.
+   --motion-scale multiplies every duration (1 = normal, 1.5 = slower, 0 = off). */
+:root {
+  --motion-scale: 1;
+  --t-tap: 100ms;          /* press feedback */
+  --t-quick: 180ms;        /* small state changes: toggles, colors, ticks, numbers */
+  --t-std: 280ms;          /* things appearing, disappearing, expanding */
+  --t-gentle: 420ms;       /* layout shifts, moving between steps */
+  --t-link: 160ms;         /* one paper loop joining the chain */
+  --t-stagger: 30ms;       /* gap between items in a list ripple */
+  --t-link-stagger: 25ms;  /* gap between loops joining a chain */
+  --t-max-spread: 600ms;   /* longest a whole ripple may take */
+  --exit-ratio: .7;        /* exits take this share of the entrance time */
+  --e-settle: cubic-bezier(.2,.8,.2,1);   /* arriving: quick start, soft landing */
+  --e-lift: cubic-bezier(.4,0,1,1);       /* leaving: soft start, quick finish */
+  --e-give: cubic-bezier(.34,1.3,.64,1);  /* small things flexing like paper */
+  --d-small: 6px;          /* how far small things travel */
+  --d-large: 20px;         /* how far whole sections travel */
+  --pop-strong: .5;        /* starting scale of a small mark popping in: a tick, an icon */
+  --pop-medium: .85;       /* starting scale of a chip, a count or a message popping in */
+  --pop-subtle: .96;       /* starting scale of a panel-sized thing: the tooltip, the toast's words */
+  /* Spacing scale */
+  --s0: 2px;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  /* Durations scaled by --motion-scale, for CSS transitions */
+  --dur-tap: calc(var(--t-tap)*var(--motion-scale));
+  --dur-quick: calc(var(--t-quick)*var(--motion-scale));
+  --dur-std: calc(var(--t-std)*var(--motion-scale));
+  --dur-gentle: calc(var(--t-gentle)*var(--motion-scale));
+  --dur-exit: calc(var(--dur-std)*var(--exit-ratio));
+  /* Lets height animate to and from auto, for the panels that fold */
+  interpolate-size: allow-keywords;
+}
+
+/* Pause after typing stops before the strip totals are announced. Not motion, so neither
+   --motion-scale nor reduced motion changes it. */
+:root {
+  --t-announce-pause: 1400ms;
+}
+
+/* Type, corners and sizes. Type is in rem, so the visitor's text size setting applies. */
+:root {
+  --fs-tiny: .625rem;      /* the tick inside a tab's small disc */
+  --fs-xs: .8125rem;       /* small labels: step and tab captions, loop color names */
+  --fs-sm: .875rem;        /* field labels, small buttons, counts */
+  --fs-md: .9375rem;       /* secondary text and messages */
+  --fs-base: 1.0625rem;    /* body text and buttons */
+  --fs-lg: 1.25rem;        /* the phrase field, step numbers, progress numbers */
+  --fs-xl: 1.375rem;       /* card headings */
+  --fs-2xl: 1.625rem;      /* word headings on the Build step */
+  --fs-3xl: 1.875rem;      /* strip totals */
+  --fs-4xl: 2.25rem;       /* the letter on each Build row */
+  --fs-display: clamp(1.875rem,5.5vw,2.75rem);  /* the page title */
+  --lh-tight: 1.1;         /* large type: the title, Build letters */
+  --lh-snug: 1.25;         /* headings and stacked labels */
+  --lh-body: 1.5;
+  --r-small: 6px;          /* quiet controls: the link-style button */
+  --r-field: 12px;         /* fields, the toast, the tooltip, the picture, tab tops */
+  --r-panel: 14px;         /* panels inside a card and Build rows */
+  --r-card: 18px;
+  --r-round: 999px;        /* pills, discs and bar ends */
+  --border-thin: 1px;      /* card and row edges */
+  --border: 1.5px;         /* buttons, fields and chain cards */
+  --border-thick: 2px;     /* the step marker, the dashed Add chain slot, the up-next ring */
+  --target-min: 44px;      /* the house minimum height and width for anything pressed */
+  --control: calc(var(--target-min) + var(--s1));     /* buttons and fields */
+  --control-lg: calc(var(--target-min) + var(--s3));  /* the phrase field, Add chain, tabs, the settings summary */
+  --icon-sm: 1rem;
+  --icon-md: 1.25rem;
+  --icon-lg: 1.375rem;
+  --disc-sm: 1rem;         /* the tick on a finished chain's tab */
+  --disc-md: 1.375rem;     /* the "i" badge and a saved phrase's plus */
+  --disc-lg: 1.625rem;     /* chain numbers, Add chain's plus, the finished check */
+  --indicator: 4px;        /* thickness of the step and tab underlines */
+  --focus-w: 3px;          /* the focus ring's width */
+  --focus-reach: calc(var(--focus-w) + var(--s0));  /* how far the ring reaches outside its element */
+  /* Mix strengths for tinted fills */
+  --tint-faint: 7%;        /* hover fills */
+  --tint-light: 12%;       /* the solid button's darker hover */
+  --tint-mid: 40%;         /* the toast buttons' outline, a field's hover fill */
+}
+
+/* Colors. Text pairs are chosen for 7:1 and non-text pairs for 3:1 on every surface they sit on, in both themes. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f3f5f2,#101512);         /* page background */
+  --card: light-dark(#ffffff,#19211c);       /* cards and resting buttons */
+  --tint: light-dark(#eef3ef,#222c26);       /* quiet fill inside a card: the picture, totals, done rows; the lowest-contrast surface text sits on */
+  --well: light-dark(#f6f8f6,#121915);       /* the fill of a field you type in */
+  --ink: light-dark(#18201b,#edf2ee);        /* main text, and the toast's surface */
+  --soft: light-dark(#46524a,#b4c0b8);       /* secondary text, placeholders and disabled controls */
+  --line: light-dark(#dde3de,#2c3830);       /* decorative edges only: cards, rows, a disabled outline */
+  --field: light-dark(#c3ccc5,#3a4840);      /* decorative outline of a button, whose label identifies it */
+  --field-edge: light-dark(#7d8a82,#6f7f75); /* border of a text or number field, the only sign the field is there */
+  --brand: #145a37;                          /* solid green fills: the header, the main button, discs */
+  --on-brand: #ffffff;                       /* text and marks on --brand */
+  --on-brand-soft: #e6f0ea;                  /* secondary text on --brand */
+  --brand-ink: light-dark(#145a37,#8fdcae);  /* green text, icons and indicators on page surfaces */
+  --accent: #f2b632;                         /* the header's accent: the step underline and current step disc */
+  --on-accent: #1a1a14;                      /* text on --accent */
+  --on-inverse-accent: light-dark(#f2b632,#145a37);  /* action text on the toast, whose surface is --ink */
+  --focus: light-dark(#145a37,#f2b632);      /* the focus ring on page surfaces; redefined on .top and .toast for theirs */
+  --bad: light-dark(#9a1b12,#ffa294);        /* a destructive action's label on hover */
+  --ok: light-dark(#11633a,#7fd99f);         /* done and complete: ticked steps, a finished chain */
+}
+
+/* Shadows: a field's inner shadow, and the float under the toast and tooltip */
+:root {
+  --well-shadow: inset 0 1px 3px light-dark(rgba(20,40,28,.12),rgba(0,0,0,.5));
+  --shadow-float: 0 10px 30px light-dark(rgba(20,40,28,.2),rgba(0,0,0,.6));
+}
+
+/* Everything you can press: outline, and a raised shadow. The variants (.main, .inverse, .danger) redefine
+   these on the element, so one set of hover and press rules applies to every kind. */
+:root {
+  --press-b: var(--border) solid var(--field);    /* resting outline */
+  --press-hover-b: var(--brand-ink);              /* outline on hover */
+  --press-hover-bg: color-mix(in srgb,var(--brand) var(--tint-faint),var(--card));
+  /* Only the shadow changes on hover and press, so the hit area never moves under the pointer */
+  --lift-edge: light-dark(#aebbb2,#050806);          /* the button's bottom edge */
+  --lift-shade: light-dark(rgba(20,40,28,.10),rgba(0,0,0,.5));
+  --lift-edge-main: light-dark(#0a3a21,#07291a);     /* bottom edge of the solid green button */
+  --lift-shine: inset 0 1px 0 light-dark(transparent,rgba(255,255,255,.08));/* top highlight, dark mode */
+  --lift: var(--lift-shine),0 1px 0 var(--lift-edge),0 2px 4px var(--lift-shade);
+  --lift-hover: var(--lift-shine),0 1px 0 var(--lift-edge),0 4px 10px var(--lift-shade);
+  --lift-pressed: inset 0 2px 4px var(--lift-shade);
+  --lift-main: 0 1px 0 var(--lift-edge-main),0 2px 4px var(--lift-shade);
+  --lift-main-hover: 0 1px 0 var(--lift-edge-main),0 4px 10px var(--lift-shade);
+  --lift-main-pressed: inset 0 2px 5px rgba(0,0,0,.35);
+  --main-hover-bg: color-mix(in srgb,var(--brand),#000 var(--tint-light));  /* solid button on hover: a touch darker */
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+/* The hidden attribute wins over any display rule */
+[hidden] {
+  display: none!important;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: var(--fs-base)/var(--lh-body) Figtree,system-ui,sans-serif;
+  overflow-x: clip;
+}
+h1,h2,h3,p {
+  margin: 0;
+}
+.wrap {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 var(--s4);
+}
+/* A paper loop picture, two wide by three tall; each use sets --loop, its width */
+.loop {
+  display: inline-block;
+  flex: none;
+  width: var(--loop,20px);
+  height: calc(var(--loop,20px) * 1.5);
+  vertical-align: middle;
+  background: center/contain no-repeat;
+  filter: drop-shadow(0 .5px .5px rgba(0,0,0,.25));
+}
+input,select,button {
+  font: inherit;
+  color: inherit;
+}
+/* Everything that can be pressed changes its look over the same short time */
+button,.dn,.chip,.sumbtn,.field select {
+  transition: box-shadow var(--dur-quick) var(--e-settle),background-color var(--dur-quick) var(--e-settle),border-color var(--dur-quick) var(--e-settle),color var(--dur-quick) var(--e-settle);
+}
+::placeholder {
+  color: var(--soft);
+}
+/* One focus ring for controls, fields and Build rows. An outline, not a shadow, so forced colors keeps it. */
+:focus-visible,.row:has(input:focus-visible) {
+  outline: var(--focus-w) solid var(--focus);
+  outline-offset: var(--s0);
+}
+.btn,.dn,.chip,.sumbtn,.field select {
+  border: var(--press-b);
+  border-radius: var(--r-round);
+  background: var(--card);
+  color: var(--ink);
+}
+/* Raised: every button rests on a small shadow, looks higher on hover, and is pushed in when pressed */
+.btn,.dn,.chip,.sumbtn,.field select {
+  box-shadow: var(--lift);
+}
+/* Hover only on things that can be pressed right now */
+.btn:hover:not(:disabled),.addc:hover,.chip:has([data-use]:not(:disabled)):hover,.row:hover .dn,summary:hover .sumbtn,.field select:hover {
+  border-color: var(--press-hover-b);
+  background: var(--press-hover-bg);
+  box-shadow: var(--lift-hover);
+}
+.btn:active:not(:disabled),.addc:active,.chip:has([data-use]:not(:disabled):active),.row:active .dn,summary:active .sumbtn,.field select:active {
+  box-shadow: var(--lift-pressed);
+  transition-duration: var(--dur-tap);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: var(--control);
+  padding: var(--s3) var(--s5);
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn.small {
+  min-height: var(--target-min);
+  min-width: var(--target-min);
+  padding: var(--s2) var(--s3);
+  font-size: var(--fs-sm);
+}
+.btn.main {
+  --lift: var(--lift-main);
+  --lift-hover: var(--lift-main-hover);
+  --lift-pressed: var(--lift-main-pressed);
+  --press-hover-b: var(--main-hover-bg);
+  --press-hover-bg: var(--main-hover-bg);
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+}
+/* On the toast's inverse surface: flat, an outline in the label's own color */
+.btn.inverse {
+  --lift: none;
+  --lift-hover: none;
+  --lift-pressed: none;
+  --press-hover-b: currentColor;
+  --press-hover-bg: transparent;
+  border-color: color-mix(in srgb,currentColor var(--tint-mid),transparent);
+  background: transparent;
+  color: var(--on-inverse-accent);
+}
+.btn.danger {
+  --press-hover-b: var(--bad);
+  --press-hover-bg: color-mix(in srgb,var(--bad) var(--tint-faint),var(--card));
+}
+.btn.danger:hover:not(:disabled) {
+  color: var(--bad);
+}
+/* A toggle that is on: the label and outline turn green and its icon fills */
+.btn[aria-pressed=true] {
+  color: var(--brand-ink);
+  border-color: var(--brand-ink);
+}
+.btn[aria-pressed=true] svg.ic {
+  fill: currentColor;
+}
+/* Disabled, every kind alike: flat, in the secondary text color, with a quiet outline */
+:is(.btn,.chip [data-use]):disabled,.chip:has([data-use]:disabled) {
+  color: var(--soft);
+  border-color: var(--line);
+  background: transparent;
+  box-shadow: none;
+  cursor: default;
+}
+:disabled .plus {
+  background: var(--soft);
+  color: var(--card);
+}
+/* Outline icons drawn in the text color */
+svg.ic,.gear {
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-std) var(--e-settle),fill var(--dur-quick) var(--e-settle);
+}
+/* A check that draws itself. 16 is longer than the check's path (3 3, then 6 -7), so one dash hides it whole. */
+.steps b path,.fck path,.dn path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+}
+/* Solid discs with a centered glyph; each sets --disc, its size */
+.cnum,.plus,.tabs .tick,.fck,.badge,.msg::before {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--disc);
+  height: var(--disc);
+  border-radius: var(--r-round);
+  line-height: 1;
+}
+.cnum,.addc .plus,.fck {
+  --disc: var(--disc-lg);
+}
+.chip .plus,.badge,.msg::before {
+  --disc: var(--disc-md);
+}
+.tabs .tick {
+  --disc: var(--disc-sm);
+}
+.cnum,.plus {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+/* The "i" before a tip, in the tooltip and under the totals. Georgia is for this one glyph. */
+.badge,.msg::before {
+  margin-top: var(--s0);
+  background: var(--tint);
+  color: var(--brand-ink);
+  font: italic 700 var(--fs-sm)/1 Georgia,serif;
+}
+/* Secondary text */
+.hint,.qsub,.key,.viz .empty,.pl,.foot {
+  color: var(--soft);
+  font-size: var(--fs-md);
+}
+main {
+  animation: pageIn var(--dur-std) var(--e-settle) both;
+}
+@keyframes pageIn {
+  from {
+    opacity: 0;
+  }
+}
+/* The checkbox is invisible and covers its whole row, so scrolling to focus and screen magnifiers follow the row */
+.row input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+/* Show, hide and fold. These transitions run only under .motion-on, which the script puts on the root two
+   frames after the first render, so the page's first state appears without animating. */
+/* Panels that fold open and shut as the script toggles their hidden attribute. A browser without
+   interpolate-size snaps the height and still fades. */
+.fold[hidden] {
+  height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-top: 0;
+  opacity: 0;
+  overflow: clip;
+}
+@starting-style {
+  .motion-on .fold {
+    height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: 0;
+    opacity: 0;
+    overflow: clip;
+  }
+}
+/* overflow is discrete, so a zero-length transition delayed by the fold keeps the content clipped until the
+   fold ends, without clipping focus rings once it is open */
+.motion-on .fold {
+  transition: height var(--dur-std) var(--e-settle),padding var(--dur-std) var(--e-settle),margin-top var(--dur-std) var(--e-settle),opacity var(--dur-std) var(--e-settle),display var(--dur-std) allow-discrete,overflow 0s var(--dur-std) allow-discrete;
+}
+.motion-on .fold[hidden] {
+  transition: height var(--dur-exit) var(--e-lift),padding var(--dur-exit) var(--e-lift),margin-top var(--dur-exit) var(--e-lift),opacity var(--dur-exit) var(--e-lift),display var(--dur-exit) allow-discrete;
+}
+/* The settings fold with the native <details> state */
+#settings::details-content {
+  height: 0;
+  opacity: 0;
+  overflow: clip;
+}
+#settings[open]::details-content {
+  height: auto;
+  opacity: 1;
+  overflow: visible;
+}
+.motion-on #settings::details-content {
+  transition: height var(--dur-exit) var(--e-lift),opacity var(--dur-exit) var(--e-lift),content-visibility var(--dur-exit) allow-discrete;
+}
+.motion-on #settings[open]::details-content {
+  transition: height var(--dur-std) var(--e-settle),opacity var(--dur-std) var(--e-settle),content-visibility var(--dur-std) allow-discrete,overflow 0s var(--dur-std) allow-discrete;
+}
+/* motion.jump: a change applied without its transition. Two rules, since a browser that does not know
+   ::details-content drops a selector list that names it. */
+[data-jump] {
+  transition: none!important;
+}
+[data-jump]::details-content {
+  transition: none!important;
+}
+/* The toast and the tooltip fade and move in, and fade and move a shorter way out */
+.motion-on :is(.toast,.tip) {
+  transition: opacity var(--dur-std) var(--e-settle),transform var(--dur-std) var(--e-settle),display var(--dur-std) allow-discrete;
+}
+.motion-on :is(.toast,.tip)[hidden] {
+  transition: opacity var(--dur-exit) var(--e-lift),transform var(--dur-exit) var(--e-lift),display var(--dur-exit) allow-discrete;
+}
+.toast[hidden] {
+  opacity: 0;
+  transform: translateY(var(--d-small));
+}
+.tip[hidden] {
+  opacity: 0;
+  transform: translateY(calc(var(--d-small)/2)) scale(var(--pop-subtle));
+}
+@starting-style {
+  .motion-on .toast {
+    opacity: 0;
+    transform: translateY(var(--d-large));
+  }
+  .motion-on .tip {
+    opacity: 0;
+    transform: translateY(var(--d-small)) scale(var(--pop-subtle));
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation: none!important;
+    transition: none!important;
+    scroll-behavior: auto!important;
+  }
+  ::details-content {
+    transition: none!important;
+  }
+}
+/* Print: the checklist only, in black and white, with the loop pictures kept */
+@media print {
+  .top,.tabs,.bhead .btn,#clear,.pager,.foot,.toastWrap,.planfoot .btn,.addc,.addnote,.cacts,.tip,#settings,.bar {
+    display: none!important;
+  }
+  /* The light colors on paper, whatever the screen's theme */
+  :root {
+    color-scheme: light;
+  }
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 13pt;
+  }
+  main {
+    animation: none;
+  }
+  .card,.row,.crow {
+    box-shadow: none!important;
+    border: var(--border-thin) solid #999!important;
+    background: #fff!important;
+    break-inside: avoid;
+  }
+  .row.done :is(.let,.let small,.t,.lp .cn) {
+    color: #000!important;
+  }
+  .row.done .loop {
+    opacity: 1!important;
+  }
+  /* Visually hidden on screen, where the selected tab names the chain; printed as the page's title */
+  .sr.ponly {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0 0 var(--s2);
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    font-size: 18pt;
+    font-weight: 800;
+  }
+  .loop {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    filter: none;
+  }
+  .wordh {
+    break-after: avoid;
+  }
+}
+
+/* Header and step bar */
+.top {
+  --focus: var(--accent);
+  background: var(--brand);
+  color: var(--on-brand);
+  padding: var(--s6) 0 0;
+}
+.top h1 {
+  font-size: var(--fs-display);
+  font-weight: 800;
+  line-height: var(--lh-tight);
+  letter-spacing: -.01em;
+}
+.top p {
+  color: var(--on-brand-soft);
+  margin-top: var(--s2);
+}
+.stepbar {
+  position: relative;
+  margin-top: var(--s5);
+}
+.steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.steps button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  background: none;
+  border: 0;
+  color: var(--on-brand-soft);
+  padding: var(--s3) var(--s0) var(--s4);
+  cursor: pointer;
+  text-align: start;
+  font-weight: 600;
+  transition: color var(--dur-std) var(--e-settle);
+}
+/* The step marker: a ring with the step number, filled when current or done */
+.steps b {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-round);
+  border: var(--border-thick) solid currentColor;
+  font-size: var(--fs-lg);
+  transition: background-color var(--dur-std) var(--e-settle),border-color var(--dur-std) var(--e-settle),color var(--dur-std) var(--e-settle);
+}
+.steps b .num {
+  transition: opacity var(--dur-quick) var(--e-settle);
+}
+/* Going back, the check fades out and its stroke resets once the fade is over; going forward it draws itself */
+.steps b svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  opacity: 0;
+  transition: opacity var(--dur-quick) var(--e-settle);
+}
+.steps b path {
+  stroke: var(--brand);
+  stroke-width: 2.8;
+  transition: stroke-dashoffset 0s linear var(--dur-quick);
+}
+.steps .done b svg {
+  opacity: 1;
+  transition: none;
+}
+.steps small {
+  display: block;
+  font-weight: 500;
+  font-size: var(--fs-xs);
+}
+@media(max-width:560px) {
+  .steps small {
+    display: none;
+  }
+  .steps b {
+    width: 34px;
+    height: 34px;
+    font-size: var(--fs-base);
+  }
+  .steps b svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+}
+.steps .cur {
+  color: var(--on-brand);
+}
+/* The gold underline glides to the current step; the steps' grid gap separates the two halves */
+.stepind {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: var(--indicator);
+  width: calc(50% - var(--s2) / 2);
+  background: var(--accent);
+  border-radius: var(--r-round) var(--r-round) 0 0;
+  transition: transform var(--dur-gentle) var(--e-settle);
+}
+.stepind.atBuild {
+  transform: translateX(calc(100% + var(--s2)));
+}
+.steps .cur b {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.steps .done b {
+  background: var(--on-brand);
+  border-color: var(--on-brand);
+}
+.steps .done .num {
+  opacity: 0;
+}
+.steps .done path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--dur-std) var(--e-settle) var(--dur-quick);
+}
+
+/* Screens and cards */
+.screen {
+  padding-top: var(--s5);
+  padding-bottom: var(--s8);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.card {
+  background: var(--card);
+  border: var(--border-thin) solid var(--line);
+  border-radius: var(--r-card);
+  padding: var(--s5);
+  margin: 0 0 var(--s4);
+}
+.qh {
+  display: flex;
+  align-items: center;
+  line-height: var(--lh-snug);
+  gap: var(--s3);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  margin-bottom: var(--s1);
+}
+.qsub {
+  margin: 0 0 var(--s4);
+}
+.keyrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  margin: 0 0 var(--s4);
+}
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+}
+.key span {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.key .loop {
+  --loop: 16px;
+}
+@media(max-width:560px) {
+  .card {
+    padding: var(--s4);
+  }
+}
+.crow {
+  border: var(--border) solid var(--line);
+  border-radius: var(--r-panel);
+  margin-top: var(--s3);
+  background: var(--card);
+}
+/* Card header: number, name, then the card's own actions on the right */
+.chead {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4) 0;
+}
+.cnum {
+  font-weight: 800;
+  font-size: var(--fs-sm);
+}
+.ctitle {
+  flex: 1;
+  font-weight: 800;
+}
+.cacts {
+  display: flex;
+  gap: var(--s2);
+}
+.cacts svg.ic {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+.cbody {
+  padding: var(--s3) var(--s4) var(--s4);
+}
+.fld {
+  position: relative;
+  display: flex;
+}
+/* Add chain: a dashed pill at the end of the list, an empty slot; solid on hover */
+.addc {
+  width: 100%;
+  margin-top: var(--s3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+  min-height: var(--control-lg);
+  border: var(--border-thick) dashed var(--field);
+  border-radius: var(--r-round);
+  background: transparent;
+  font-weight: 700;
+  color: var(--brand-ink);
+  cursor: pointer;
+}
+.addc:hover {
+  border-style: solid;
+}
+.addc .plus {
+  font-size: var(--fs-lg);
+}
+.addnote {
+  margin-top: var(--s2);
+  text-align: center;
+}
+.qic {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  fill: var(--brand-ink);
+}
+
+/* Toast: the message at the bottom of the screen, on an inverse surface */
+.toastWrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--s4);
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  padding: 0 var(--s4);
+}
+.toast {
+  --focus: var(--on-inverse-accent);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  background: var(--ink);
+  color: var(--bg);
+  /* Unseen, until forced colors draw it as the toast's only edge in place of its shadow */
+  border: var(--border-thin) solid transparent;
+  border-radius: var(--r-field);
+  padding: var(--s2) var(--s2) var(--s2) var(--s4);
+  box-shadow: var(--shadow-float);
+  font-weight: 600;
+  font-size: var(--fs-md);
+}
+.toast span {
+  margin-right: var(--s2);
+}
+.toast .x {
+  color: var(--bg);
+  border-color: transparent;
+  font-weight: 600;
+}
+/* While the toast shows, the browser scrolls a focused control clear of it, ring included. The script sets
+   --toast-h to its height; --s4 is its gap above the window's edge, as in .toastWrap. */
+:root:has(#toast:not([hidden])) {
+  scroll-padding-bottom: calc(var(--toast-h, 0px) + var(--s4) + var(--focus-reach));
+}
+
+/* Tooltip above a phrase field, or under it on a narrow screen. Its arrow and the point it grows from sit under the badge's center. */
+.tip {
+  --arrow-x: calc(var(--s3) + var(--disc-md) / 2);
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + var(--s3));
+  z-index: 5;
+  width: min(440px,100%);
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  background: var(--card);
+  color: var(--ink);
+  border: var(--border-thin) solid var(--line);
+  border-radius: var(--r-field);
+  padding: var(--s3);
+  box-shadow: var(--shadow-float);
+  font-size: var(--fs-md);
+  transform-origin: var(--arrow-x) 100%;
+}
+/* A square turned 45 degrees, half below the tip's bottom edge and its border */
+.tip::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--arrow-x) - var(--s3) / 2);
+  bottom: calc(var(--s3) / -2 - var(--border-thin));
+  width: var(--s3);
+  height: var(--s3);
+  background: var(--card);
+  border-right: var(--border-thin) solid var(--line);
+  border-bottom: var(--border-thin) solid var(--line);
+  transform: rotate(45deg);
+}
+.tip p {
+  flex: 1;
+}
+.tip .btn {
+  flex: none;
+}
+/* A button that looks like a link, for quiet actions inside a line of text */
+.linkbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: var(--target-min);
+  padding: 0 var(--s1);
+  margin-left: calc(-1 * var(--s1));
+  border: 0;
+  border-radius: var(--r-small);
+  background: none;
+  font-size: var(--fs-md);
+  cursor: pointer;
+}
+/* The link look, shared by links and the buttons made to look like them */
+.linkbtn,.tip a,.foot a {
+  color: var(--brand-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+:is(.linkbtn,.tip a,.foot a):hover {
+  text-decoration-thickness: 2px;
+}
+/* Links that open a new tab end with a small box-and-arrow icon */
+a.ext::after {
+  content: "";
+  display: inline-block;
+  width: .8em;
+  height: .8em;
+  margin-left: .25em;
+  vertical-align: -.05em;
+  background: currentColor;
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3h4v4M13 3 7 9M11.5 9.5V12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1h2.5'/%3E%3C/svg%3E");
+  -webkit-mask: var(--icon) center/contain no-repeat;
+  mask: var(--icon) center/contain no-repeat;
+}
+/* On a narrow screen the tip takes its own row under the field, so it pushes the card down instead of
+   covering the controls above it */
+@media(max-width:560px) {
+  .fld {
+    flex-wrap: wrap;
+  }
+  .tip {
+    position: static;
+    flex-basis: 100%;
+    margin-top: var(--s2);
+    transform-origin: var(--arrow-x) 0;
+  }
+  .tip::after {
+    content: none;
+  }
+  /* The labels leave the layout but stay the buttons' names: .sr's declarations, which cannot be shared
+     from outside this query */
+  .cacts .al {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .cacts .btn {
+    padding: var(--s2);
+  }
+}
+
+/* Chain picture and loop counts */
+.viz {
+  overflow: hidden;
+  margin-top: var(--s3);
+  background: var(--tint);
+  border-radius: var(--r-field);
+  padding: var(--s2) var(--s3);
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+}
+.viz canvas {
+  display: block;
+  flex: none;
+}
+.viz .empty {
+  height: 40px;
+  display: flex;
+  align-items: center;
+}
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s3);
+  align-items: center;
+}
+/* Color counts are information, not buttons: flat text */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  margin-right: var(--s2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--soft);
+}
+.pill b {
+  font-weight: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.pill .loop {
+  --loop: 12px;
+}
+.pill.total {
+  font-size: var(--fs-base);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* Strips to cut */
+.sum .qsub b {
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.cut {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+}
+.cut>div {
+  background: var(--tint);
+  border-radius: var(--r-panel);
+  padding: var(--s3) var(--s4);
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-width: 120px;
+}
+.cut .loop {
+  --loop: 36px;
+}
+.cut b {
+  font-size: var(--fs-3xl);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.cut span {
+  font-size: var(--fs-sm);
+  color: var(--soft);
+  display: block;
+}
+.msg {
+  margin: var(--s4) 0 0;
+  font-weight: 600;
+  display: flex;
+  gap: var(--s2);
+  align-items: flex-start;
+}
+/* Messages under the totals: an "i" marks a tip, as in the typing tooltips; a check means all good. The "i"
+   has empty alternative text, so it is not read before the message. The plain declaration is for a browser
+   that cannot parse the alternative text and drops the second one. */
+.msg::before {
+  content: "i";
+  content: "i" / "";
+}
+/* All good: a green disc with the check cut out of it */
+.msg.good::before {
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6.5 11.5l3 3 6-7' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --round: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='11'/%3E%3C/svg%3E");
+  content: "";
+  background: var(--ok);
+  -webkit-mask: var(--check),var(--round);
+  -webkit-mask-composite: xor;
+  mask: var(--check) exclude,var(--round);
+}
+.have {
+  margin: var(--s5) 0 0;
+}
+.havebtn[aria-expanded=true] svg.ic {
+  transform: rotate(180deg);
+}
+/* No specificity, so the fold rules can take this margin to 0 */
+:where(#haveBox) {
+  margin-top: var(--s3);
+}
+.hgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(90px,1fr));
+  gap: var(--s3);
+  margin-top: var(--s2);
+}
+@media(max-width:560px) {
+  .cut {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: var(--s2);
+  }
+  .cut>div {
+    flex-direction: column;
+    gap: var(--s1);
+    padding: var(--s3) var(--s2);
+    text-align: center;
+    min-width: 0;
+  }
+  .cut b {
+    font-size: var(--fs-2xl);
+  }
+  .cut .loop {
+    --loop: 26px;
+  }
+}
+
+/* Saved phrases */
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.chip {
+  display: flex;
+  align-items: center;
+}
+/* The whole chip shows the press, so its two buttons stay flat */
+.chip button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  min-height: var(--target-min);
+  padding: var(--s1) var(--s2) var(--s1) var(--s4);
+  font-weight: 600;
+  font-size: var(--fs-md);
+}
+.chip [data-del] {
+  display: grid;
+  place-items: center;
+  min-width: var(--target-min);
+  padding: 0 var(--s3) 0 var(--s1);
+  color: var(--soft);
+  font-size: var(--fs-sm);
+}
+.chip [data-del]:hover {
+  color: var(--bad);
+}
+.chip [data-use] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding-left: var(--s2);
+}
+
+/* Colors and spacing */
+details.card {
+  padding: 0;
+}
+details summary {
+  cursor: pointer;
+  min-height: var(--control-lg);
+  padding: var(--s4) var(--s5);
+  font-weight: 700;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+details summary::-webkit-details-marker {
+  display: none;
+}
+.sumt {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.gear {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  stroke: var(--brand-ink);
+}
+.sumbtn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+/* Plus-minus: two bars, centered in an icon-sized box */
+.pm {
+  position: relative;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  flex: none;
+}
+.pm::before,.pm::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc((var(--icon-sm) - var(--border-thick)) / 2);
+  width: var(--icon-sm);
+  height: var(--border-thick);
+  border-radius: var(--r-round);
+  background: var(--ink);
+  transition: transform var(--dur-std) var(--e-settle);
+}
+.pm::after {
+  transform: rotate(90deg);
+}
+details[open] .pm::after {
+  transform: rotate(180deg);
+}
+details[open] .pm::before {
+  transform: rotate(180deg);
+}
+.set {
+  padding: 0 var(--s5) var(--s5);
+}
+.sgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(170px,1fr));
+  gap: var(--s4);
+  margin-bottom: var(--s4);
+}
+.field {
+  display: grid;
+  gap: var(--s1);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--soft);
+}
+.field span {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+/* Fields you type in: a sunken well, whose border is the only sign the field is there */
+.fld input,.field input {
+  width: 100%;
+  min-height: var(--control);
+  padding: var(--s2) var(--s3);
+  border: var(--border) solid var(--field-edge);
+  border-radius: var(--r-field);
+  background: var(--well);
+  box-shadow: var(--well-shadow);
+  color: var(--ink);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  transition: background-color var(--dur-quick) var(--e-settle);
+}
+/* The phrase field: the large size */
+.fld input {
+  flex: 1;
+  min-height: var(--control-lg);
+  padding: var(--s3) var(--s4);
+  font-size: var(--fs-lg);
+}
+:is(.fld,.field) input:hover:not(:focus) {
+  background: color-mix(in srgb,var(--well) var(--tint-mid),var(--card));
+}
+:is(.fld,.field) input:focus {
+  background: var(--card);
+}
+.selw {
+  position: relative;
+  display: block;
+}
+.selw .loop {
+  --loop: 16px;
+  position: absolute;
+  left: var(--s3);
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+/* Color pickers are choices you press, so they look like buttons: pill, raised, with a drawn chevron */
+.field select {
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  width: 100%;
+  min-height: var(--control);
+  padding: var(--s2) var(--s7) var(--s2) var(--s3);
+  font-weight: 700;
+}
+.field .selw select {
+  padding-left: var(--s7);
+}
+.selw::after {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  content: "";
+  position: absolute;
+  right: var(--s4);
+  top: 50%;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  transform: translateY(-50%);
+  pointer-events: none;
+  background: var(--soft);
+  -webkit-mask: var(--icon) center/contain no-repeat;
+  mask: var(--icon) center/contain no-repeat;
+  transition: background-color var(--dur-quick) var(--e-settle);
+}
+.selw:hover::after {
+  background: var(--brand-ink);
+}
+.ctip {
+  margin: calc(-1 * var(--s1)) 0 var(--s4);
+}
+.planfoot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--s5);
+}
+@media(max-width:560px) {
+  .planfoot .btn {
+    width: 100%;
+  }
+}
+
+/* Build */
+.bhead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s4);
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: var(--s4);
+}
+.bhead .qsub {
+  margin: 0;
+}
+/* Chain tabs: underline tabs, each showing the chain number and its phrase in quotes */
+.tabs {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: var(--s1);
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--bg);
+  box-shadow: inset 0 calc(-1 * var(--border-thin)) 0 var(--line);
+  margin-bottom: var(--s4);
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs .ind {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: var(--indicator);
+  border-radius: var(--r-round) var(--r-round) 0 0;
+  background: var(--brand-ink);
+  transition: transform var(--dur-std) var(--e-settle),width var(--dur-std) var(--e-settle);
+}
+.tabs button {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s0);
+  max-width: 260px;
+  min-height: var(--control-lg);
+  padding: var(--s2) var(--s4) var(--s3);
+  border: 0;
+  border-radius: var(--r-field) var(--r-field) 0 0;
+  background: none;
+  color: var(--soft);
+  cursor: pointer;
+  text-align: start;
+}
+.tabs button:hover {
+  background: var(--tint);
+}
+/* Drawn inside the tab, since the tab bar's sideways scrolling clips anything outside it, and clear of the
+   selected tab's underline */
+.tabs button:focus-visible {
+  outline-offset: calc(-1 * (var(--focus-w) + var(--indicator) + var(--border-thin)));
+}
+/* The tab bar sticks to the top, and the browser scrolls a focused row clear of it, ring included; the script sets
+   --tabs-h to the bar's height. In a short window the bar scrolls with the page instead of covering the rows. */
+@media not all and (max-height: 500px) {
+  .tabs {
+    position: sticky;
+    top: 0;
+  }
+  :root:has(#build:not([hidden]) #tabs:not([hidden])) {
+    scroll-padding-top: calc(var(--tabs-h, 0px) + var(--focus-reach));
+  }
+}
+.tabs .tn {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.tabs .tp {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 700;
+}
+.tabs [aria-selected=true] {
+  color: var(--brand-ink);
+}
+.tabs [aria-selected=true] .tp {
+  color: var(--ink);
+}
+/* Progress: how far along, then the bar; the loop count is secondary. Tall enough for Reset progress, so
+   the row keeps its height while that button is hidden. */
+.prog {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+  min-height: var(--target-min);
+}
+:is(.prog,.pgstat) p {
+  font-variant-numeric: tabular-nums;
+}
+:is(.prog,.pgstat) b {
+  font-size: var(--fs-lg);
+}
+#clear {
+  transition: opacity var(--dur-quick) var(--e-settle),visibility var(--dur-quick);
+}
+#clear.off {
+  opacity: 0;
+  visibility: hidden;
+}
+/* A finished chain: the card says so and its tab gets a check */
+.progc:not(.fin) .pfin,.progc.fin .pstat {
+  display: none;
+}
+.pfin {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  color: var(--ok);
+}
+.pfin .pl {
+  font-weight: 600;
+}
+.fck {
+  background: var(--ok);
+}
+.fck svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+.fck path {
+  stroke: var(--card);
+  stroke-width: 2.6;
+  transition: stroke-dashoffset var(--dur-std) var(--e-settle) var(--dur-quick);
+}
+.progc.fin .fck path {
+  stroke-dashoffset: 0;
+}
+:is(.progc,.pager).fin .bar i {
+  background: var(--ok);
+}
+.tabs .tick {
+  display: inline-grid;
+  margin-left: var(--s1);
+  background: var(--ok);
+  color: var(--card);
+  font-size: var(--fs-tiny);
+  vertical-align: calc(-1 * var(--s0));
+}
+/* Where to pick up: the first step not yet done */
+.row.upnext {
+  box-shadow: 0 0 0 var(--border-thick) var(--brand-ink);
+}
+.bar {
+  height: 10px;
+  border-radius: var(--r-round);
+  background: var(--line);
+  overflow: hidden;
+  margin-top: var(--s3);
+}
+.bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--brand-ink);
+  transition: width var(--dur-gentle) var(--e-settle);
+}
+.wordh {
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  margin: var(--s5) 0 var(--s2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s3);
+}
+/* A long word breaks rather than running past the window's edge on a narrow screen */
+:is(.wordh,.row .t) {
+  overflow-wrap: anywhere;
+}
+.wordh small {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--soft);
+}
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 60px minmax(0,1fr) auto;
+  gap: var(--s4);
+  align-items: center;
+  background: var(--card);
+  border: var(--border-thin) solid var(--line);
+  border-radius: var(--r-panel);
+  padding: var(--s3) var(--s4);
+  margin: var(--s2) 0;
+  cursor: pointer;
+  transition: background-color var(--dur-std) var(--e-settle),box-shadow var(--dur-std) var(--e-settle);
+}
+.row :is(.let,.let small,.t,.cn) {
+  transition: color var(--dur-std) var(--e-settle);
+}
+.row .loop {
+  transition: opacity var(--dur-std) var(--e-settle);
+}
+.row:hover {
+  background: var(--tint);
+}
+/* The "Done" control at the end of each row: an empty circle that fills with a check */
+.dn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--target-min);
+  padding: var(--s1) var(--s4) var(--s1) var(--s3);
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+.dn svg {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  flex: none;
+}
+.dn circle {
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  transition: fill var(--dur-quick) var(--e-settle),stroke var(--dur-quick) var(--e-settle);
+}
+.dn path {
+  stroke: var(--card);
+  stroke-width: 2.4;
+  transition: stroke-dashoffset var(--dur-quick) var(--e-settle);
+}
+/* A ticked Done lies flat, like a toggle that is on, and keeps its fill under the pointer */
+.row input:checked~.dn {
+  background: var(--card);
+  border-color: var(--ok);
+  color: var(--ok);
+  box-shadow: none;
+}
+.row input:checked~.dn circle {
+  fill: var(--ok);
+  stroke: var(--ok);
+}
+.row input:checked~.dn path {
+  stroke-dashoffset: 0;
+  transition-delay: var(--dur-tap);
+}
+.row.done {
+  background: var(--tint);
+}
+.row.done :is(.let,.let small,.t,.lp .cn) {
+  color: var(--soft);
+}
+.row.done .loop {
+  opacity: .45;
+}
+.let {
+  display: block;
+  font-size: var(--fs-4xl);
+  font-weight: 800;
+  text-align: center;
+  line-height: var(--lh-tight);
+}
+.let.sp {
+  font-size: var(--fs-base);
+  line-height: var(--lh-snug);
+}
+.row .t {
+  margin-left: var(--s3);
+  color: var(--ink);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  align-self: center;
+}
+.let small {
+  display: block;
+  margin-top: var(--s0);
+  font-size: var(--fs-base);
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 1px;
+}
+.loops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s1);
+  align-items: flex-end;
+}
+.lp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+}
+.lp .cn {
+  font-size: var(--fs-xs);
+  color: var(--soft);
+  line-height: var(--lh-snug);
+}
+.sep {
+  width: var(--s3);
+}
+@media(max-width:560px) {
+  .row {
+    grid-template-columns: 48px minmax(0,1fr) auto;
+    gap: var(--s3);
+    padding: var(--s3);
+  }
+  .dn {
+    padding: var(--s1) var(--s3) var(--s1) var(--s2);
+  }
+  .let {
+    font-size: var(--fs-3xl);
+  }
+  .let small {
+    letter-spacing: 0;
+  }
+}
+/* Pager: the card at the end of the steps */
+.pager {
+  margin-top: var(--s5);
+}
+.pager.fin b {
+  color: var(--ok);
+}
+.pgnav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+  margin-top: var(--s4);
+}
+.pgbtn {
+  min-height: var(--control-lg);
+  max-width: 100%;
+  line-height: var(--lh-snug);
+  text-align: start;
+  justify-content: flex-start;
+}
+.pgbtn>span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pgbtn .pgk {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.pgbtn .pgp {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240px;
+}
+.pgbtn.pgprev .pgk {
+  color: var(--soft);
+}
+.pgbtn.pgnext {
+  margin-left: auto;
+}
+.pgbtn.pgnext .pgk {
+  color: var(--on-brand-soft);
+}
+.pgbtn svg.ic {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+.pgback {
+  margin-top: var(--s4);
+}
+#settings {
+  scroll-margin-top: var(--s4);
+}
+@media(max-width:560px) {
+  .pgbtn {
+    flex: 1 1 100%;
+  }
+  .pgbtn.pgnext {
+    order: -1;
+  }
+  .pgbtn .pgp {
+    max-width: none;
+  }
+}
+.foot {
+  padding: var(--s2) 0 var(--s7);
+}
+
+/* More contrast asked for: button outlines as strong as field borders. --soft stays, since it already meets 7:1
+   and also marks disabled controls, which full-strength text would hide. */
+@media (prefers-contrast: more) {
+  :root {
+    --field: var(--field-edge);
+  }
+  /* The toast's buttons draw their outline from their text color, not --field */
+  .btn.inverse {
+    border-color: currentColor;
+  }
+}
+
+/* In forced colors, author backgrounds are replaced and box-shadows dropped, and those are all that mark these
+   states; a system color named here is kept */
+@media (forced-colors:active) {
+  :root,.top,.toast {
+    --focus: Highlight;
+  }
+  .tabs .ind,.stepind {
+    background: Highlight;
+  }
+  .steps .cur b {
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+  .row input:checked~.dn {
+    background: SelectedItem;
+    border-color: SelectedItem;
+    color: SelectedItemText;
+  }
+  .row input:checked~.dn circle {
+    fill: SelectedItemText;
+    stroke: SelectedItemText;
+  }
+  .row input:checked~.dn path {
+    stroke: SelectedItem;
+  }
+  .row.upnext {
+    outline: var(--border-thick) solid CanvasText;
+    outline-offset: var(--s0);
+  }
+  /* Icons painted as a background through a mask */
+  :is(.selw::after,.msg.good::before,.pm::before,.pm::after) {
+    background: CanvasText;
+  }
+  a.ext::after {
+    background: LinkText;
+  }
+}
+</style>
+<!-- icons -->
+<link rel="icon" href="../favicon.ico?v=8ce79f4b" sizes="32x32">
+<link rel="icon" href="../favicon.svg?v=3f8f0c4e" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2839da90">
+<link rel="manifest" href="../site.webmanifest?v=12045f35">
+<!-- /icons -->
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Morse code paper chains</h1>
+    <p>Spell a message with colored paper loops.</p>
+    <div class="stepbar">
+      <ol class="steps" id="steps">
+        <li><button type="button" data-go="plan" id="step-plan"><b><span class="num">1</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></b><span>Plan<small>Pick phrases and see what you need</small></span></button></li>
+        <li><button type="button" data-go="build" id="step-build"><b><span class="num">2</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></b><span>Build<small>Follow the loops in order</small></span></button></li>
+      </ol>
+      <span class="stepind" id="stepind" aria-hidden="true"></span>
+    </div>
+  </div>
+</header>
+
+<p class="sr" id="live" aria-live="polite"></p>
+<main>
+  <section class="wrap screen" id="plan" hidden>
+    <h2 tabindex="-1" id="planH" class="sr">Step 1 of 2: plan your chains</h2>
+
+    <div class="card">
+      <h3 class="qh">What should each chain say?</h3>
+      <p class="qsub">Create Morse code chains by typing the words you want to use. Preview what your chain will look like and get the exact counts you'll need for the different loop colors.</p>
+      <div class="keyrow">
+        <div class="key" id="key"></div>
+        <button type="button" class="linkbtn" id="toSettings" aria-controls="settings">Change color assignments <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg></button>
+      </div>
+      <div id="rows"></div>
+      <button class="addc" type="button" id="addChain"><span class="plus" aria-hidden="true">+</span><span id="addLabel"></span></button>
+      <p class="hint addnote fold" id="addNote" hidden></p>
+    </div>
+
+    <div class="card">
+      <h3 class="qh" id="savedH" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" class="qic"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1z"/></svg>Saved phrases</h3>
+      <p class="qsub" id="savedHint"></p>
+      <div class="ideas" id="saved"></div>
+    </div>
+
+    <div class="card sum" id="sum">
+      <h3 class="qh">Strips to cut</h3>
+      <p class="qsub" id="sumSub"></p>
+      <div class="cut" id="cut"></div>
+      <div class="fold" id="balWrap" hidden><p class="msg" id="bal"></p></div>
+      <div class="have">
+        <button type="button" class="btn small havebtn" id="useHave" aria-expanded="false" aria-controls="haveBox">Do you already have some paper strips cut out? <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+        <div class="fold" id="haveBox" hidden><div class="hgrid" id="hgrid"></div><p class="msg" id="lack"></p></div>
+      </div>
+    </div>
+
+    <details class="card" id="settings">
+      <summary><span class="sumt"><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37 1 .608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>Colors and spacing</span> <span class="sumbtn" aria-hidden="true"><span class="pm" aria-hidden="true"></span></span></summary>
+      <div class="set" id="setBody">
+        <div class="sgrid">
+          <label class="field"><span>Dot color</span><span class="selw"><i class="loop" id="sw-dot" aria-hidden="true"></i><select id="c-dot"></select></span></label>
+          <label class="field"><span>Dash color</span><span class="selw"><i class="loop" id="sw-dash" aria-hidden="true"></i><select id="c-dash"></select></span></label>
+          <label class="field"><span>Letter space color</span><span class="selw"><i class="loop" id="sw-gap" aria-hidden="true"></i><select id="c-gap"></select></span></label>
+          <label class="field"><span>Word space color</span><span class="selw"><i class="loop" id="sw-wgap" aria-hidden="true"></i><select id="c-wgap"></select></span></label>
+        </div>
+        <p class="hint ctip">Tip: pick colors that differ in lightness, like blue and yellow, so they're easy to tell apart.</p>
+        <div class="sgrid">
+          <label class="field">Loops between letters<input type="number" id="lg"></label>
+          <label class="field">Loops between words<input type="number" id="wg"></label>
+          <label class="field">Extra loops at each end<input type="number" id="cap"></label>
+        </div>
+        <button class="btn" type="button" id="reset">Reset to defaults</button>
+      </div>
+    </details>
+
+    <div class="planfoot"><button class="btn main" type="button" data-go="build">Next: Build <span aria-hidden="true">→</span></button></div>
+  </section>
+
+  <section class="wrap screen" id="build" hidden>
+    <div class="bhead">
+      <div>
+        <h2 tabindex="-1" id="buildH" class="qh"><span class="sr">Step 2 of 2: </span>Build your chains</h2>
+        <p class="qsub">Add loops left to right, top to bottom. Check off each step when it's done.</p>
+      </div>
+      <button class="btn" type="button" data-go="plan">Edit chains</button>
+    </div>
+    <div class="tabs" role="tablist" id="tabs" aria-label="Chains"></div>
+    <div id="panel" role="tabpanel" tabindex="0">
+      <div class="card progc">
+        <h3 class="sr ponly" id="pTitle"></h3>
+        <div class="prog">
+          <p class="pstat"><b id="pDone">0</b> of <span id="pAll">0</span> steps done <span class="pl">· <span id="pLoops">0</span> loops</span></p>
+          <p class="pfin" id="pFin"><span class="fck" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span>Chain complete <span class="pl">· all <span id="pAll2">0</span> steps done</span></p>
+          <button type="button" id="clear" class="btn small off" inert>Reset progress</button>
+        </div>
+        <div class="bar" aria-hidden="true"><i id="barfill"></i></div>
+      </div>
+      <div id="pattern"></div>
+      <!-- The bottom of the list: where you are, and where to go next, without scrolling back up -->
+      <nav class="card pager" id="pager" aria-label="Chain progress and navigation">
+        <div class="pgstat"><p><span id="fStat"></span><span class="pl" id="fWhere"></span></p></div>
+        <div class="bar" aria-hidden="true"><i id="fbar"></i></div>
+        <div class="pgnav" id="pgnav"></div>
+        <div class="pgback"><button class="linkbtn" type="button" data-go="plan"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7.5 3.5 3 8l4.5 4.5"/></svg>Back to Plan</button></div>
+      </nav>
+    </div>
+  </section>
+
+  <div class="toastWrap">
+    <div class="toast" id="toast" hidden>
+      <span id="toastT"></span>
+      <button type="button" class="btn small inverse" id="undo">Undo</button>
+      <button type="button" class="btn small inverse x" id="toastX" aria-label="Dismiss message">✕</button>
+    </div>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p>To learn Morse code itself, see <a class="ext" id="morseLink" href="https://www.arrl.org/Learning-Morse-Code" target="_blank" rel="noopener">the ARRL’s page on learning Morse code<span class="sr"> (opens in a new tab)</span></a>.</p>
+  </div>
+</footer>
+
+<script>
+'use strict';
+// A classic script, not a module: as a module, reloading on the Build step restored a different scroll position
+// and tab underline.
+
+// ---------- Motion ----------
+
+// Durations, curves and distances come from the CSS motion tokens, read once and cached;
+// motion.refresh() reads them again. Animation options: t, a duration token; e, a curve token;
+// delay in ms; dx and dy, a starting offset in px; s, a starting scale.
+const motion = (() => {
+  const root = document.documentElement;
+  const reducedMotionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+  // on: false until two frames after the first render, so the page's first state appears without animating
+  const api = { on: false };
+  let tokens = {};
+  let reduced = reducedMotionQuery.matches;
+  const DURATION_NAMES = ['tap', 'quick', 'std', 'gentle', 'link', 'stagger', 'link-stagger', 'max-spread'];
+
+  // Turns on script animations and, through .motion-on, the CSS show, hide and fold transitions
+  api.begin = () => {
+    api.on = true;
+    root.classList.add('motion-on');
+  };
+
+  // Animation state per element, in place of properties on the element: html, the content a crossfade
+  // is putting in; pending, true until it is in; turn, for api.turn; frame, a counting number's next
+  // frame. The chain pictures keep their canvases and timers here too.
+  const records = new WeakMap();
+  api.state = (el) => {
+    let record = records.get(el);
+    if (!record) {
+      record = { turn: 0 };
+      records.set(el, record);
+    }
+    return record;
+  };
+
+  // Starts a new turn on an element and returns a check that stays true until the next one starts, so
+  // work that finishes late (a crossfade, a ripple's timers) never undoes a newer change
+  api.turn = (el) => {
+    const record = api.state(el);
+    const mine = ++record.turn;
+    return () => record.turn === mine;
+  };
+
+  // Resolves once the transitions and animations now running on an element have ended or been cancelled
+  api.settled = (el) => Promise.allSettled(el.getAnimations().map((animation) => animation.finished));
+
+  // Applies a change at once, with data-jump turning off the element's transitions; reading the layout
+  // lands the change before they come back
+  api.jump = (el, apply) => {
+    el.dataset.jump = '';
+    apply();
+    el.getBoundingClientRect();
+    delete el.dataset.jump;
+  };
+
+  api.refresh = () => {
+    const style = getComputedStyle(root);
+    const read = (name) => style.getPropertyValue(name).trim();
+    const scale = parseFloat(read('--motion-scale'));
+    tokens = {
+      scale: isNaN(scale) ? 1 : scale,
+      exit: parseFloat(read('--exit-ratio')),
+      easing: {},
+      distance: {},
+      duration: {},
+      pop: {},
+    };
+    for (const name of DURATION_NAMES) {
+      tokens.duration[name] = parseFloat(read('--t-' + name)) || 0;
+    }
+    for (const name of ['settle', 'lift', 'give']) {
+      tokens.easing[name] = read('--e-' + name) || 'ease';
+    }
+    tokens.distance.small = parseFloat(read('--d-small')) || 0;
+    for (const name of ['strong', 'medium', 'subtle']) {
+      tokens.pop[name] = parseFloat(read('--pop-' + name));
+    }
+    reduced = reducedMotionQuery.matches;
+  };
+  reducedMotionQuery.addEventListener?.('change', api.refresh);
+
+  const ms = (name) => (reduced ? 0 : (tokens.duration[name] || 0) * tokens.scale);
+  api.ms = ms;
+  const ease = (name) => tokens.easing[name] || 'ease';
+  api.ease = ease;
+  const px = (name) => tokens.distance[name] || 0;
+  api.px = px;
+  const exitMs = (name) => ms(name) * tokens.exit;
+  api.exitMs = exitMs;
+  // A starting scale for a pop: 'strong', 'medium' or 'subtle'
+  api.popScale = (name) => tokens.pop[name];
+
+  const run = (el, keyframes, options) => {
+    if (!api.on || !el || !el.animate || !options.duration) {
+      return Promise.resolve(null);
+    }
+    const animation = el.animate(keyframes, options);
+    return animation.finished.then(() => animation, () => animation);
+  };
+
+  // A cubic-bezier token as a function of progress, for animations drawn frame by frame.
+  // Newton's method finds the curve parameter whose x is the progress; its y is the eased value.
+  const curves = {};
+  api.curve = (name) => {
+    const easing = ease(name);
+    if (curves[easing]) {
+      return curves[easing];
+    }
+    const match = easing.match(/cubic-bezier\(([^)]+)\)/);
+    if (!match) {
+      curves[easing] = (t) => t;
+      return curves[easing];
+    }
+    const [x1, y1, x2, y2] = match[1].split(',').map(Number);
+    const cx = 3 * x1;
+    const bx = 3 * (x2 - x1) - cx;
+    const ax = 1 - cx - bx;
+    const cy = 3 * y1;
+    const by = 3 * (y2 - y1) - cy;
+    const ay = 1 - cy - by;
+    const curveX = (t) => ((ax * t + bx) * t + cx) * t;
+    const curveY = (t) => ((ay * t + by) * t + cy) * t;
+    const slopeX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    curves[easing] = (x) => {
+      if (x <= 0) {
+        return 0;
+      }
+      if (x >= 1) {
+        return 1;
+      }
+      let t = x;
+      for (let i = 0; i < 8; i++) {
+        const slope = slopeX(t);
+        if (Math.abs(slope) < 1e-6) {
+          break;
+        }
+        t -= (curveX(t) - x) / slope;
+      }
+      return curveY(Math.min(1, Math.max(0, t)));
+    };
+    return curves[easing];
+  };
+
+  api.clear = (el) => el && el.getAnimations && el.getAnimations().forEach((animation) => animation.cancel());
+
+  // Arriving: fades in while moving from the offset and scale to its place
+  api.enter = (el, options = {}) => {
+    const { t = 'std', e = 'settle', delay = 0, dx = 0, dy = px('small'), s = 1 } = options;
+    return run(el, [{ opacity: 0, transform: `translate(${dx}px,${dy}px) scale(${s})` }, { opacity: 1, transform: 'none' }], { duration: ms(t), easing: ease(e), delay, fill: 'backwards' });
+  };
+
+  // Leaving: faster, easing out; stays hidden until the caller removes it
+  api.exit = (el, options = {}) => {
+    const { t = 'std', delay = 0, dx = 0, dy = -px('small') / 2, s = 1 } = options;
+    return run(el, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translate(${dx}px,${dy}px) scale(${s})` }], { duration: exitMs(t), easing: ease('lift'), delay, fill: 'forwards' });
+  };
+
+  api.pop = (el, options = {}) => api.enter(el, { t: 'quick', e: 'give', dy: 0, s: api.popScale('strong'), ...options });
+
+  // A number counts from what is shown now to its new value; instant sets it at once
+  api.count = (el, to, instant = false) => {
+    if (!el) {
+      return;
+    }
+    to = +to;
+    const record = api.state(el);
+    cancelAnimationFrame(record.frame);
+    const from = +el.textContent || 0;
+    const duration = api.on && !instant ? ms('quick') * (Math.abs(to - from) > 20 ? 1.5 : 1) : 0;
+    if (!duration || from === to) {
+      el.textContent = to;
+      return;
+    }
+    const easing = api.curve('settle');
+    const startTime = performance.now();
+    const step = (now) => {
+      const progress = Math.min(1, (now - startTime) / duration);
+      el.textContent = Math.round(from + (to - from) * easing(progress));
+      if (progress < 1) {
+        record.frame = requestAnimationFrame(step);
+      }
+    };
+    record.frame = requestAnimationFrame(step);
+  };
+
+  // Crossfades an element's content; options.apply() runs as the new content goes in
+  api.swap = (el, html, options = {}) => {
+    if (!el) {
+      return;
+    }
+    const record = api.state(el);
+    if (record.html === html) {
+      return;
+    }
+    record.html = html;
+    const isLatest = api.turn(el);
+    const put = () => {
+      record.pending = false;
+      el.innerHTML = html;
+      if (options.apply) {
+        options.apply();
+      }
+    };
+    if (!api.on || !ms('quick')) {
+      put();
+      return;
+    }
+    record.pending = true;
+    api.exit(el, { t: 'quick' }).then(() => {
+      if (!isLatest()) {
+        return;
+      }
+      put();
+      api.clear(el);
+      api.enter(el, { t: 'quick', dy: px('small') / 2 });
+    });
+  };
+
+  // Sets content at once, cancelling any crossfade still on its way
+  api.set = (el, html) => {
+    const record = api.state(el);
+    api.turn(el);
+    record.pending = false;
+    record.html = html;
+    api.clear(el);
+    el.innerHTML = html;
+  };
+
+  // Elements that move because something else changed glide to their new place
+  api.flip = (elements, mutate) => {
+    const first = new Map(elements.map((element) => [element, element.getBoundingClientRect()]));
+    mutate();
+    first.forEach((rect, element) => {
+      if (!element.isConnected) {
+        return;
+      }
+      const now = element.getBoundingClientRect();
+      const dx = rect.left - now.left;
+      const dy = rect.top - now.top;
+      if (dx || dy) {
+        run(element, [{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: ms('std'), easing: ease('settle') });
+      }
+    });
+  };
+
+  // The delay between items, so a whole ripple never takes longer than --t-max-spread
+  api.spread = (count, name = 'stagger') => {
+    const per = ms(name);
+    const max = ms('max-spread');
+    return count > 1 ? Math.min(per, max / (count - 1)) : per;
+  };
+
+  // A ring in the focus color that spreads and fades
+  api.flash = (el) => run(el, [{ boxShadow: '0 0 0 0 color-mix(in srgb,var(--focus) 90%,transparent)' }, { boxShadow: '0 0 0 var(--s2) color-mix(in srgb,var(--focus) 0%,transparent)' }], { duration: ms('gentle'), easing: ease('settle') });
+
+  // Smooth scrolling only when motion is on
+  api.scroll = () => (ms('std') ? 'smooth' : 'auto');
+
+  api.refresh();
+  return api;
+})();
+
+
+// ---------- Morse code ----------
+
+// Letters, figures and signs from ITU-R M.1677-1 section 1.1, the official International Morse code
+const MORSE = {
+  A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--',
+  N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..',
+  '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-', '5': '.....', '6': '-....', '7': '--...', '8': '---..', '9': '----.',
+  'É': '..-..', '.': '.-.-.-', ',': '--..--', ':': '---...', '?': '..--..', "'": '.----.', '-': '-....-', '/': '-..-.', '(': '-.--.', ')': '-.--.-',
+  '"': '.-..-.', '=': '-...-', '+': '.-.-.', '@': '.--.-.',
+};
+
+// Keeps only what Morse code can send, after mapping typographic quotes and dashes and the
+// multiplication sign to their plain forms. Returns the kept text and the characters left out.
+function clean(value) {
+  const bad = [];
+  let out = '';
+  const plain = value.normalize('NFC').replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2010-\u2014]/g, '-').replace(/\u00D7/g, 'x');
+  for (const ch of plain) {
+    if (/\s/.test(ch)) {
+      out += ' ';
+      continue;
+    }
+    if (MORSE[ch.toUpperCase()]) {
+      out += ch;
+    } else if (!bad.includes(ch)) {
+      bad.push(ch);
+    }
+  }
+  return { out, bad };
+}
+
+
+// ---------- State ----------
+
+const COLORS = {
+  red: ['Red', '#d8312f'],
+  green: ['Green', '#2f9e4f'],
+  white: ['White', '#ffffff'],
+  gold: ['Gold', '#e3ab1f'],
+  silver: ['Silver', '#b3bac2'],
+  blue: ['Blue', '#2f6fd0'],
+  pink: ['Pink', '#ec74a9'],
+  purple: ['Purple', '#8053c4'],
+  orange: ['Orange', '#ee8424'],
+  yellow: ['Yellow', '#f6dc3c'],
+};
+// The Add chain button names the chain it adds by its place, so the limit is the number of places named
+const CHAIN_PLACES = ['first', 'second', 'third', 'fourth', 'fifth'];
+const MAX_CHAINS = CHAIN_PLACES.length;
+// The four loop roles, and the spacing settings with their allowed range: [setting, min, max]
+const ROLES = ['dot', 'dash', 'gap', 'wgap'];
+const SPACING = [['lg', 0, 5], ['wg', 0, 9], ['cap', 0, 9]];
+
+// State is saved in this browser under these key names. Chains are a list of {id, text}; an id
+// never changes, so Build ticks and each chain's picture stay with their chain when others are
+// added or removed.
+const DEFAULTS = { screen: 'plan', ch: [{ id: 1, text: '' }], nextId: 2, saved: [], dot: 'green', dash: 'red', gap: 'white', wgap: 'white', lg: 1, wg: 3, cap: 0, useHave: false, have: {}, tab: 0, done: {} };
+
+const clampInt = (value, low, high, fallback = low) => {
+  const n = parseInt(value, 10);
+  return isNaN(n) ? fallback : Math.max(low, Math.min(high, n));
+};
+const cleanPhrase = (text) => (typeof text === 'string' ? clean(text).out.slice(0, 300) : '');
+
+// Rebuilds state from saved data, type-checking and clamping each field
+function sanitize(data) {
+  const result = structuredClone(DEFAULTS);
+  if (!data || typeof data !== 'object') {
+    return result;
+  }
+  result.screen = data.screen === 'build' ? 'build' : 'plan';
+  if (Array.isArray(data.ch)) {
+    const seen = new Set();
+    result.ch = data.ch
+      .filter((c) => c && typeof c === 'object' && Number.isInteger(c.id) && c.id > 0 && !seen.has(c.id) && seen.add(c.id))
+      .slice(0, MAX_CHAINS)
+      .map((c) => ({ id: c.id, text: cleanPhrase(c.text) }));
+  }
+  if (!result.ch.length) {
+    result.ch = [{ id: 1, text: '' }];
+  }
+  result.nextId = Math.max(clampInt(data.nextId, 1, 1e6, 1), ...result.ch.map((c) => c.id + 1));
+  const saved = Array.isArray(data.saved) ? data.saved : [];
+  result.saved = [...new Set(saved.filter((x) => typeof x === 'string').map((x) => clean(x).out.trim()).filter(Boolean))];
+  for (const role of ROLES) {
+    if (Object.hasOwn(COLORS, data[role])) {
+      result[role] = data[role];
+    }
+  }
+  for (const [key, low, high] of SPACING) {
+    result[key] = clampInt(data[key], low, high, result[key]);
+  }
+  result.useHave = data.useHave === true;
+  if (data.have && typeof data.have === 'object') {
+    for (const color in COLORS) {
+      if (data.have[color] != null) {
+        result.have[color] = clampInt(data.have[color], 0, 9999, 0);
+      }
+    }
+  }
+  result.tab = clampInt(data.tab, 0, 1e6, 0);
+  if (data.done && typeof data.done === 'object') {
+    for (const key in data.done) {
+      if (data.done[key] === true) {
+        result.done[key] = true;
+      }
+    }
+  }
+  return result;
+}
+
+const STORAGE_KEY = 'morse-code-paper-chains';
+let state;
+try {
+  state = sanitize(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'));
+} catch {
+  state = sanitize(null);
+}
+
+// Saving is batched to one write per 400 ms, and flushed when the page is hidden
+let saveTimer = 0;
+function saveNow() {
+  clearTimeout(saveTimer);
+  saveTimer = 0;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Storage can be full or blocked; the page works without it
+  }
+}
+// True while taking in another tab's save, so that state is not written straight back
+let syncing = false;
+function save() {
+  if (!syncing && !saveTimer) {
+    saveTimer = setTimeout(saveNow, 400);
+  }
+}
+
+function onVisibilityChange() {
+  if (document.hidden) {
+    saveNow();
+  }
+}
+
+// Another tab of this page saved. If this tab has an edit still waiting to be saved, it keeps its own
+// state and saves it now, and the other tab takes that in through its own storage event, so a change the
+// other tab made in the same moment is replaced. Otherwise this tab takes in the other tab's state,
+// keeping its own screen and chosen tab, and focus goes back to the control that had it. If both tabs
+// save within the time one storage event takes to arrive, neither is pending when the other's event
+// lands, so each takes in the other's state and they differ until the next edit.
+function onStorage(event) {
+  if (event.key !== STORAGE_KEY || !event.newValue) {
+    return;
+  }
+  if (saveTimer) {
+    saveNow();
+    return;
+  }
+  try {
+    const data = JSON.parse(event.newValue);
+    if (data && typeof data === 'object') {
+      data.screen = state.screen;
+      data.tab = state.tab;
+      const control = focusedControl();
+      syncing = true;
+      start(data);
+      refocus(control);
+    }
+  } catch {
+    // Unreadable data from the other tab is ignored
+  } finally {
+    syncing = false;
+  }
+}
+
+addEventListener('pagehide', saveNow);
+document.addEventListener('visibilitychange', onVisibilityChange);
+addEventListener('storage', onStorage);
+
+const chainOf = (id) => state.ch.find((c) => c.id === id);
+const placeOf = (id) => state.ch.findIndex((c) => c.id === id);
+
+
+// ---------- Page helpers ----------
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const colorHex = (color) => COLORS[color][1];
+const colorName = (color) => COLORS[color][0];
+const colorLabel = (color) => colorName(color).toLowerCase();
+const swatchHTML = (color) => `<i class="loop lc-${color}" aria-hidden="true"></i>`;
+const plural = (n, word) => `${n} ${word}${n == 1 ? '' : 's'}`;
+const elementFrom = (html) => {
+  const template = document.createElement('template');
+  template.innerHTML = html.trim();
+  return template.content.firstElementChild;
+};
+
+// Describes the focused control so it can be found again after a redraw replaces it. Step checkboxes,
+// saved-phrase buttons and pager buttons have no id, so they are described by their data attributes.
+// Focus in the toast counts as being where it was when the toast appeared, since redrawing hides the toast.
+function focusedControl() {
+  const focused = ($('toast').contains(document.activeElement) && toastReturn) || document.activeElement;
+  if (!focused || focused === document.body) {
+    return null;
+  }
+  return {
+    element: focused,
+    id: focused.id,
+    step: focused.dataset.k,
+    phrase: focused.closest('.chip')?.dataset.t,
+    use: focused.hasAttribute('data-use'),
+    chain: focused.dataset.chain,
+    selection: focused.tagName === 'INPUT' && focused.type === 'text' ? [focused.selectionStart, focused.selectionEnd] : null,
+  };
+}
+
+// Gives focus back to the control focusedControl described, or to the current screen's heading if that
+// control is gone or cannot take focus
+function refocus(control) {
+  if (!control || (document.activeElement === control.element && !control.element.closest('[hidden]'))) {
+    return;
+  }
+  let target = null;
+  if (control.id) {
+    target = $(control.id);
+  } else if (control.step != null) {
+    target = [...document.querySelectorAll('#pattern input[data-k]')].find((input) => input.dataset.k === control.step);
+  } else if (control.phrase != null) {
+    target = [...$('saved').children].find((chip) => chip.dataset.t === control.phrase)?.querySelector(control.use ? '[data-use]' : '[data-del]');
+  } else if (control.chain != null) {
+    target = $('pgnav').querySelector(`[data-chain="${control.chain}"]`);
+  }
+  if (target && !target.closest('[hidden]')) {
+    target.focus({ preventScroll: true });
+  }
+  if (!target || document.activeElement !== target) {
+    $(state.screen + 'H').focus({ preventScroll: true });
+    return;
+  }
+  if (control.selection && target.setSelectionRange) {
+    target.setSelectionRange(...control.selection);
+  }
+}
+
+// The live region is emptied, then filled after a pause, so a message is always a change to it
+const announce = (() => {
+  let timer;
+  return (message, delay = 60) => {
+    clearTimeout(timer);
+    const live = $('live');
+    live.textContent = '';
+    timer = setTimeout(() => {
+      live.textContent = message;
+    }, delay);
+  };
+})();
+
+// An icon drawn in the page's markup, as HTML for building controls, with the class given
+function iconFrom(selector, className) {
+  const icon = document.querySelector(selector).cloneNode(true);
+  icon.setAttribute('class', className);
+  return icon.outerHTML;
+}
+
+const ICON = {
+  save: iconFrom('#savedH svg', 'ic'),
+  remove: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>',
+  clear: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+};
+
+
+// ---------- Phrase to loops ----------
+
+// Every space typed counts: each adds a word space (state.wg spacer loops), including spaces at
+// the start, at the end, or several in a row. Results are cached until a setting changes.
+let buildCache = new Map();
+let buildCacheKey = '';
+function build(text) {
+  const settingsKey = [state.dot, state.dash, state.gap, state.wgap, state.lg, state.wg, state.cap].join();
+  if (settingsKey !== buildCacheKey) {
+    buildCacheKey = settingsKey;
+    buildCache = new Map();
+  }
+  const cached = buildCache.get(text);
+  if (cached) {
+    return cached;
+  }
+  const count = {};
+  const seq = [];
+  let total = 0;
+  // Adds one loop of a color and returns its number in the chain, counting from 1
+  const addLoop = (color) => {
+    count[color] = (count[color] || 0) + 1;
+    seq.push(color);
+    return ++total;
+  };
+  const words = [];
+  const startCap = [];
+  const endCap = [];
+  const tokens = text.toUpperCase().replace(/\s/g, ' ').match(/ +|[^ ]+/g) || [];
+  // A phrase makes loops once it has a letter or number; spaces alone make none, as the totals and Build count it
+  const hasLoops = tokens.some((token) => [...token].some((ch) => MORSE[ch]));
+  if (hasLoops) {
+    for (let i = 0; i < state.cap; i++) {
+      startCap.push(addLoop(state.wgap));
+    }
+  }
+  // Spacer loops from spaces not yet followed by a word
+  let pending = [];
+  for (const token of hasLoops ? tokens : []) {
+    if (token[0] === ' ') {
+      for (let s = 0; s < token.length; s++) {
+        for (let i = 0; i < state.wg; i++) {
+          pending.push(addLoop(state.wgap));
+        }
+      }
+      continue;
+    }
+    const word = [...token].filter((ch) => MORSE[ch]).join('');
+    if (!word) {
+      continue;
+    }
+    const wordIndex = words.length;
+    const entry = { word, gapBefore: pending, letters: [] };
+    pending = [];
+    [...word].forEach((letter, letterIndex) => {
+      const sep = [];
+      if (letterIndex) {
+        for (let i = 0; i < state.lg; i++) {
+          sep.push(addLoop(state.gap));
+        }
+      }
+      const loops = [...MORSE[letter]].map((symbol) => {
+        const color = symbol == '-' ? state.dash : state.dot;
+        return { color, number: addLoop(color) };
+      });
+      entry.letters.push({ letter, code: MORSE[letter], sep, loops, key: wordIndex + '-' + letterIndex });
+    });
+    words.push(entry);
+  }
+  const trail = pending;
+  if (hasLoops) {
+    for (let i = 0; i < state.cap; i++) {
+      endCap.push(addLoop(state.wgap));
+    }
+  }
+  const result = { text, words, count, total, seq, startCap, endCap, trail };
+  if (buildCache.size > 200) {
+    buildCache.clear();
+  }
+  buildCache.set(text, result);
+  return result;
+}
+
+const usedColors = () => [...new Set([state.dot, state.dash, state.gap, state.wgap])];
+const builtChains = () => state.ch.map((c, idx) => ({ id: c.id, idx, built: build(c.text) }));
+// A chain counts for totals and building once it has at least one letter or number
+const chainsWithLetters = () => builtChains().filter((c) => c.built.words.length);
+const totals = (chains) => {
+  const sums = {};
+  chains.forEach((c) => {
+    for (const color in c.built.count) {
+      sums[color] = (sums[color] || 0) + c.built.count[color];
+    }
+  });
+  return sums;
+};
+
+
+// ---------- Chain picture ----------
+
+// A 3D paper chain along a path. Each loop is a strip bent into an oval whose long axis follows
+// the path; loops alternate +45 and -45 degrees around that axis, so each sits 45 degrees to the
+// viewer. Long chains zig-zag back and forth in rows as wide as the picture.
+
+// Light direction for shading, a unit vector with y up
+const LIGHT = ((v) => {
+  const m = Math.hypot(...v);
+  return v.map((x) => x / m);
+})([-0.25, 0.35, 0.9]);
+
+// A and B: the oval's half-length along the path and half-width across it; WID: the strip's width;
+// STEP: the distance between loop centers along the path; SEG: pieces per loop; TILT: each loop's
+// turn toward the viewer; R: half the gap between rows; DROP: how much each row slopes; WOBBLE: how
+// far a row drifts sideways; MARGIN: the space kept clear at each side.
+const LOOP_GEOMETRY = { A: 11, B: 10, WID: 6, STEP: 15, SEG: 24, TILT: Math.PI / 4, R: 15, DROP: 4, WOBBLE: 0.7 };
+LOOP_GEOMETRY.MARGIN = LOOP_GEOMETRY.A + 3;
+
+// Angle tables shared by every loop. Each piece reaches 6% into its neighbors, so they overlap
+// and no hairline seams show.
+const ANGLES = (() => {
+  const t = { cos0: [], sin0: [], cos1: [], sin1: [], cosMid: [], sinMid: [] };
+  const F = 2 * Math.PI / LOOP_GEOMETRY.SEG;
+  for (let k = 0; k < LOOP_GEOMETRY.SEG; k++) {
+    const a0 = (k - 0.06) * F;
+    const a1 = (k + 1.06) * F;
+    const am = (k + 0.5) * F;
+    t.cos0[k] = Math.cos(a0);
+    t.sin0[k] = Math.sin(a0);
+    t.cos1[k] = Math.cos(a1);
+    t.sin1[k] = Math.sin(a1);
+    t.cosMid[k] = Math.cos(am);
+    t.sinMid[k] = Math.sin(am);
+  }
+  return t;
+})();
+
+// One path per chain picture (seed and row width): its points, its random numbers, and the shape
+// of every loop already worked out. A loop's shape depends only on its place in the chain and
+// whether it is last, so unchanged loops are never recalculated.
+const pathCache = new Map();
+function pathFor(seed, wrap) {
+  const key = seed + '|' + wrap.toFixed(1);
+  let path = pathCache.get(key);
+  if (!path) {
+    if (pathCache.size > 12) {
+      pathCache.clear();
+    }
+    let seedValue = seed;
+    const random = () => {
+      seedValue = (seedValue * 9301 + 49297) % 233280;
+      return seedValue / 233280 - 0.5;
+    };
+    path = { wrap, random, randoms: [], points: [], pathLength: -1, loops: new Map() };
+    path.waves = [[2.4, 95], [1.3, 47], [0.6, 23]].map(([amplitude, wavelength]) => [amplitude * (0.8 + random() * 0.4), 2 * Math.PI / (wavelength * (0.85 + random() * 0.3)), random() * 6.3]);
+    pathCache.set(key, path);
+  }
+  return path;
+}
+// The path's j-th random number, the same on every call
+const seededRandom = (path, j) => {
+  while (path.randoms.length <= j) {
+    path.randoms.push(path.random());
+  }
+  return path.randoms[j];
+};
+
+// The line the chain lies along: rows that zig-zag down, with a gentle wobble.
+// Each point is [x, y, tangent x, tangent y], half a unit apart.
+function ensurePath(path, length) {
+  if (path.pathLength >= length) {
+    return;
+  }
+  length = Math.max(length, path.pathLength * 1.5, 300);
+  const { MARGIN, R, DROP } = LOOP_GEOMETRY;
+  const points = [];
+  const x0 = MARGIN + R * 0.7;
+  const x1 = path.wrap - MARGIN - R * 0.7;
+  let x = x0;
+  let y = 0;
+  let dir = 1;
+  while (points.length * 0.5 < length + 2) {
+    const xEnd = dir > 0 ? x1 : x0;
+    const dx = xEnd - x;
+    const dy = DROP;
+    const rowLength = Math.hypot(dx, dy);
+    for (let s = 0; s < rowLength && points.length * 0.5 < length + 2; s += 0.5) {
+      points.push([x + dx * s / rowLength, y + dy * s / rowLength, dx / rowLength, dy / rowLength]);
+    }
+    x = xEnd;
+    y += dy;
+    const turnCenterY = y + R;
+    const turnLength = Math.PI * R;
+    for (let s = 0; s < turnLength && points.length * 0.5 < length + 2; s += 0.5) {
+      const phase = -Math.PI / 2 + s / R;
+      const px = x + dir * R * 0.7 * Math.cos(phase);
+      const py = turnCenterY + R * Math.sin(phase);
+      const tx = -dir * R * 0.7 * Math.sin(phase);
+      const ty = R * Math.cos(phase);
+      const m = Math.hypot(tx, ty);
+      points.push([px, py, tx / m, ty / m]);
+    }
+    y += 2 * R;
+    dir = -dir;
+  }
+  const wobbled = points.map(([px, py, tx, ty], j) => {
+    const s = j * 0.5;
+    let offset = 0;
+    for (const [amplitude, k, phase] of path.waves) {
+      offset += amplitude * Math.sin(k * s + phase);
+    }
+    offset *= LOOP_GEOMETRY.WOBBLE;
+    return [px - ty * offset, py + tx * offset];
+  });
+  for (let j = 0; j < points.length; j++) {
+    const p = wobbled[Math.max(0, j - 1)];
+    const q = wobbled[Math.min(points.length - 1, j + 1)];
+    const dx = q[0] - p[0];
+    const dy = q[1] - p[1];
+    const m = Math.hypot(dx, dy) || 1;
+    points[j] = [wobbled[j][0], wobbled[j][1], dx / m, dy / m];
+  }
+  path.points = points;
+  path.pathLength = length;
+  path.loops.clear();
+}
+
+// A color at light level q, where 64 is the color itself: [fill, edge]. Shapes store q, and colors
+// are applied when drawing. One small table per color, so a lookup is two array reads.
+const shadeCache = new Map();
+function shade(hex, q) {
+  let table = shadeCache.get(hex);
+  if (!table) {
+    table = [];
+    shadeCache.set(hex, table);
+  }
+  let value = table[q];
+  if (!value) {
+    const f = q / 64;
+    const c = [1, 3, 5].map((j) => Math.round(Math.min(255, parseInt(hex.slice(j, j + 2), 16) * f)));
+    value = [`rgb(${c})`, `rgb(${c.map((x) => Math.round(x * 0.72))})`];
+    table[q] = value;
+  }
+  return value;
+}
+
+// The flat pieces of one paper loop: a strip bent into an oval whose long axis points along
+// (tx, ty), turned th radians toward the viewer. Used for the chains and for the small icons.
+function loopPieces(cx, cy, tx, ty, th, loopIndex, wid = LOOP_GEOMETRY.WID) {
+  const { A, B, SEG } = LOOP_GEOMETRY;
+  const hw = wid / 2;
+  const { cos0, sin0, cos1, sin1, cosMid, sinMid } = ANGLES;
+  const ct = Math.cos(th);
+  const st = Math.sin(th);
+  // screen x = cx + A·cos·tx + B·sin·ty·ct − s·ty·st ; screen y (down) = cy + A·cos·ty − B·sin·tx·ct + s·tx·st ; depth = B·sin·st + s·ct
+  const X = (c, sn, s) => cx + A * c * tx + B * sn * ty * ct - s * ty * st;
+  const Y = (c, sn, s) => cy + A * c * ty - B * sn * tx * ct + s * tx * st;
+  const Z = (sn, s) => B * sn * st + s * ct;
+  const pieces = [];
+  let x0 = 1e9;
+  let y0 = 1e9;
+  let x1 = -1e9;
+  let y1 = -1e9;
+  for (let k = 0; k < SEG; k++) {
+    const corners = new Float32Array([
+      X(cos0[k], sin0[k], -hw), Y(cos0[k], sin0[k], -hw),
+      X(cos1[k], sin1[k], -hw), Y(cos1[k], sin1[k], -hw),
+      X(cos1[k], sin1[k], hw), Y(cos1[k], sin1[k], hw),
+      X(cos0[k], sin0[k], hw), Y(cos0[k], sin0[k], hw),
+    ]);
+    const z = (Z(sin0[k], -hw) + Z(sin1[k], -hw) + Z(sin1[k], hw) + Z(sin0[k], hw)) / 4;
+    // Outward normal, y up
+    let nx = B * cosMid[k] * tx + A * sinMid[k] * ty * ct;
+    let ny = -B * cosMid[k] * ty + A * sinMid[k] * tx * ct;
+    let nz = A * sinMid[k] * st;
+    const length = Math.hypot(nx, ny, nz);
+    nx /= length;
+    ny /= length;
+    nz /= length;
+    const facesViewer = nz > 0;
+    if (!facesViewer) {
+      nx = -nx;
+      ny = -ny;
+      nz = -nz;
+    }
+    const lambert = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
+    const light = Math.round((facesViewer ? 0.74 + 0.3 * lambert : 0.5 + 0.22 * lambert) * 64);
+    for (let i = 0; i < 8; i += 2) {
+      x0 = Math.min(x0, corners[i]);
+      x1 = Math.max(x1, corners[i]);
+      y0 = Math.min(y0, corners[i + 1]);
+      y1 = Math.max(y1, corners[i + 1]);
+    }
+    // Shape and light only; the color is applied when drawing
+    pieces.push({ loopIndex, z, corners, light });
+  }
+  return { pieces, box: [x0, y0, x1, y1] };
+}
+
+// One loop's shape at position i, the same whatever its color
+function loopShape(path, i, last) {
+  const key = i + '|' + (last ? 1 : 0);
+  let shape = path.loops.get(key);
+  if (shape) {
+    return shape;
+  }
+  const jitter = seededRandom(path, 9 + 2 * i) * 2;
+  const tilt = seededRandom(path, 10 + 2 * i) * 0.22;
+  const points = path.points;
+  const [cx, cy, tx, ty] = points[Math.max(0, Math.min(points.length - 1, Math.round((i * LOOP_GEOMETRY.STEP + (i && !last ? jitter : 0)) * 2)))];
+  const loop = loopPieces(cx, cy, tx, ty, (i % 2 ? -LOOP_GEOMETRY.TILT : LOOP_GEOMETRY.TILT) + tilt, i);
+  shape = { pieces: loop.pieces, center: [cx, cy], box: loop.box };
+  path.loops.set(key, shape);
+  return shape;
+}
+
+// The whole chain's shape: pieces in back-to-front order (drawn shifted down by oy), plus each
+// loop's center and bounding box. It depends only on the number of loops and the row width, not
+// on their colors, so it is worked out once per length and reused.
+function chainShape(count, options) {
+  const path = pathFor(options.seed || 7, options.wrap);
+  ensurePath(path, (count - 1) * LOOP_GEOMETRY.STEP);
+  if (!path.layouts) {
+    path.layouts = new Map();
+  }
+  const layouts = path.layouts;
+  let shape = layouts.get(count);
+  if (shape) {
+    return shape;
+  }
+  // The caches are trimmed before a layout, never during one, so every loop below stays available
+  if (path.loops.size > 4000) {
+    path.loops.clear();
+  }
+  if (layouts.size > 8) {
+    layouts.clear();
+  }
+  const pieces = [];
+  const centers = [];
+  const boxes = [];
+  const loops = new Array(count);
+  let minY = 1e9;
+  let maxY = -1e9;
+  for (let i = 0; i < count; i++) {
+    const loop = loopShape(path, i, i === count - 1);
+    loops[i] = loop;
+    for (const piece of loop.pieces) {
+      pieces.push(piece);
+    }
+    minY = Math.min(minY, loop.box[1]);
+    maxY = Math.max(maxY, loop.box[3]);
+  }
+  pieces.sort((p, q) => p.z - q.z);
+  // A fixed top margin, so earlier loops never shift
+  const oy = Math.max(24, -minY + 2);
+  const height = maxY + oy + 3;
+  for (let i = 0; i < count; i++) {
+    const loop = loops[i];
+    centers.push([loop.center[0], loop.center[1] + oy]);
+    boxes.push([loop.box[0], loop.box[1] + oy, loop.box[2], loop.box[3] + oy]);
+  }
+  shape = { width: options.wrap, height, oy, pieces, centers, boxes, count };
+  layouts.set(count, shape);
+  return shape;
+}
+
+// A shape with one fill and edge color per piece, from each loop's color
+function colorize(shape, colorOf) {
+  const pieces = shape.pieces;
+  const fill = new Array(pieces.length);
+  const edge = new Array(pieces.length);
+  for (let i = 0; i < pieces.length; i++) {
+    const colors = shade(colorOf(pieces[i].loopIndex), pieces[i].light);
+    fill[i] = colors[0];
+    edge[i] = colors[1];
+  }
+  return { ...shape, fill, edge };
+}
+
+// The whole chain, shape plus colors
+const chainLayout = (colors, options) => colorize(chainShape(colors.length, options), (loopIndex) => colors[loopIndex]);
+
+// Draws a colored layout. keep(loopIndex) returns false for loops to leave out; only, if given,
+// lists the piece indices to draw.
+function drawPieces(context, layout, keep, only) {
+  context.lineCap = 'round';
+  context.lineWidth = 0.45;
+  const pieces = layout.pieces;
+  const n = only ? only.length : pieces.length;
+  for (let k = 0; k < n; k++) {
+    const i = only ? only[k] : k;
+    const piece = pieces[i];
+    if (keep && !keep(piece.loopIndex)) {
+      continue;
+    }
+    const f = piece.corners;
+    context.beginPath();
+    context.moveTo(f[0], f[1]);
+    context.lineTo(f[2], f[3]);
+    context.lineTo(f[4], f[5]);
+    context.lineTo(f[6], f[7]);
+    context.closePath();
+    context.fillStyle = layout.fill[i];
+    context.fill();
+    context.beginPath();
+    context.moveTo(f[0], f[1]);
+    context.lineTo(f[2], f[3]);
+    context.moveTo(f[6], f[7]);
+    context.lineTo(f[4], f[5]);
+    context.strokeStyle = layout.edge[i];
+    context.stroke();
+  }
+}
+
+// Small paper-loop icons, one picture per color, drawn once with the same 3D model as the chains
+// and shared through the classes .lc-red, .lc-green and so on
+function makeLoopIcons() {
+  const css = Object.entries(COLORS).map(([color, [, hex]]) => {
+    // Tipped and turned so the wide paper band faces the viewer and the color fills most of the icon
+    const shape = loopPieces(0, 0, Math.sin(0.26), Math.cos(0.26), 1.0, 0, 8);
+    shape.pieces.sort((p, q) => p.z - q.z);
+    const [x0, y0, x1, y1] = shape.box;
+    const pad = 1.2;
+    const width = x1 - x0 + 2 * pad;
+    const height = y1 - y0 + 2 * pad;
+    const scale = 4;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(width * scale);
+    canvas.height = Math.ceil(height * scale);
+    const context = canvas.getContext('2d');
+    context.setTransform(scale, 0, 0, scale, (pad - x0) * scale, (pad - y0) * scale);
+    drawPieces(context, colorize(shape, () => hex));
+    return `.lc-${color}{background-image:url(${canvas.toDataURL('image/png')})}`;
+  }).join('\n');
+  const style = document.createElement('style');
+  style.textContent = css;
+  document.head.appendChild(style);
+}
+
+
+// ---------- Chain picture: painting and animating ----------
+
+// Loops are always this size; only the row width follows the screen
+const LOOP_SCALE = 1.1;
+let rowWidth = 300;
+// How far a loop rises as it links on or lifts off, in chain units
+const LIFT_DISTANCE = 5;
+const EMPTY_PICTURE_HTML = '<p class="empty">Your chain will appear here.</p>';
+// Above this many moving loops (a long phrase pasted in) the chain is redrawn instead: the motion
+// would be too busy to follow and the pictures too large to be worth making.
+const MAX_ANIM_LOOPS = 300;
+
+const pixelRatio = () => window.devicePixelRatio || 1;
+const idle = window.requestIdleCallback ? (callback) => requestIdleCallback(callback, { timeout: 300 }) : (callback) => setTimeout(callback, 120);
+const cancelIdle = window.cancelIdleCallback || clearTimeout;
+
+function sizeCanvas(canvas, layout) {
+  const ratio = pixelRatio();
+  canvas.width = Math.round(layout.width * LOOP_SCALE * ratio);
+  canvas.height = Math.round(layout.height * LOOP_SCALE * ratio);
+  canvas.style.width = (layout.width * LOOP_SCALE) + 'px';
+  canvas.style.height = (layout.height * LOOP_SCALE) + 'px';
+}
+
+function paint(canvas, layout) {
+  const context = canvas.getContext('2d');
+  const ratio = pixelRatio();
+  context.setTransform(ratio * LOOP_SCALE, 0, 0, ratio * LOOP_SCALE, 0, 0);
+  context.clearRect(0, 0, layout.width, layout.height);
+  context.translate(0, layout.oy);
+  drawPieces(context, layout);
+}
+
+// Each picture's canvases, layout, timers and what it last drew are kept in its motion.state record
+
+// Draws the finished chain and drops the scratch canvases used for animating it
+function rest(viz, layout) {
+  const picture = motion.state(viz);
+  paint(picture.canvas, layout);
+  picture.still = null;
+  picture.atlas = null;
+  picture.old = null;
+}
+
+// Stops a picture's animation and the timers waiting to continue it
+function stopPicture(viz) {
+  const picture = motion.state(viz);
+  cancelAnimationFrame(picture.raf);
+  clearTimeout(picture.liftTimer);
+  cancelIdle(picture.idle);
+}
+
+// One reusable scratch canvas per chain picture and role, resized only when its size changes
+function scratch(viz, name, width, height) {
+  const picture = motion.state(viz);
+  let canvas = picture[name];
+  if (!canvas) {
+    canvas = document.createElement('canvas');
+    picture[name] = canvas;
+  }
+  if (canvas.width !== width || canvas.height !== height) {
+    // Resizing also clears it
+    canvas.width = width;
+    canvas.height = height;
+  } else {
+    const context = canvas.getContext('2d');
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, width, height);
+  }
+  return canvas;
+}
+
+function snapshot(viz) {
+  const picture = motion.state(viz);
+  cancelAnimationFrame(picture.raf);
+  const canvas = picture.canvas;
+  const copy = scratch(viz, 'old', canvas.width, canvas.height);
+  copy.getContext('2d').drawImage(canvas, 0, 0);
+  return copy;
+}
+
+// The new picture fades in over the old one: the same loops in the same places, with new colors or spacing
+function crossfade(viz, layout, old) {
+  const picture = motion.state(viz);
+  const canvas = picture.canvas;
+  const context = canvas.getContext('2d');
+  const fresh = scratch(viz, 'still', canvas.width, canvas.height);
+  paint(fresh, layout);
+  const duration = motion.ms('quick');
+  const ease = motion.curve('settle');
+  const startTime = performance.now();
+  const frame = (now) => {
+    const t = Math.min(1, (now - startTime) / duration);
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.globalAlpha = 1 - ease(t);
+    context.drawImage(old, 0, 0);
+    context.globalAlpha = ease(t);
+    context.drawImage(fresh, 0, 0);
+    context.globalAlpha = 1;
+    if (t < 1) {
+      picture.raf = requestAnimationFrame(frame);
+    } else {
+      picture.raf = 0;
+      rest(viz, layout);
+    }
+  };
+  frame(startTime);
+}
+
+// Plays one animation on a chain's canvas. Loops that stay still are drawn once into one picture,
+// and the moving loops once each into a shared atlas, so every frame only places pictures and its
+// cost does not grow with the chain's length. The exact drawing, where neighboring loops
+// interlock, is redrawn once the page is idle.
+// animation: {loops: indices that move, stateAt(loopIndex, t) -> [alpha, dx, dy], end: ms}
+function play(viz, layout, animation) {
+  const picture = motion.state(viz);
+  cancelAnimationFrame(picture.raf);
+  cancelIdle(picture.idle);
+  const canvas = picture.canvas;
+  if (animation.loops.length > MAX_ANIM_LOOPS) {
+    rest(viz, layout);
+    return;
+  }
+  const context = canvas.getContext('2d');
+  const ratio = pixelRatio();
+  const moving = new Set(animation.loops);
+  const still = scratch(viz, 'still', canvas.width, canvas.height);
+  const stillContext = still.getContext('2d');
+  stillContext.setTransform(ratio * LOOP_SCALE, 0, 0, ratio * LOOP_SCALE, 0, layout.oy * ratio * LOOP_SCALE);
+  drawPieces(stillContext, layout, (loopIndex) => !moving.has(loopIndex));
+  const piecesByLoop = new Map();
+  layout.pieces.forEach((piece, i) => {
+    if (moving.has(piece.loopIndex)) {
+      let list = piecesByLoop.get(piece.loopIndex);
+      if (!list) {
+        list = [];
+        piecesByLoop.set(piece.loopIndex, list);
+      }
+      list.push(i);
+    }
+  });
+  // The moving loops' pictures are packed in rows into one atlas
+  const MAX_ATLAS_WIDTH = 2048;
+  let atlasX = 0;
+  let atlasY = 0;
+  let rowHeight = 0;
+  let atlasWidth = 1;
+  const sprites = animation.loops.map((loopIndex) => {
+    const [b0, b1, b2, b3] = layout.boxes[loopIndex];
+    const x = b0 - 1;
+    const y = b1 - 1;
+    const w = b2 - b0 + 2;
+    const h = b3 - b1 + 2;
+    const pw = Math.ceil(w * LOOP_SCALE * ratio) + 1;
+    const ph = Math.ceil(h * LOOP_SCALE * ratio) + 1;
+    if (atlasX + pw > MAX_ATLAS_WIDTH) {
+      atlasX = 0;
+      atlasY += rowHeight;
+      rowHeight = 0;
+    }
+    const sprite = { loopIndex, x, y, w, h, ax: atlasX, ay: atlasY, pw: pw - 1, ph: ph - 1 };
+    atlasX += pw;
+    rowHeight = Math.max(rowHeight, ph);
+    atlasWidth = Math.max(atlasWidth, atlasX);
+    return sprite;
+  });
+  const atlas = scratch(viz, 'atlas', atlasWidth, Math.max(1, atlasY + rowHeight));
+  const atlasContext = atlas.getContext('2d');
+  for (const sprite of sprites) {
+    atlasContext.setTransform(ratio * LOOP_SCALE, 0, 0, ratio * LOOP_SCALE, sprite.ax - sprite.x * ratio * LOOP_SCALE, sprite.ay - (sprite.y - layout.oy) * ratio * LOOP_SCALE);
+    drawPieces(atlasContext, layout, null, piecesByLoop.get(sprite.loopIndex) || []);
+  }
+  // Each frame repaints only the box around the moving loops, where they were last frame and where
+  // they are now; the rest of the canvas already shows the right picture
+  const startTime = performance.now();
+  const scale = ratio * LOOP_SCALE;
+  let previousBox = null;
+  const frame = (now) => {
+    const t = Math.min(now - startTime, animation.end);
+    const states = [];
+    let x0 = 1e9;
+    let y0 = 1e9;
+    let x1 = -1e9;
+    let y1 = -1e9;
+    for (const sprite of sprites) {
+      const spriteState = animation.stateAt(sprite.loopIndex, t);
+      states.push(spriteState);
+      if (spriteState[0] <= 0) {
+        continue;
+      }
+      x0 = Math.min(x0, sprite.x + spriteState[1]);
+      y0 = Math.min(y0, sprite.y + spriteState[2]);
+      x1 = Math.max(x1, sprite.x + spriteState[1] + sprite.w);
+      y1 = Math.max(y1, sprite.y + spriteState[2] + sprite.h);
+    }
+    const box = x1 > x0 ? [Math.floor(x0 * scale) - 2, Math.floor(y0 * scale) - 2, Math.ceil(x1 * scale) + 2, Math.ceil(y1 * scale) + 2] : null;
+    let dirty;
+    if (!previousBox) {
+      dirty = [0, 0, canvas.width, canvas.height];
+    } else if (box) {
+      dirty = [Math.min(box[0], previousBox[0]), Math.min(box[1], previousBox[1]), Math.max(box[2], previousBox[2]), Math.max(box[3], previousBox[3])];
+    } else {
+      dirty = previousBox;
+    }
+    previousBox = box || previousBox;
+    const bx = Math.max(0, dirty[0]);
+    const by = Math.max(0, dirty[1]);
+    const bw = Math.min(canvas.width, dirty[2]) - bx;
+    const bh = Math.min(canvas.height, dirty[3]) - by;
+    if (bw > 0 && bh > 0) {
+      context.save();
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.beginPath();
+      context.rect(bx, by, bw, bh);
+      context.clip();
+      context.clearRect(bx, by, bw, bh);
+      context.drawImage(still, bx, by, bw, bh, bx, by, bw, bh);
+      context.setTransform(scale, 0, 0, scale, 0, 0);
+      sprites.forEach((sprite, k) => {
+        const [alpha, dx, dy] = states[k];
+        if (alpha <= 0) {
+          return;
+        }
+        context.globalAlpha = Math.min(1, alpha);
+        context.drawImage(atlas, sprite.ax, sprite.ay, sprite.pw, sprite.ph, sprite.x + dx, sprite.y + dy, sprite.pw / scale, sprite.ph / scale);
+      });
+      context.restore();
+    }
+    if (t < animation.end) {
+      picture.raf = requestAnimationFrame(frame);
+    } else {
+      picture.idle = idle(() => rest(viz, layout));
+    }
+  };
+  frame(startTime);
+}
+
+// Animates a picture's height change, when it is large enough to see
+function glideHeight(viz, before, after) {
+  if (Math.abs(after - before) > 2 && motion.ms('std')) {
+    viz.animate([{ height: before + 'px' }, { height: after + 'px' }], { duration: motion.ms('std'), easing: motion.ease('settle') });
+  }
+}
+
+function measureRowWidth() {
+  const viz = document.querySelector('.viz');
+  if (!viz) {
+    return;
+  }
+  rowWidth = Math.max(120, (viz.clientWidth - 20) / LOOP_SCALE);
+}
+
+// Typing can fire several events in one frame; the pictures are updated once per frame.
+// options.fresh: ids of chains whose pictures start over; instant: no animation; restyle: a
+// setting changed, not the words, so the pictures crossfade in place.
+let queuedUpdate = null;
+function queuePictures(options = {}) {
+  if (!queuedUpdate) {
+    queuedUpdate = { fresh: new Set() };
+    requestAnimationFrame(() => {
+      const update = queuedUpdate;
+      queuedUpdate = null;
+      updatePictures(update);
+    });
+  }
+  if (options.fresh) {
+    options.fresh.forEach((id) => queuedUpdate.fresh.add(id));
+  }
+  if (options.instant) {
+    queuedUpdate.instant = true;
+  }
+  if (options.restyle) {
+    queuedUpdate.restyle = true;
+  }
+}
+
+// Compares what each picture shows with what it should show. Unchanged loops at the start stay
+// put; changed loops in the middle lift off; the loops after them glide to their new places while
+// the new loops link into the gap.
+function updatePictures(options = {}) {
+  measureRowWidth();
+  const sizeKey = `${LOOP_SCALE.toFixed(3)}|${rowWidth.toFixed(1)}|${pixelRatio()}`;
+  const jobs = [];
+  for (const chain of state.ch) {
+    const id = chain.id;
+    const viz = $('vz-' + id);
+    if (!viz) {
+      continue;
+    }
+    const colors = build(chain.text).seq.map(colorHex);
+    const drawKey = colors.join() + '|' + sizeKey;
+    const picture = motion.state(viz);
+    if (picture.drawKey === drawKey) {
+      continue;
+    }
+    picture.drawKey = drawKey;
+    const sizeChanged = picture.sizeKey && picture.sizeKey !== sizeKey;
+    const previous = picture.drawnColors;
+    const fresh = options.fresh && options.fresh.has(id);
+    const canMove = motion.on && !options.instant && !sizeChanged;
+    // Words changed: loops link on and lift off. A setting changed: the picture crossfades.
+    const live = canMove && !options.restyle && motion.ms('link') > 0 && !!(previous || fresh);
+    const fade = canMove && !!options.restyle && !!previous && !fresh && motion.ms('quick') > 0;
+    // The old and new colors share a start of sameStart loops and an end of sameEnd loops
+    let sameStart = 0;
+    let sameEnd = 0;
+    if (previous && !fresh) {
+      while (sameStart < previous.length && sameStart < colors.length && previous[sameStart] === colors[sameStart]) {
+        sameStart++;
+      }
+      while (sameEnd < previous.length - sameStart && sameEnd < colors.length - sameStart && previous[previous.length - 1 - sameEnd] === colors[colors.length - 1 - sameEnd]) {
+        sameEnd++;
+      }
+    }
+    jobs.push({ id, viz, colors, sizeKey, live, fade, sameStart, sameEnd, oldLength: previous && !fresh ? previous.length : 0 });
+  }
+  // Every picture's height is read before any is written, so the page lays out once
+  for (const job of jobs) {
+    job.heightBefore = job.viz.offsetHeight;
+  }
+  for (const job of jobs) {
+    const picture = motion.state(job.viz);
+    cancelAnimationFrame(picture.raf);
+    const liftPending = !!picture.liftTimer;
+    clearTimeout(picture.liftTimer);
+    picture.liftTimer = 0;
+    const gone = job.oldLength - job.sameStart - job.sameEnd;
+    // A lift-off cut short by another change (Backspace held down) is not restarted; the chain is drawn as it now is
+    if (job.live && gone > 0 && picture.layout && !liftPending) {
+      liftOff(job, gone);
+    } else {
+      draw(job);
+    }
+  }
+  for (const job of jobs) {
+    if (job.drawn && (job.live || job.fade)) {
+      glideHeight(job.viz, job.heightBefore, job.viz.offsetHeight);
+    }
+  }
+}
+
+function liftOff(job, gone) {
+  const viz = job.viz;
+  const picture = motion.state(viz);
+  const layout = picture.layout;
+  const end = job.oldLength - job.sameEnd;
+  const per = motion.spread(gone, 'link-stagger');
+  const duration = motion.exitMs('link');
+  const lift = motion.curve('lift');
+  const total = duration + (gone - 1) * per;
+  const loops = [];
+  for (let loopIndex = job.sameStart; loopIndex < end; loopIndex++) {
+    loops.push(loopIndex);
+  }
+  play(viz, layout, {
+    loops,
+    end: total,
+    stateAt: (loopIndex, t) => {
+      const progress = Math.min(1, Math.max(0, (t - (end - 1 - loopIndex) * per) / duration));
+      const eased = lift(progress);
+      return [1 - eased, 0, -LIFT_DISTANCE * eased];
+    },
+  });
+  picture.liftTimer = setTimeout(() => {
+    picture.liftTimer = 0;
+    const heightBefore = viz.offsetHeight;
+    draw(job);
+    glideHeight(viz, heightBefore, viz.offsetHeight);
+  }, total);
+}
+
+function draw(job) {
+  const { viz, colors, id, sameStart, sameEnd, oldLength } = job;
+  const picture = motion.state(viz);
+  picture.drawnColors = colors;
+  picture.sizeKey = job.sizeKey;
+  job.drawn = true;
+  if (!colors.length) {
+    stopPicture(viz);
+    picture.canvas = null;
+    picture.still = null;
+    picture.atlas = null;
+    picture.layout = null;
+    picture.centers = null;
+    motion.swap(viz, EMPTY_PICTURE_HTML);
+    return;
+  }
+  const layout = chainLayout(colors, { wrap: rowWidth, seed: 11 + id * 37 });
+  // A new canvas cancels any "Your chain will appear here" crossfade still on its way
+  if (!picture.canvas || !picture.canvas.isConnected) {
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    motion.set(viz, '');
+    viz.appendChild(canvas);
+    picture.canvas = canvas;
+  }
+  // For a crossfade, a copy of the current picture is kept before the canvas is resized
+  const old = job.fade && picture.layout ? snapshot(viz) : null;
+  const oldCenters = picture.centers;
+  sizeCanvas(picture.canvas, layout);
+  picture.layout = layout;
+  picture.centers = layout.centers;
+  cancelIdle(picture.idle);
+  if (old) {
+    crossfade(viz, layout, old);
+    return;
+  }
+  if (!job.live) {
+    rest(viz, layout);
+    return;
+  }
+  const added = colors.length - sameStart - sameEnd;
+  const linkDuration = motion.ms('link');
+  const per = motion.spread(added, 'link-stagger');
+  const moveDuration = motion.ms('gentle');
+  const give = motion.curve('give');
+  const settle = motion.curve('settle');
+  const moving = sameEnd > 0 && oldCenters && colors.length !== oldLength;
+  const lead = moving ? motion.ms('tap') : 0;
+  const shift = colors.length - oldLength;
+  const from = sameStart;
+  const to = colors.length - sameEnd;
+  const loops = [];
+  const moves = [];
+  for (let loopIndex = from; loopIndex < to; loopIndex++) {
+    loops.push(loopIndex);
+  }
+  if (moving) {
+    for (let loopIndex = to; loopIndex < colors.length; loopIndex++) {
+      const oldCenter = oldCenters[loopIndex - shift];
+      if (oldCenter) {
+        const dx = oldCenter[0] - layout.centers[loopIndex][0];
+        const dy = oldCenter[1] - layout.centers[loopIndex][1];
+        if (Math.abs(dx) + Math.abs(dy) > 0.3) {
+          moves[loopIndex] = [dx, dy];
+          loops.push(loopIndex);
+        }
+      }
+    }
+  }
+  if (!loops.length) {
+    rest(viz, layout);
+    return;
+  }
+  play(viz, layout, {
+    loops,
+    end: Math.max(added ? lead + (added - 1) * per + linkDuration : 0, moving ? moveDuration : 0),
+    stateAt: (loopIndex, t) => {
+      if (loopIndex >= from && loopIndex < to) {
+        const progress = (t - lead - (loopIndex - from) * per) / linkDuration;
+        if (progress <= 0) {
+          return [0, 0, 0];
+        }
+        const q = Math.min(1, progress);
+        return [Math.min(1, settle(q) * 1.2), 0, -LIFT_DISTANCE * (1 - give(q))];
+      }
+      const move = moves[loopIndex];
+      if (move) {
+        const remaining = 1 - settle(Math.min(1, t / moveDuration));
+        return [1, move[0] * remaining, move[1] * remaining];
+      }
+      return [1, 0, 0];
+    },
+  });
+}
+
+// The pictures are redrawn when the space for them gets wider or narrower, not on every height change
+let lastMainWidth = 0;
+function onMainResize(entries) {
+  const width = Math.round(entries[0].contentRect.width);
+  if (width === lastMainWidth) {
+    return;
+  }
+  lastMainWidth = width;
+  if (state.screen === 'plan') {
+    updatePictures({ instant: true });
+  } else {
+    moveTabIndicator(false);
+  }
+}
+
+// Moving the window to a screen with a different pixel density redraws the pictures crisply
+function watchPixelRatio() {
+  const query = matchMedia(`(resolution: ${pixelRatio()}dppx)`);
+  query.addEventListener?.('change', () => {
+    if (state.screen === 'plan') {
+      updatePictures({ instant: true });
+    }
+    watchPixelRatio();
+  }, { once: true });
+}
+
+new ResizeObserver(onMainResize).observe(document.querySelector('main'));
+watchPixelRatio();
+
+
+// ---------- Plan: toast ----------
+
+// The message at the bottom of the screen, with Undo. It has no timer: it stays until it is
+// dismissed or another action replaces it.
+let undoAction = null;
+// The element that had focus when the toast appeared
+let toastReturn = null;
+// The phrase field a "cleared" toast's Undo would refill; typing in it ends that Undo
+let clearedField = null;
+
+// The toast's height, for the scroll padding that keeps focused controls clear of it
+function fitToast() {
+  document.documentElement.style.setProperty('--toast-h', $('toast').offsetHeight + 'px');
+}
+
+function showToast(text, undo) {
+  undoAction = undo;
+  toastReturn = document.activeElement;
+  clearedField = null;
+  const toast = $('toast');
+  const showing = !toast.hidden;
+  // The same message again, as when a further setting change in a run unticks no more steps, is neither popped
+  // nor announced again
+  if (!showing || $('toastT').textContent !== text) {
+    // A toast already showing stays put, and its new message pops in
+    if (showing) {
+      motion.pop($('toastT'), { s: motion.popScale('subtle') });
+    }
+    announce(`${text}. Undo is available at the bottom of the screen.`);
+  }
+  $('toastT').textContent = text;
+  toast.hidden = false;
+  fitToast();
+  // The padding applies from the next scroll, so a focused control the toast now covers is brought clear of it
+  const focused = document.activeElement;
+  if (focused && focused !== document.body && !toast.contains(focused) && focused.getBoundingClientRect().bottom > toast.getBoundingClientRect().top) {
+    focused.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+// returnFocus: when focus is in the toast, it goes back to where it was when the toast appeared, or to the
+// screen's heading if that element is gone. Callers that move focus themselves leave it false.
+function dismissToast(returnFocus = false) {
+  const toast = $('toast');
+  const focusInToast = toast.contains(document.activeElement);
+  undoAction = null;
+  clearedField = null;
+  toast.hidden = true;
+  if (returnFocus && focusInToast) {
+    const target = toastReturn?.isConnected && !toastReturn.closest('[hidden]') ? toastReturn : $(state.screen + 'H');
+    target.focus({ preventScroll: true });
+  }
+  toastReturn = null;
+}
+
+// A new window width or text size rewraps the message, which changes the height the padding covers
+new ResizeObserver(() => {
+  if (!$('toast').hidden) {
+    fitToast();
+  }
+}).observe($('toast'), { box: 'border-box' });
+
+function undo() {
+  const action = undoAction;
+  dismissToast(true);
+  if (action) {
+    action();
+    announce('Undone.');
+  }
+}
+
+// Escape dismisses the toast unless another handler has already used it, as the tooltip does
+function onDocumentKeydown(event) {
+  if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || $('toast').hidden) {
+    return;
+  }
+  event.preventDefault();
+  dismissToast(true);
+}
+
+$('undo').addEventListener('click', undo);
+$('toastX').addEventListener('click', () => dismissToast(true));
+document.addEventListener('keydown', onDocumentKeydown);
+
+
+// ---------- Plan: the "no Morse signal" tooltip ----------
+
+// Opens above a phrase field when something typed has no Morse signal. Closes with OK, Escape,
+// or as soon as something typed works. No timer.
+const quoted = (ch) => `“${esc(ch)}”`;
+const listOr = (items) => (items.length > 1 ? items.slice(0, -1).join(', ') + ' or ' + items[items.length - 1] : items[0]);
+// The characters named in each open tip
+const tipCharacters = new WeakMap();
+
+function openTip(id, bad) {
+  const tip = $('tip-' + id);
+  const text = $('tipt-' + id);
+  const input = $('ph-' + id);
+  if (!tip) {
+    return;
+  }
+  // While the tip is open, the characters it already lists stay listed
+  if (!tip.hidden) {
+    bad = [...new Set([...(tipCharacters.get(tip) || []), ...bad])];
+  }
+  tipCharacters.set(tip, bad);
+  const html = `Morse code doesn’t have a signal for ${listOr(bad.map(quoted))}, so ${bad.length > 1 ? 'they were' : 'it was'} left out. You can use letters A–Z and É, numbers 0–9, and . , : ? ' - / ( ) " = + @. <a class="ext" href="${esc($('morseLink').getAttribute('href'))}" target="_blank" rel="noopener">See the ARRL’s Morse code list<span class="sr"> (opens in a new tab)</span></a>`;
+  input.setAttribute('aria-describedby', 'tipt-' + id);
+  announce(`${listOr(bad)} can’t be sent in Morse code, so ${bad.length > 1 ? 'they were' : 'it was'} left out.`);
+  if (tip.hidden) {
+    motion.turn(tip);
+    motion.set(text, html);
+    tip.hidden = false;
+  } else {
+    motion.swap(text, html);
+  }
+}
+
+function closeTip(id, refocus) {
+  const tip = $('tip-' + id);
+  if (!tip || tip.hidden) {
+    return;
+  }
+  tip.hidden = true;
+  // The message stays in the tip while it fades, and goes once it has
+  const isLatest = motion.turn(tip);
+  motion.settled(tip).then(() => {
+    const text = $('tipt-' + id);
+    if (isLatest() && text) {
+      motion.set(text, '');
+    }
+  });
+  // The old message no longer describes the field
+  $('ph-' + id)?.removeAttribute('aria-describedby');
+  if (refocus) {
+    $('ph-' + id)?.focus();
+  }
+}
+
+
+// ---------- Plan: chain cards ----------
+
+// Header: number, name, Save and Remove. Body: phrase field, chain picture, loop counts.
+
+function renderKey() {
+  const entry = (color, meaning) => `<span>${swatchHTML(color)} ${colorName(color)} = ${meaning}</span>`;
+  const spaces = state.gap === state.wgap ? entry(state.gap, 'space') : entry(state.gap, 'space between letters') + entry(state.wgap, 'space between words');
+  motion.swap($('key'), entry(state.dot, 'dot') + entry(state.dash, 'dash') + spaces);
+}
+
+function statsHTML(chain) {
+  const built = build(chain.text);
+  if (!built.total) {
+    return '';
+  }
+  const pills = usedColors().filter((color) => built.count[color]).map((color) => `<span class="pill" data-p="${color}">${swatchHTML(color)}<b data-c="${color}">${built.count[color]}</b> ${colorLabel(color)}</span>`);
+  return `<span class="pill total" data-p="t"><b data-c="t">${built.total}</b> loops</span>` + pills.join('');
+}
+
+// Replaces a block's HTML; numbers count on from what was shown, and new pills pop in
+function recount(box, html) {
+  const record = motion.state(box);
+  if (record.html === html) {
+    return;
+  }
+  record.html = html;
+  const before = {};
+  const had = new Set();
+  box.querySelectorAll('[data-c]').forEach((e) => {
+    cancelAnimationFrame(motion.state(e).frame);
+    before[e.dataset.c] = +e.textContent;
+  });
+  box.querySelectorAll('[data-p]').forEach((e) => had.add(e.dataset.p));
+  box.innerHTML = html;
+  box.querySelectorAll('[data-c]').forEach((e) => {
+    const key = e.dataset.c;
+    const to = +e.textContent;
+    if (key in before && before[key] !== to) {
+      e.textContent = before[key];
+      motion.count(e, to);
+    }
+  });
+  box.querySelectorAll('[data-p]').forEach((e) => {
+    if (!had.has(e.dataset.p)) {
+      motion.pop(e, { s: motion.popScale('medium') });
+    }
+  });
+}
+
+const isSaved = (chain) => !!chain.text.trim() && state.saved.includes(chain.text.trim());
+
+function chainCard(chain, index) {
+  const id = chain.id;
+  return elementFrom(`<div class="crow" role="group" id="row-${id}" aria-labelledby="lab-${id}">
+    <div class="chead">
+      <span class="cnum" id="num-${id}" aria-hidden="true">${index + 1}</span>
+      <label class="ctitle" id="lab-${id}" for="ph-${id}">Chain ${index + 1}</label>
+      <div class="cacts">
+        <button class="btn small sv" type="button" id="sv-${id}" data-id="${id}" data-act="save" aria-pressed="${isSaved(chain)}" ${chain.text.trim() ? '' : 'disabled'}>${ICON.save}<span class="al">Save</span></button>
+        <button class="btn small" type="button" id="rm-${id}" data-id="${id}" data-act="remove"></button>
+      </div>
+    </div>
+    <div class="cbody">
+      <div class="fld"><input type="text" id="ph-${id}" data-id="${id}" value="${esc(chain.text)}" placeholder="Type a phrase" autocomplete="off" maxlength="300">
+        <div class="tip" id="tip-${id}" hidden><span class="badge" aria-hidden="true">i</span><p id="tipt-${id}"></p><button class="btn main small" type="button" data-ok="${id}">OK</button></div></div>
+      <div class="viz" id="vz-${id}" aria-hidden="true"></div>
+      <div class="stats" id="st-${id}">${statsHTML(chain)}</div>
+    </div>
+   </div>`);
+}
+
+function renderRows(quiet = false) {
+  renderKey();
+  const rows = $('rows');
+  // A dropped picture's frame, lift timer and idle redraw would otherwise still run for a card no longer shown
+  rows.querySelectorAll('.viz').forEach(stopPicture);
+  rows.innerHTML = '';
+  state.ch.forEach((chain, i) => rows.appendChild(chainCard(chain, i)));
+  state.ch.forEach((chain, i) => updateRemove(chain.id, i));
+  renderAdd();
+  renderSum(quiet);
+  renderSaved();
+  renderSettings();
+  updatePictures({ instant: true });
+}
+
+// The Save button shows whether this chain's phrase is in Saved phrases. Its label stays "Save" in both
+// states, since a toggle's name is the same whether it is pressed or not.
+function updateSave(chain) {
+  const button = $('sv-' + chain.id);
+  if (!button) {
+    return;
+  }
+  button.disabled = !chain.text.trim();
+  button.setAttribute('aria-pressed', isSaved(chain));
+}
+
+// The only chain can be cleared, not removed
+function updateRemove(id, index) {
+  const button = $('rm-' + id);
+  if (!button) {
+    return;
+  }
+  const only = state.ch.length === 1;
+  const chain = chainOf(id);
+  const html = only ? `${ICON.clear}<span class="al">Clear</span>` : `${ICON.remove}<span class="al">Remove</span>`;
+  // The first content goes in at once; later changes crossfade
+  if (motion.state(button).html == null) {
+    motion.set(button, html);
+  } else {
+    motion.swap(button, html);
+  }
+  button.setAttribute('aria-label', only ? `Clear chain ${index + 1}` : `Remove chain ${index + 1}`);
+  button.disabled = only && !(chain && chain.text);
+  button.classList.toggle('danger', !only);
+}
+
+// Chain numbers follow their place in the list
+function renumber() {
+  state.ch.forEach((chain, i) => {
+    const label = $('lab-' + chain.id);
+    const number = $('num-' + chain.id);
+    if (!label) {
+      return;
+    }
+    if (label.textContent !== `Chain ${i + 1}`) {
+      motion.swap(label, `Chain ${i + 1}`);
+      motion.swap(number, String(i + 1));
+    }
+    updateRemove(chain.id, i);
+  });
+}
+
+$('addNote').textContent = `This page handles a maximum of ${MAX_CHAINS} chains. If you need more than that, save a chain to use it later and edit it to create a new variation.`;
+
+// At the limit the button leaves the page and the note takes its place
+function renderAdd() {
+  const count = state.ch.length;
+  const full = count >= MAX_CHAINS;
+  $('addChain').hidden = full;
+  $('addNote').hidden = !full;
+  if (!full) {
+    $('addLabel').textContent = `Add a ${CHAIN_PLACES[count]} chain`;
+  }
+}
+
+function addChain(text = '', options = {}) {
+  if (state.ch.length >= MAX_CHAINS) {
+    return null;
+  }
+  const chain = { id: options.id ?? state.nextId++, text };
+  const at = Math.min(options.at ?? state.ch.length, state.ch.length);
+  state.ch.splice(at, 0, chain);
+  const card = chainCard(chain, at);
+  // Only an added card folds open, not the cards drawn with the page
+  card.classList.add('fold');
+  const rows = $('rows');
+  rows.insertBefore(card, rows.children[at] || null);
+  queuePictures({ fresh: new Set([chain.id]) });
+  renumber();
+  renderAdd();
+  renderSum();
+  renderSaved();
+  save();
+  const input = $('ph-' + chain.id);
+  input.focus({ preventScroll: true });
+  motion.flash(input);
+  // Scrolled to once it has folded open, so the scroll reaches its full height
+  motion.settled(card).then(() => card.scrollIntoView({ block: 'nearest', behavior: motion.scroll() }));
+  return chain;
+}
+
+// Removing shows a toast with Undo instead of asking first
+function removeChain(id) {
+  const at = placeOf(id);
+  if (at < 0) {
+    return;
+  }
+  const chain = state.ch[at];
+  if (state.ch.length === 1) {
+    if (!chain.text) {
+      return;
+    }
+    const oldText = chain.text;
+    const input = $('ph-' + id);
+    input.value = '';
+    onPhrase(input);
+    // The Clear button is now disabled, so focus moves to the emptied field
+    input.focus();
+    showToast('Chain 1 cleared', () => {
+      input.value = oldText;
+      onPhrase(input);
+      input.focus();
+    });
+    clearedField = input;
+    return;
+  }
+  state.ch.splice(at, 1);
+  const card = $('row-' + id);
+  const viz = $('vz-' + id);
+  if (viz) {
+    stopPicture(viz);
+  }
+  closeTip(id);
+  card.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
+  card.removeAttribute('id');
+  card.classList.add('fold');
+  card.hidden = true;
+  motion.settled(card).then(() => card.remove());
+  renumber();
+  renderAdd();
+  renderSum();
+  renderSaved();
+  save();
+  // Focus moves to the chain that took its place, or the one before
+  const next = state.ch[Math.min(at, state.ch.length - 1)];
+  $('ph-' + next.id)?.focus({ preventScroll: true });
+  // Undo puts it back in the same place with the same id, so its Build ticks come back too
+  showToast(`Chain ${at + 1} removed`, () => addChain(chain.text, { at, id: chain.id }));
+}
+
+// Save works like a bookmark: pressing it again unsaves
+function toggleSaved(chain, button) {
+  const text = chain.text.trim();
+  if (!text) {
+    return;
+  }
+  if (state.saved.includes(text)) {
+    state.saved = state.saved.filter((x) => x !== text);
+    announce(`Removed “${text}” from saved phrases.`);
+  } else {
+    state.saved.push(text);
+    motion.pop(button.querySelector('svg'));
+    announce(`Saved “${text}”.`);
+  }
+  state.ch.forEach(updateSave);
+  renderSaved();
+  save();
+}
+
+function onPhrase(input) {
+  const id = +input.dataset.id;
+  const chain = chainOf(id);
+  if (!chain) {
+    return;
+  }
+  const { out, bad } = clean(input.value);
+  if (out !== input.value) {
+    // The caret keeps its place among the characters that stay
+    const caret = input.selectionStart ?? out.length;
+    const before = clean(input.value.slice(0, caret)).out.length;
+    input.value = out;
+    input.setSelectionRange(before, before);
+  }
+  if (bad.length) {
+    openTip(id, bad);
+  } else {
+    closeTip(id);
+  }
+  chain.text = input.value;
+  recount($('st-' + id), statsHTML(chain));
+  updateSave(chain);
+  updateRemove(id, placeOf(id));
+  queuePictures();
+  renderSum();
+  renderSaved();
+  save();
+}
+
+// Enter in a phrase moves on to the next chain's phrase, else to Add chain, else to Next: Build
+function focusAfter(id) {
+  const next = state.ch[placeOf(id) + 1];
+  let target;
+  if (next) {
+    target = $('ph-' + next.id);
+  } else if (!$('addChain').hidden) {
+    target = $('addChain');
+  } else {
+    target = document.querySelector('.planfoot .btn');
+  }
+  target?.focus();
+}
+
+function onCardsKeydown(event) {
+  if (event.key === 'Enter' && event.target.dataset.id != null && event.target.tagName === 'INPUT' && !event.isComposing) {
+    event.preventDefault();
+    focusAfter(+event.target.dataset.id);
+    return;
+  }
+  if (event.key !== 'Escape') {
+    return;
+  }
+  // Escape anywhere in a card closes that card's tip. Focus goes back to the field only from inside the tip,
+  // which is about to hide; on Save or Remove it stays where the person is.
+  const card = event.target.closest('.crow');
+  const tip = card?.querySelector('.tip');
+  if (!tip || tip.hidden) {
+    return;
+  }
+  event.preventDefault();
+  closeTip(+card.querySelector('.fld input').dataset.id, tip.contains(event.target));
+}
+
+// After "Chain 1 cleared", the first edit to that field dismisses the toast, so Undo cannot overwrite it
+function endClearedUndo(input) {
+  if (input === clearedField) {
+    dismissToast();
+  }
+}
+
+// Accented letters typed with dead keys or an input method are cleaned once composing ends
+function onCardsInput(event) {
+  if (event.target.dataset.id == null || event.target.tagName !== 'INPUT' || event.isComposing) {
+    return;
+  }
+  endClearedUndo(event.target);
+  endSettingsRun();
+  onPhrase(event.target);
+}
+
+function onCardsCompositionEnd(event) {
+  if (event.target.dataset.id != null) {
+    endClearedUndo(event.target);
+    endSettingsRun();
+    onPhrase(event.target);
+  }
+}
+
+function onCardsClick(event) {
+  const ok = event.target.closest('[data-ok]');
+  if (ok) {
+    closeTip(+ok.dataset.ok, true);
+    return;
+  }
+  const button = event.target.closest('[data-act]');
+  if (!button) {
+    return;
+  }
+  const id = +button.dataset.id;
+  const chain = chainOf(id);
+  if (!chain) {
+    return;
+  }
+  if (button.dataset.act === 'remove') {
+    dismissToast();
+    removeChain(id);
+    return;
+  }
+  toggleSaved(chain, button);
+}
+
+function onAddChainClick() {
+  dismissToast();
+  addChain('');
+}
+
+$('rows').addEventListener('keydown', onCardsKeydown);
+$('rows').addEventListener('input', onCardsInput);
+$('rows').addEventListener('compositionend', onCardsCompositionEnd);
+$('rows').addEventListener('click', onCardsClick);
+$('addChain').addEventListener('click', onAddChainClick);
+
+
+// ---------- Plan: strips to cut ----------
+
+function shortfall(sums) {
+  return usedColors().filter((color) => (state.have[color] || 0) < (sums[color] || 0)).map((color) => `${sums[color] - (state.have[color] || 0)} more ${colorLabel(color)}`);
+}
+
+function shortfallMessage(sums) {
+  const missing = shortfall(sums);
+  return missing.length ? `You'll need to cut ${missing.join(' and ')}.` : 'You have enough strips.';
+}
+
+function renderShortfall(sums) {
+  const enough = !shortfall(sums).length;
+  motion.swap($('lack'), shortfallMessage(sums), { apply: () => $('lack').classList.toggle('good', enough) });
+}
+
+// Keeps a container's keyed children in step with a list: missing ones are made and pop in, and
+// ones no longer wanted lift away while the rest slide over. Returns the children that were
+// already there, by key.
+function syncKeyed(box, attribute, keys, make, scale) {
+  const existing = new Map([...box.children].filter((e) => e.dataset[attribute] != null).map((e) => [e.dataset[attribute], e]));
+  existing.forEach((element, key) => {
+    if (keys.includes(key)) {
+      return;
+    }
+    delete element.dataset[attribute];
+    motion.exit(element, { t: 'quick', s: scale }).then(() => motion.flip([...box.children].filter((x) => x !== element), () => element.remove()));
+  });
+  keys.forEach((key) => {
+    if (!existing.has(key)) {
+      const element = make(key);
+      box.appendChild(element);
+      motion.pop(element, { s: scale });
+    }
+  });
+  return existing;
+}
+
+// The totals go to the live region as one short summary once typing pauses, not one message per number
+// change, and only when they differ from the last summary
+const TOTALS_PAUSE = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--t-announce-pause'));
+let totalsTimer = 0;
+let lastTotals = '';
+const totalsMessage = (sums) => (Object.keys(sums).length ? 'Strips to cut: ' + usedColors().filter((color) => sums[color]).map((color) => `${sums[color]} ${colorLabel(color)}`).join(', ') + '.' : '');
+
+function sayTotals(sums) {
+  clearTimeout(totalsTimer);
+  totalsTimer = setTimeout(() => {
+    const message = totalsMessage(sums);
+    if (message && message !== lastTotals) {
+      lastTotals = message;
+      announce(message);
+    }
+  }, TOTALS_PAUSE);
+}
+
+// For a render no person asked for (a load, another tab's state): a summary still waiting describes totals
+// that are no longer the page's, so it is dropped, and the totals now shown count as already said, so a
+// later change that keeps them says nothing. Without sums, only the waiting summary is dropped.
+function hushTotals(sums) {
+  clearTimeout(totalsTimer);
+  const message = sums ? totalsMessage(sums) : '';
+  if (message) {
+    lastTotals = message;
+  }
+}
+
+function unevenMessage(chains, longest) {
+  const top = chains.find((c) => c.built.total === longest);
+  const short = chains.filter((c) => longest - c.built.total > 3);
+  return short.map((c) => `Chain ${c.idx + 1} is ${longest - c.built.total} loops shorter than Chain ${top.idx + 1}.`).join(' ') + ` Try ${short.length > 1 ? 'different phrases' : 'a different phrase'} to even them out.`;
+}
+
+// The number of chains the totals' subtitle was written for, and the colors the strips-on-hand fields
+// were made for; each is redrawn only when its value changes
+let subtitleChainCount = null;
+let stripsOnHandColors = null;
+
+function renderSum(quiet = false) {
+  const chains = chainsWithLetters();
+  const sums = totals(chains);
+  const all = Object.values(sums).reduce((a, b) => a + b, 0);
+  // Subtitle: the wording crossfades when the number of chains changes; otherwise the number counts
+  const subtitle = $('sumSub');
+  const subtitleHTML = `<b>${all}</b> strips in total for ${plural(chains.length, 'chain')}.`;
+  if (!chains.length) {
+    subtitleChainCount = 0;
+    motion.swap(subtitle, 'Type a phrase above and the totals show here.');
+  } else if (subtitleChainCount !== chains.length || motion.state(subtitle).pending || !subtitle.querySelector('b')) {
+    subtitleChainCount = chains.length;
+    motion.swap(subtitle, subtitleHTML);
+  } else {
+    motion.count(subtitle.querySelector('b'), all);
+    motion.state(subtitle).html = subtitleHTML;
+  }
+  // One box per color: new colors pop in, removed ones lift away and the rest slide over
+  const cut = $('cut');
+  const wanted = usedColors().filter((color) => sums[color]);
+  const had = syncKeyed(cut, 'k', wanted, (color) => elementFrom(`<div data-k="${color}">${swatchHTML(color)}<p><b>${sums[color]}</b><span>${colorLabel(color)}</span></p></div>`), motion.popScale('medium'));
+  wanted.forEach((color) => {
+    if (had.has(color)) {
+      motion.count(had.get(color).querySelector('b'), sums[color]);
+    }
+  });
+  const boxes = wanted.map((color) => cut.querySelector(`[data-k="${color}"]`));
+  const order = [...cut.children].filter((x) => x.dataset.k);
+  if (boxes.some((element, j) => element !== order[j])) {
+    motion.flip(boxes, () => boxes.forEach((element) => cut.appendChild(element)));
+  }
+  // Balance message
+  $('balWrap').hidden = chains.length < 2;
+  if (chains.length > 1) {
+    const lengths = chains.map((c) => c.built.total);
+    const longest = Math.max(...lengths);
+    const shortest = Math.min(...lengths);
+    const even = longest - shortest <= 3;
+    motion.swap($('bal'), even ? 'The chains are about the same length.' : unevenMessage(chains, longest), { apply: () => $('bal').classList.toggle('good', even) });
+  }
+  // Strips on hand
+  $('useHave').setAttribute('aria-expanded', state.useHave);
+  $('haveBox').hidden = !state.useHave;
+  const colorsKey = usedColors().join();
+  if (stripsOnHandColors !== colorsKey) {
+    stripsOnHandColors = colorsKey;
+    $('hgrid').innerHTML = usedColors().map((color) => `<label class="field"><span>${swatchHTML(color)} ${colorName(color)}</span><input type="number" min="0" max="9999" id="have-${color}" data-have="${color}" value="${state.have[color] || 0}"></label>`).join('');
+  }
+  renderShortfall(sums);
+  if (quiet) {
+    hushTotals(sums);
+  } else {
+    sayTotals(sums);
+  }
+}
+
+// "Do you already have some paper strips cut out?" opens and closes the counts below it
+function toggleStripsOnHand() {
+  state.useHave = !state.useHave;
+  $('useHave').setAttribute('aria-expanded', state.useHave);
+  $('haveBox').hidden = !state.useHave;
+  save();
+  if (state.useHave) {
+    setTimeout(() => $('hgrid').querySelector('input')?.focus({ preventScroll: true }), motion.ms('std'));
+  }
+}
+
+function onSumClick(event) {
+  if (event.target.closest('#useHave')) {
+    toggleStripsOnHand();
+  }
+}
+
+// On commit, a count field shows the number in use and the shortfall is announced
+function onSumChange(event) {
+  const color = event.target.dataset.have;
+  if (color) {
+    event.target.value = state.have[color];
+    announce(shortfallMessage(totals(chainsWithLetters())));
+  }
+}
+
+function onSumInput(event) {
+  const color = event.target.dataset.have;
+  if (!color) {
+    return;
+  }
+  state.have[color] = clampInt(event.target.value, 0, 9999, 0);
+  renderShortfall(totals(chainsWithLetters()));
+  save();
+}
+
+$('sum').addEventListener('click', onSumClick);
+$('sum').addEventListener('change', onSumChange);
+$('sum').addEventListener('input', onSumInput);
+
+
+// ---------- Plan: saved phrases ----------
+
+// Selecting a saved phrase puts it in an empty chain if there is one, or adds a new chain
+const roomFor = () => state.ch.some((c) => !c.text.trim()) || state.ch.length < MAX_CHAINS;
+
+const savedChip = (text) => elementFrom(`<span class="chip" data-t="${esc(text)}"><button type="button" data-use aria-label="Add “${esc(text)}” as a chain"><span class="plus" aria-hidden="true">+</span>“${esc(text)}”</button><button type="button" data-del aria-label="Remove “${esc(text)}” from saved phrases">✕</button></span>`);
+
+function renderSaved() {
+  const room = roomFor();
+  let hint;
+  if (!state.saved.length) {
+    hint = 'Press Save on a chain to keep its phrase here for later.';
+  } else if (room) {
+    hint = 'Select a phrase to add it as a chain.';
+  } else {
+    hint = `You have ${MAX_CHAINS} chains, the most there can be. Remove one to add a saved phrase.`;
+  }
+  motion.swap($('savedHint'), hint);
+  const box = $('saved');
+  syncKeyed(box, 't', state.saved, savedChip, motion.popScale('medium'));
+  box.querySelectorAll('[data-use]').forEach((button) => {
+    button.disabled = !room;
+  });
+}
+
+function useSavedPhrase(text) {
+  dismissToast();
+  const empty = state.ch.find((c) => !c.text.trim());
+  if (empty) {
+    const input = $('ph-' + empty.id);
+    input.value = text;
+    onPhrase(input);
+    input.focus({ preventScroll: true });
+    motion.flash(input);
+    $('row-' + empty.id).scrollIntoView({ block: 'nearest', behavior: motion.scroll() });
+    announce(`Chain ${placeOf(empty.id) + 1} now says “${text}”.`);
+  } else if (addChain(text)) {
+    announce(`Added “${text}” as chain ${state.ch.length}.`);
+  }
+}
+
+// Focus moves to the next chip's ✕, else the previous one's, else the heading. A leaving chip stays in
+// the box while it lifts away, without its data-t, so only chips with data-t count.
+function deleteSavedPhrase(text) {
+  const staying = [...$('saved').children].filter((chip) => chip.dataset.t != null);
+  const at = staying.findIndex((chip) => chip.dataset.t === text);
+  state.saved = state.saved.filter((x) => x !== text);
+  state.ch.forEach(updateSave);
+  renderSaved();
+  save();
+  announce(`Removed “${text}” from saved phrases.`);
+  const neighbor = staying[at + 1] || staying[at - 1];
+  (neighbor?.querySelector('[data-del]') || $('savedH')).focus();
+}
+
+function onSavedClick(event) {
+  const chip = event.target.closest('.chip');
+  if (!chip || chip.dataset.t == null) {
+    return;
+  }
+  const text = chip.dataset.t;
+  if (event.target.closest('[data-use]')) {
+    useSavedPhrase(text);
+  }
+  if (event.target.closest('[data-del]')) {
+    deleteSavedPhrase(text);
+  }
+}
+
+$('saved').addEventListener('click', onSavedClick);
+
+
+// ---------- Plan: colors and spacing ----------
+
+// The loop beside a role's color menu, in that role's color
+function updateSwatch(role) {
+  $('sw-' + role).className = 'loop lc-' + state[role];
+}
+
+function renderSettings() {
+  for (const role of ROLES) {
+    $('c-' + role).innerHTML = Object.entries(COLORS).map(([color, [name]]) => `<option value="${color}" ${state[role] == color ? 'selected' : ''}>${name}</option>`).join('');
+    updateSwatch(role);
+  }
+  $('lg').value = state.lg;
+  $('wg').value = state.wg;
+  $('cap').value = state.cap;
+}
+
+// "Change color assignments" opens the settings and glides down to them. They open without folding,
+// since the scroll is the motion.
+function goToSettings() {
+  const details = $('settings');
+  motion.jump(details, () => {
+    details.open = true;
+  });
+  details.scrollIntoView({ block: 'start', behavior: motion.scroll() });
+  details.querySelector('summary').focus({ preventScroll: true });
+  // A brief highlight once the scroll arrives makes clear what the page scrolled to
+  setTimeout(() => motion.flash(details), motion.ms('gentle'));
+}
+
+function applySettings() {
+  renderKey();
+  state.ch.forEach((chain) => recount($('st-' + chain.id), statsHTML(chain)));
+  queuePictures({ restyle: true });
+  renderSum();
+  save();
+}
+
+const SETTINGS = [...ROLES, ...SPACING.map(([setting]) => setting)];
+
+// The keys of the Build steps that are ticked, across every chain
+const tickedStepKeys = () => builtChains().flatMap((chain) => steps(chain)).map((step) => step.key).filter((key) => state.done[key]);
+
+// A run of setting changes made while its message shows: the steps ticked before its first change, and the Undo
+// that puts back the settings from before that change
+let settingsRun = null;
+
+// A phrase edit ends a run and its message: a tick the edit removed is not the settings' to bring back
+function endSettingsRun() {
+  if (settingsRun && undoAction === settingsRun.undo) {
+    dismissToast();
+  }
+}
+
+// A change to colors or spacing gives the Build rows it reaches new keys, which unticks them. The message says how
+// many, and Undo puts the old settings back, which brings their ticks back; ticks are deleted when Build is next
+// drawn or the page next starts.
+function changeSettings(update) {
+  const inRun = settingsRun && undoAction === settingsRun.undo;
+  if (!inRun) {
+    const old = Object.fromEntries(SETTINGS.map((key) => [key, state[key]]));
+    const undo = () => {
+      Object.assign(state, old);
+      renderSettings();
+      applySettings();
+    };
+    settingsRun = { ticked: tickedStepKeys(), undo };
+  }
+  update();
+  applySettings();
+  const now = new Set(tickedStepKeys());
+  const lost = settingsRun.ticked.filter((key) => !now.has(key)).length;
+  if (lost) {
+    showToast(`${plural(lost, 'Build step')} unticked because ${lost === 1 ? 'its' : 'their'} loops changed`, settingsRun.undo);
+  } else if (inRun) {
+    // No step ticked when the run began is unticked now, so there is nothing to undo
+    dismissToast();
+  }
+}
+
+function changeColor(role, color) {
+  changeSettings(() => {
+    state[role] = color;
+    updateSwatch(role);
+  });
+}
+
+function changeSpacing(key, value, low, high) {
+  changeSettings(() => {
+    state[key] = clampInt(value, low, high);
+  });
+}
+
+function resetSettings() {
+  changeSettings(() => {
+    for (const key of SETTINGS) {
+      state[key] = DEFAULTS[key];
+    }
+    renderSettings();
+  });
+}
+
+$('toSettings').addEventListener('click', goToSettings);
+for (const role of ROLES) {
+  $('c-' + role).addEventListener('change', (event) => changeColor(role, event.target.value));
+}
+for (const [key, low, high] of SPACING) {
+  const field = $(key);
+  field.min = low;
+  field.max = high;
+  // An emptied field is a person mid-edit, not a value
+  field.addEventListener('input', (event) => {
+    if (event.target.value !== '') {
+      changeSpacing(key, event.target.value, low, high);
+    }
+  });
+  // On commit, the field shows the number in use
+  field.addEventListener('change', (event) => {
+    event.target.value = state[key];
+  });
+}
+$('reset').addEventListener('click', resetSettings);
+
+
+// ---------- Build ----------
+
+const loopHTML = (color) => `<span class="lp"><i class="loop lc-${color}" aria-hidden="true"></i><span class="cn">${colorLabel(color)}</span></span>`;
+const dotsAndDashes = (code) => [...code].map((symbol) => (symbol == '-' ? '–' : '·')).join(' ');
+const TICK_HTML = '<span class="tick" aria-hidden="true">✓</span><span class="sr"> (done)</span>';
+const DONE_HTML = '<span class="dn" aria-hidden="true"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="9.5"/><path d="M6.5 11.5l3 3 6-7"/></svg>Done</span>';
+const ARROW_LEFT = iconFrom('.pgback svg', 'ic');
+const ARROW_RIGHT = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5"/></svg>';
+
+// The chain shown on Build: the selected tab's. renderPattern makes sure the selected tab is a chain
+// with letters before anything reads this.
+function currentChain() {
+  const chains = chainsWithLetters();
+  const chain = chains.find((c) => c.id === state.tab);
+  if (!chain) {
+    return null;
+  }
+  return { chains, chain, built: chain.built, steps: steps(chain) };
+}
+
+// A selected tab whose chain is gone, or has no letters, moves to the first chain with letters
+function resolveTab() {
+  const chains = chainsWithLetters();
+  if (chains.length && !chains.some((c) => c.id === state.tab)) {
+    state.tab = chains[0].id;
+    save();
+  }
+}
+
+// Every row on the Build page is a step: each letter, and each run of spacer loops, in chain order. A tick is
+// saved under its step's key: the chain, the step's place, its letter and its loops' colors in order. A change
+// to the phrase, colors or spacing gives a changed row a new key, so only that row loses its tick.
+function steps(chain) {
+  const built = chain.built;
+  const list = [];
+  const add = (step) => {
+    step.key = [chain.id, step.place, step.entry?.letter ?? '', step.colors.join(' ')].join('|');
+    list.push(step);
+  };
+  // kind: start or end (the extra loops at each end), leading or trailing (spaces typed before the first word or
+  // after the last), or between (the space before a later word)
+  const spacer = (place, kind, loops, wordIndex) => {
+    if (loops.length) {
+      add({ place, kind, wordIndex, colors: loops.map(() => state.wgap) });
+    }
+  };
+  spacer('cs', 'start', built.startCap);
+  built.words.forEach((word, wordIndex) => {
+    spacer('g' + wordIndex, wordIndex ? 'between' : 'leading', word.gapBefore, wordIndex);
+    word.letters.forEach((letter, letterIndex) => {
+      const colors = [...letter.sep.map(() => state.gap), ...letter.loops.map((loop) => loop.color)];
+      add({ place: letter.key, wordIndex, entry: letter, colors, startsWord: !letterIndex });
+    });
+  });
+  spacer('tr', 'trailing', built.trail);
+  spacer('ce', 'end', built.endCap);
+  return list;
+}
+
+// Deletes the ticks of steps that no longer exist
+function pruneDone() {
+  const keep = new Set(builtChains().flatMap((chain) => steps(chain).map((step) => step.key)));
+  for (const key in state.done) {
+    if (!keep.has(key)) {
+      delete state.done[key];
+    }
+  }
+}
+
+const chainDone = (chain) => {
+  const list = steps(chain);
+  return !!list.length && list.every((step) => state.done[step.key]);
+};
+const chainTitle = (chain) => `Chain ${chain.idx + 1}: “${chain.built.text.trim()}”`;
+
+// A ✓ on a chain's tab once every step is done
+function tabTick(id, on) {
+  const tabNumber = $('t-' + id)?.querySelector('.tn');
+  if (!tabNumber) {
+    return;
+  }
+  const tick = tabNumber.querySelector('.tick');
+  if (on && !tick) {
+    tabNumber.insertAdjacentHTML('beforeend', TICK_HTML);
+    motion.pop(tabNumber.querySelector('.tick'));
+  } else if (!on && tick) {
+    tick.remove();
+    tabNumber.querySelector('.sr')?.remove();
+  }
+}
+
+function moveTabIndicator(animate) {
+  const indicator = $('tabind');
+  const selected = document.querySelector('#tabs [aria-selected=true]');
+  if (!indicator || !selected) {
+    return;
+  }
+  const place = () => {
+    indicator.style.width = selected.offsetWidth + 'px';
+    indicator.style.transform = `translateX(${selected.offsetLeft}px)`;
+  };
+  if (animate) {
+    place();
+  } else {
+    motion.jump(indicator, place);
+  }
+}
+
+// The chain the progress card last showed; null makes the next render a new arrival
+let progressTab = null;
+
+// A progress bar's fill, as a CSS width
+const progressPercent = (done, all) => (all ? done / all * 100 : 0) + '%';
+
+// The progress card at the top and the pager at the bottom.
+// instant: show the numbers and bar as they are (switching chains), instead of counting to them.
+function renderProgress({ instant = false } = {}) {
+  const current = currentChain();
+  // The card describes a chain, so with none it hides, as the pager does
+  const card = $('pFin').closest('.progc');
+  card.hidden = !current;
+  if (!current) {
+    renderPagerStat(null);
+    return;
+  }
+  const all = current.steps.length;
+  const done = current.steps.filter((step) => state.done[step.key]).length;
+  const finished = !!all && done === all;
+  motion.count($('pLoops'), current.built.total, instant);
+  motion.count($('pDone'), done, instant);
+  motion.count($('pAll'), all, instant);
+  $('pAll2').textContent = all;
+  const bar = $('barfill');
+  const fill = () => {
+    bar.style.width = progressPercent(done, all);
+  };
+  if (instant) {
+    motion.jump(bar, fill);
+  } else {
+    fill();
+  }
+  renderPagerStat(current, all, done, finished);
+  const wasFinished = card.classList.contains('fin');
+  card.classList.toggle('fin', finished);
+  // Announced only when the same chain was already showing, so arriving at a finished chain is quiet
+  if (finished && !wasFinished && progressTab === state.tab) {
+    motion.pop($('pFin'), { s: motion.popScale('medium') });
+    announce(`Chain complete. All ${all} steps are done.`);
+  }
+  progressTab = state.tab;
+  tabTick(state.tab, finished);
+  // The button keeps its place and only fades, so nothing around it moves. inert takes it out of the focus
+  // order as the fade starts; visibility alone would leave it focusable until the fade ends.
+  $('clear').classList.toggle('off', !done);
+  $('clear').inert = !done;
+}
+
+// The first step not yet done is outlined and marked as the current step; on arrival the page scrolls to it
+function markNext(scroll) {
+  const rows = [...$('pattern').querySelectorAll('.row')];
+  for (const row of rows) {
+    row.classList.remove('upnext');
+    row.querySelector('input[data-k]').removeAttribute('aria-current');
+  }
+  const next = rows.find((row) => !row.querySelector('input[data-k]').checked);
+  if (!next) {
+    return;
+  }
+  next.classList.add('upnext');
+  next.querySelector('input[data-k]').setAttribute('aria-current', 'step');
+  if (scroll && rows.indexOf(next) > 0) {
+    setTimeout(() => next.scrollIntoView({ block: 'center', behavior: motion.scroll() }), motion.ms('quick'));
+  }
+}
+
+// A spacer row's text by its kind: the heading shown where a letter would be, where its loops go, and its name
+const SPACER_TEXT = {
+  start: { heading: 'Ends', where: 'extra loops at the start', name: 'Extra loops at the start' },
+  end: { heading: 'Ends', where: 'extra loops at the end', name: 'Extra loops at the end' },
+  leading: { heading: 'Space', where: 'at the start', name: 'Space at the start' },
+  trailing: { heading: 'Space', where: 'at the end', name: 'Space at the end' },
+};
+
+function spacerText(step, built) {
+  if (step.kind !== 'between') {
+    return SPACER_TEXT[step.kind];
+  }
+  const word = built.words[step.wordIndex].word;
+  return { heading: 'Space', where: `before “${word}”`, name: `Space before word ${step.wordIndex + 1}, “${word}”` };
+}
+
+// What a step is, as its checkbox name and the announcements start: "Letter L, word 1" or "Space before word 2, “OF”"
+function stepName(step, built) {
+  return step.entry ? `Letter ${step.entry.letter}, word ${step.wordIndex + 1}` : spacerText(step, built).name;
+}
+
+// A step's checkbox name: what it is, its loops, then its place among the chain's steps. A letter's space loops
+// are named as such, so they read apart from its dots and dashes even in the same color.
+function stepLabel(step, built, index, all) {
+  let loops;
+  if (step.entry) {
+    const sep = step.entry.sep.length;
+    const signal = step.entry.loops.map((loop) => colorLabel(loop.color)).join(', ');
+    loops = sep ? `${sep} ${colorLabel(state.gap)} space ${sep === 1 ? 'loop' : 'loops'}, then ${signal}` : signal;
+  } else {
+    loops = `${step.colors.length} ${colorLabel(state.wgap)} ${step.colors.length === 1 ? 'loop' : 'loops'}`;
+  }
+  return `${stepName(step, built)}: ${loops}. Step ${index + 1} of ${all}`;
+}
+
+// Each row is one big checkbox; the "Done" circle at the end shows its state. A letter row shows its letter
+// and its dots and dashes; a spacer row looks the same, with a heading in the letter's place.
+function stepRowHTML(step, built, index, all) {
+  const on = !!state.done[step.key];
+  let head;
+  let loops;
+  if (step.entry) {
+    const letter = step.entry;
+    head = `<span class="let" aria-hidden="true">${esc(letter.letter)}<small>${dotsAndDashes(letter.code)}</small></span>`;
+    const spacers = letter.sep.length ? letter.sep.map(() => loopHTML(state.gap)).join('') + '<span class="sep"></span>' : '';
+    loops = spacers + letter.loops.map((loop) => loopHTML(loop.color)).join('');
+  } else {
+    const text = spacerText(step, built);
+    head = `<span class="let sp" aria-hidden="true">${text.heading}</span>`;
+    loops = step.colors.map(loopHTML).join('') + `<span class="t">${esc(text.where)}</span>`;
+  }
+  const label = esc(stepLabel(step, built, index, all));
+  return `<label class="row${on ? ' done' : ''}"><input type="checkbox" data-k="${esc(step.key)}" ${on ? 'checked' : ''} aria-label="${label}">`
+    + `${head}<span class="loops" aria-hidden="true">${loops}</span>${DONE_HTML}</label>`;
+}
+
+// The steps in order, with each word's heading before its first letter
+function stepsHTML(current) {
+  const built = current.built;
+  return current.steps.map((step, index) => {
+    const row = stepRowHTML(step, built, index, current.steps.length);
+    if (step.startsWord) {
+      const word = built.words[step.wordIndex];
+      return `<h4 class="wordh">${esc(word.word)} <small>word ${step.wordIndex + 1} of ${built.words.length}</small></h4>` + row;
+    }
+    return row;
+  }).join('');
+}
+
+function tabHTML(chain) {
+  const selected = state.tab === chain.id;
+  return `<button role="tab" type="button" id="t-${chain.id}" data-t="${chain.id}" aria-selected="${selected}" aria-controls="panel" tabindex="${selected ? 0 : -1}"><span class="tn">Chain ${chain.idx + 1}${chainDone(chain) ? TICK_HTML : ''}</span><span class="tp">“${esc(chain.built.text.trim())}”</span></button>`;
+}
+
+function renderTabs(current) {
+  $('tabs').innerHTML = '<span class="ind" id="tabind" aria-hidden="true"></span>' + current.chains.map(tabHTML).join('');
+  $('panel').setAttribute('aria-labelledby', 't-' + state.tab);
+  requestAnimationFrame(() => {
+    moveTabIndicator(false);
+    // Measuring starts the web font loading if it has not arrived, and the tab widths change when it does
+    document.fonts.ready.then(() => moveTabIndicator(false));
+  });
+}
+
+// The pager, the card at the end of the steps: progress for this chain, and buttons to the chains
+// before and after it. The numbers follow the top card; the buttons change with the chain.
+function pagerButtonHTML(chain, direction) {
+  const isNext = direction === 'next';
+  const word = isNext ? 'Next' : 'Previous';
+  const phrase = esc(chain.built.text.trim());
+  return `<button type="button" class="btn ${isNext ? 'main' : ''} pgbtn pg${direction}" data-chain="${chain.id}" aria-label="${word}: chain ${chain.idx + 1}, “${phrase}”">`
+    + (isNext ? '' : ARROW_LEFT)
+    + `<span><span class="pgk">${word}: Chain ${chain.idx + 1}</span><span class="pgp">“${phrase}”</span></span>`
+    + (isNext ? ARROW_RIGHT : '')
+    + '</button>';
+}
+
+function renderPagerNav(current) {
+  const nav = $('pgnav');
+  if (!current) {
+    nav.innerHTML = '';
+    return;
+  }
+  const i = current.chains.findIndex((c) => c.id === state.tab);
+  const previous = current.chains[i - 1];
+  const next = current.chains[i + 1];
+  nav.innerHTML = (previous ? pagerButtonHTML(previous, 'prev') : '') + (next ? pagerButtonHTML(next, 'next') : '');
+  nav.hidden = !previous && !next;
+}
+
+function renderPagerStat(current, all, done, finished) {
+  if (!current) {
+    $('pager').hidden = true;
+    return;
+  }
+  $('pager').hidden = false;
+  $('fStat').innerHTML = finished ? '<b>Chain complete</b>' : `<b>${done}</b> of ${all} steps done`;
+  // Named as its tab names it
+  $('fWhere').textContent = current.chains.length > 1 ? ` · Chain ${current.chain.idx + 1}` : '';
+  $('fbar').style.width = progressPercent(done, all);
+  $('pager').classList.toggle('fin', finished);
+}
+
+function renderPattern(options = {}) {
+  pruneDone();
+  resolveTab();
+  const current = currentChain();
+  const panel = $('panel');
+  // With no chain to build, there are no tabs, so the panel is plain content
+  $('tabs').hidden = !current;
+  if (!current) {
+    $('tabs').innerHTML = '';
+    renderProgress();
+    renderPagerNav(null);
+    panel.removeAttribute('role');
+    panel.removeAttribute('tabindex');
+    panel.removeAttribute('aria-labelledby');
+    $('pattern').innerHTML = '<p class="hint">Go back to planning and type a phrase first.</p>';
+    return;
+  }
+  panel.setAttribute('role', 'tabpanel');
+  panel.tabIndex = 0;
+  renderTabs(current);
+  drawChain(current, { scroll: options.scroll });
+}
+
+// The shown chain's title, progress, steps and pager. instant: the progress shows as it is, instead of counting
+// to it (switching chains); scroll: the page scrolls to the next step.
+function drawChain(current, { instant = false, scroll = false } = {}) {
+  $('pTitle').textContent = chainTitle(current.chain);
+  progressTab = null;
+  renderProgress({ instant });
+  $('pattern').innerHTML = stepsHTML(current);
+  renderPagerNav(current);
+  markNext(scroll);
+}
+
+// Whether the tab bar sticks to the top; in a short window it scrolls with the page
+const tabsStick = () => getComputedStyle($('tabs')).position === 'sticky';
+
+// Tells screen reader users how far along the shown chain is. Arriving on Build names the chain, and focus then
+// reads the next step; a tab change leaves focus on the tab, which names the chain, so this names the next step.
+function announceProgress(arriving) {
+  const current = currentChain();
+  if (!current) {
+    return;
+  }
+  const all = current.steps.length;
+  const next = current.steps.find((step) => !state.done[step.key]);
+  const done = current.steps.filter((step) => state.done[step.key]).length;
+  const count = next ? `${done} of ${all} steps done` : `all ${all} steps done`;
+  if (arriving) {
+    announce(`Chain ${current.chain.idx + 1}: ${count}.`);
+    return;
+  }
+  const sentence = count[0].toUpperCase() + count.slice(1) + '.';
+  const name = next && stepName(next, current.built);
+  announce(next ? `${sentence} Next: ${name[0].toLowerCase()}${name.slice(1)}.` : sentence);
+}
+
+function selectTab(id) {
+  if (id === state.tab) {
+    return;
+  }
+  state.tab = id;
+  save();
+  for (const tab of $('tabs').querySelectorAll('[role=tab]')) {
+    const selected = +tab.dataset.t === id;
+    tab.setAttribute('aria-selected', selected);
+    tab.tabIndex = selected ? 0 : -1;
+  }
+  $('panel').setAttribute('aria-labelledby', 't-' + id);
+  dismissToast();
+  moveTabIndicator(true);
+  $('t-' + id)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: motion.scroll() });
+  // The steps swap at once and fade in briefly; only the tab underline glides. The page scrolls to the next step
+  // only while the tab bar sticks, so the focused tab stays in view.
+  const pattern = $('pattern');
+  motion.clear(pattern);
+  drawChain(currentChain(), { instant: true, scroll: tabsStick() });
+  motion.enter(pattern, { t: 'quick', dy: 0 });
+  announceProgress(false);
+}
+
+function setRow(input, on) {
+  const row = input.closest('.row');
+  input.checked = on;
+  row.classList.toggle('done', on);
+}
+
+function onStepChange(event) {
+  const key = event.target.dataset.k;
+  if (!key) {
+    return;
+  }
+  const on = event.target.checked;
+  if (on) {
+    state.done[key] = true;
+  } else {
+    delete state.done[key];
+  }
+  setRow(event.target, on);
+  renderProgress();
+  markNext(false);
+  save();
+}
+
+// The rows untick in a ripple; Undo puts the ticks back if the same chain is still showing
+function resetProgress() {
+  const current = currentChain();
+  if (!current) {
+    return;
+  }
+  const kept = current.steps.map((step) => step.key).filter((key) => state.done[key]);
+  kept.forEach((key) => delete state.done[key]);
+  const ticked = [...$('pattern').querySelectorAll('input[data-k]:checked')];
+  const per = motion.spread(ticked.length);
+  // Undo starts a new turn, so the ripple's remaining steps never untick what it put back
+  const isLatest = motion.turn($('pattern'));
+  const later = (action, delay) => setTimeout(() => isLatest() && action(), delay);
+  ticked.forEach((input, i) => later(() => setRow(input, false), i * per));
+  renderProgress();
+  save();
+  later(() => markNext(false), ticked.length * per);
+  // The button fades away, so focus moves to the first step's checkbox
+  $('pattern').querySelector('input[data-k]')?.focus();
+  const tab = state.tab;
+  showToast('Progress reset', () => {
+    if (state.tab !== tab) {
+      return;
+    }
+    motion.turn($('pattern'));
+    kept.forEach((key) => {
+      state.done[key] = true;
+    });
+    const restored = [...$('pattern').querySelectorAll('input[data-k]')].filter((input) => state.done[input.dataset.k]);
+    restored.forEach((input) => setRow(input, true));
+    renderProgress();
+    markNext(false);
+    save();
+    restored[0]?.focus();
+  });
+}
+
+function onTabsClick(event) {
+  const tab = event.target.closest('[role=tab]');
+  if (tab) {
+    selectTab(+tab.dataset.t);
+  }
+}
+
+// Arrow keys, Home and End move between tabs, so the whole list is one tab stop
+function onTabsKeydown(event) {
+  const ids = chainsWithLetters().map((c) => c.id);
+  if (ids.length < 2) {
+    return;
+  }
+  const current = ids.indexOf(state.tab);
+  let target;
+  if (event.key === 'ArrowRight') {
+    target = ids[(current + 1) % ids.length];
+  } else if (event.key === 'ArrowLeft') {
+    target = ids[(current + ids.length - 1) % ids.length];
+  } else if (event.key === 'Home') {
+    target = ids[0];
+  } else if (event.key === 'End') {
+    target = ids[ids.length - 1];
+  } else {
+    return;
+  }
+  event.preventDefault();
+  selectTab(target);
+  $('t-' + target)?.focus();
+}
+
+function onPagerClick(event) {
+  const button = event.target.closest('[data-chain]');
+  if (!button) {
+    return;
+  }
+  const id = +button.dataset.chain;
+  selectTab(id);
+  // Focus goes to the new chain's tab. In a short window the page scrolls to the tab bar, so the tab is in view.
+  // Otherwise selectTab has scrolled to the next step, unless that is the first, when the page goes to the panel.
+  const next = $('pattern').querySelector('.row.upnext');
+  if (!tabsStick()) {
+    $('tabs').scrollIntoView({ block: 'start', behavior: motion.scroll() });
+  } else if (!next || next === $('pattern').querySelector('.row')) {
+    $('panel').scrollIntoView({ block: 'start', behavior: motion.scroll() });
+  }
+  $('t-' + id)?.focus({ preventScroll: true });
+}
+
+// The tab bar's height, for the scroll padding that keeps focused rows clear of it
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty('--tabs-h', $('tabs').offsetHeight + 'px');
+}).observe($('tabs'));
+
+$('pgnav').addEventListener('click', onPagerClick);
+$('tabs').addEventListener('click', onTabsClick);
+$('tabs').addEventListener('keydown', onTabsKeydown);
+$('pattern').addEventListener('change', onStepChange);
+$('clear').addEventListener('click', resetProgress);
+
+
+// ---------- Screens ----------
+
+const SCREENS = ['plan', 'build'];
+
+function updateSteps() {
+  const at = SCREENS.indexOf(state.screen);
+  SCREENS.forEach((screen, i) => {
+    const button = $('step-' + screen);
+    button.classList.toggle('cur', i === at);
+    button.classList.toggle('done', i < at);
+    // The check drawn on a finished step, in words
+    button.querySelector('.stepdone')?.remove();
+    if (i < at) {
+      button.insertAdjacentHTML('beforeend', '<span class="sr stepdone"> (done)</span>');
+    }
+    if (i === at) {
+      button.setAttribute('aria-current', 'step');
+    } else {
+      button.removeAttribute('aria-current');
+    }
+  });
+  $('stepind').classList.toggle('atBuild', state.screen === 'build');
+}
+
+// quiet: the screen is drawn for a load or another tab's state, not a person's change, so the totals are not
+// announced (hushTotals)
+function showScreen(screen, quiet = false) {
+  for (const s of SCREENS) {
+    $(s).hidden = s !== screen;
+  }
+  dismissToast();
+  if (screen === 'plan') {
+    renderRows(quiet);
+  } else {
+    // A load scrolls to the next step; another tab's save does not move this tab's view
+    renderPattern({ scroll: !syncing });
+    if (quiet) {
+      hushTotals();
+    }
+  }
+}
+
+function go(screen, first) {
+  if (!SCREENS.includes(screen)) {
+    screen = 'plan';
+  }
+  const previous = state.screen;
+  state.screen = screen;
+  updateSteps();
+  save();
+  if (first) {
+    showScreen(screen, true);
+    return;
+  }
+  if (previous === screen) {
+    scrollTo({ top: 0, behavior: motion.scroll() });
+    return;
+  }
+  // The new screen replaces the old one at once and settles in with a short fade and nudge;
+  // there is no exit animation to wait for
+  const direction = SCREENS.indexOf(screen) > SCREENS.indexOf(previous) ? 1 : -1;
+  motion.clear($(previous));
+  showScreen(screen);
+  scrollTo({ top: 0 });
+  motion.enter($(screen), { t: 'quick', dx: direction * motion.px('small'), dy: 0 });
+  // On Build, focus goes to the next step; with none to do, to the heading. markNext scrolls to any step after
+  // the first, and the browser scrolls to the first step if it is out of view.
+  const next = screen === 'build' && $('pattern').querySelector('input[aria-current=step]');
+  if (next) {
+    next.focus({ preventScroll: next !== $('pattern').querySelector('input[data-k]') });
+  } else {
+    $(screen + 'H').focus({ preventScroll: true });
+  }
+  if (screen === 'build') {
+    announceProgress(true);
+  }
+}
+
+function onGoClick(event) {
+  const button = event.target.closest('[data-go]');
+  if (button) {
+    go(button.dataset.go);
+  }
+}
+
+document.addEventListener('click', onGoClick);
+
+
+// ---------- Start ----------
+
+// Also runs when another tab saves, with that tab's state
+function start(data) {
+  if (data && typeof data === 'object' && data.ch) {
+    state = sanitize(data);
+  }
+  pruneDone();
+  motion.refresh();
+  go(state.screen, true);
+  requestAnimationFrame(() => requestAnimationFrame(motion.begin));
+}
+
+makeLoopIcons();
+start(null);
+</script>
+</body>
+</html>

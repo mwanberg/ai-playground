@@ -544,8 +544,12 @@ main {
   .row.done :is(.let,.let small,.t,.lp .cn) {
     color: #000!important;
   }
-  .row.done .loop {
+  .row.done .loop,.spacer .sploops,.spacer::before,.spacer::after {
     opacity: 1!important;
+  }
+  .spchip {
+    background: none!important;
+    color: #000!important;
   }
   /* Visually hidden on screen, where the selected tab names the chain; printed as the page's title */
   .sr.ponly {
@@ -1616,20 +1620,28 @@ details[open] .pm::before {
   background: var(--brand-ink);
   transition: width var(--dur-gentle) var(--e-settle);
 }
-/* The spacers between two letters: a slim divider between their steps, with a dashed rule each side */
+/* The spacers between two letters: a slim divider between their steps, with a dashed rule each side of a pale
+   green pill holding the loops and their count */
 .spacer {
   display: flex;
   align-items: center;
   gap: var(--s2);
   padding: var(--s1) var(--s4);
   font-size: var(--fs-sm);
-  color: var(--soft);
-  transition: opacity var(--dur-std) var(--e-settle);
 }
 .spacer::before,.spacer::after {
   content: "";
   flex: 1;
   border-top: var(--border-thin) dashed var(--field);
+}
+.spchip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s0) var(--s3);
+  border-radius: var(--r-round);
+  background: color-mix(in srgb,var(--brand-ink) var(--tint-light),var(--bg));
+  color: var(--ink);
 }
 .sploops {
   display: inline-flex;
@@ -1638,8 +1650,16 @@ details[open] .pm::before {
 .spacer .loop {
   --loop: 16px;
 }
-/* Done with the letter after it */
-.spacer:has(+ .row.done) {
+.spchip,.sploops,.spacer::before,.spacer::after {
+  transition: opacity var(--dur-std) var(--e-settle),background-color var(--dur-std) var(--e-settle),color var(--dur-std) var(--e-settle);
+}
+/* Done with the letter after it: the pill takes a done row's look, and the loops and rules fade while the text
+   keeps its contrast */
+.spacer:has(+ .row.done) .spchip {
+  background: var(--tint);
+  color: var(--soft);
+}
+.spacer:has(+ .row.done) .sploops,.spacer:has(+ .row.done)::before,.spacer:has(+ .row.done)::after {
   opacity: .45;
 }
 .wordh {
@@ -5165,14 +5185,14 @@ function stepRowHTML(step, built) {
 
 // The spacer loops between two letters, drawn as a slim divider between their steps rather than inside the
 // letter's row, so they don't read as part of its Morse code. They are added with the letter after them, so
-// that step's checkbox names them and its Done covers them; the divider fades when that step is done.
+// that step's checkbox names them and its Done covers them; the divider's loops and rules fade when that step is done.
 function spacerHTML(step) {
   const count = step.entry ? step.entry.sep.length : 0;
   if (!count) {
     return '';
   }
   const loops = step.entry.sep.map(() => swatchHTML(state.gap)).join('');
-  return `<div class="spacer" aria-hidden="true"><span class="sploops">${loops}</span><span>${count} ${colorLabel(state.gap)} ${count === 1 ? 'spacer' : 'spacers'} · between letters</span></div>`;
+  return `<div class="spacer" aria-hidden="true"><span class="spchip"><span class="sploops">${loops}</span><span>${count} ${colorLabel(state.gap)} ${count === 1 ? 'spacer' : 'spacers'} · between letters</span></span></div>`;
 }
 
 // The steps in order, with each word's heading before its first letter

@@ -575,35 +575,48 @@ main {
   position: relative;
   background: var(--brand);
   color: var(--on-brand);
-  padding: var(--s6) 0 0;
+  /* The top padding leaves room above the title for the garland */
+  padding: calc(var(--s6) + var(--s6)) 0 0;
 }
 /* The header and footer are colored paper: a faint grain, and a torn edge where they meet the page. The tear
-   reaches --tear-h past each band: the pale core and its shadow first, then the green paper over it. */
+   reaches --tear-h past each band: the pale core and its shadow first, then the green paper over it. The garland
+   and the footer chain are pictures in the bands' background layers, above the grain and under the content. Both
+   are 2560px wide and centered, so a narrower band crops them evenly at the sides. Below 760px, the width the
+   page's two-column layout starts at, each band takes a 760px crop of its picture's middle instead, the part a
+   band that narrow shows, so a phone downloads only that. */
 .top,.foot {
-  background: var(--paper),var(--brand);
-  background-size: 400px 400px,auto;
-  background-blend-mode: soft-light,normal;
+  background-color: var(--brand);
+  background-repeat: no-repeat,repeat;
+  background-size: 2560px auto,400px 400px;
+  background-blend-mode: normal,soft-light;
 }
 .top {
+  background-image: url("garland.webp?v=ac3e892a"),var(--paper);
+  background-position: center top,0 0;
   margin-bottom: var(--tear-h);
 }
 .foot {
   position: relative;
+  background-image: url("footer-chain.webp?v=77e70b7d"),var(--paper);
+  background-position: center bottom var(--s2),0 0;
   margin-top: var(--tear-h);
+}
+@media(width<760px) {
+  .top,.foot {
+    background-size: 760px auto,400px 400px;
+  }
+  .top {
+    background-image: url("garland-narrow.webp?v=3c396c31"),var(--paper);
+  }
+  .foot {
+    background-image: url("footer-chain-narrow.webp?v=df89ddad"),var(--paper);
+  }
 }
 /* Room below the content for the 73 chain resting along the bottom; more specific than the footer's own
    padding rule */
 footer.foot {
   --chain-band: 56px;
   padding-bottom: calc(var(--s5) + var(--chain-band));
-}
-.footchain {
-  position: absolute;
-  left: 0;
-  bottom: var(--s2);
-  width: 100%;
-  height: var(--chain-band);
-  pointer-events: none;
 }
 .foot>.wrap {
   position: relative;
@@ -643,21 +656,9 @@ footer.foot {
   -webkit-mask-position: -237px 0;
   mask-position: -237px 0;
 }
-/* The paper-chain garland hung along the top of the header: one still picture behind the header's content,
-   drawn with the chains' own loops and shadows. It leaves room for itself above the title. */
-.top.has-garland {
-  padding-top: calc(var(--s6) + var(--s6));
-}
 .top>.wrap {
   position: relative;
   z-index: 1;
-}
-.garland {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
 }
 .top h1 {
   font-size: var(--fs-display);
@@ -1990,6 +1991,11 @@ details[open] .pm::before {
   .theme-switch {
     display: none;
   }
+  /* The garland, the footer chain, the paper grain and the tears are pictures; removing them leaves the header and
+     footer plain */
+  :is(.top,.foot),:is(.top,.foot)::before,:is(.top,.foot)::after {
+    background-image: none;
+  }
   .tabs .ind {
     background: Highlight;
   }
@@ -2031,8 +2037,7 @@ details[open] .pm::before {
 <!-- /icons -->
 </head>
 <body>
-<header class="top has-garland" id="top">
-  <canvas class="garland" id="garland" aria-hidden="true"></canvas>
+<header class="top" id="top">
   <div class="wrap">
     <h1>Morse code paper chains</h1>
     <p>Spell a message with colored paper loops.</p>
@@ -2152,7 +2157,6 @@ details[open] .pm::before {
       </div>
     </div>
   </div>
-  <canvas class="footchain" id="footchain" aria-hidden="true"></canvas>
 </footer>
 
 <script>
@@ -3002,7 +3006,7 @@ function shade(hex, q, front) {
 // Each piece also keeps what the shadows need: its corners' heights above the table (h, and their
 // average hAvg) and its middle (mx, my).
 const PLAIN_PAPER = { seamAt: null, vary: 1 };
-// seg: how many facets the loop has; the garland, drawn once, uses more than the animated chains
+// seg: how many facets the loop has
 function loopPieces(cx, cy, tx, ty, th, loopIndex, wid = LOOP_GEOMETRY.WID, paper = PLAIN_PAPER, seg = LOOP_GEOMETRY.SEG) {
   const { A, B } = LOOP_GEOMETRY;
   const SEG = seg;
@@ -3424,7 +3428,6 @@ const EMPTY_PICTURE_HTML = '<p class="empty">Your chain will appear here.</p>';
 const MAX_ANIM_LOOPS = 300;
 
 const pixelRatio = () => window.devicePixelRatio || 1;
-const idle = window.requestIdleCallback ? (callback) => requestIdleCallback(callback, { timeout: 300 }) : (callback) => setTimeout(callback, 120);
 const cancelIdle = window.cancelIdleCallback || clearTimeout;
 
 function sizeCanvas(canvas, layout) {
@@ -4826,7 +4829,6 @@ function goToSettings() {
 
 function applySettings() {
   renderKey();
-  queueGarland();
   state.ch.forEach((chain) => recount($('st-' + chain.id), statsHTML(chain)));
   queuePictures({ restyle: true });
   renderSum();
@@ -5611,240 +5613,8 @@ function start(data) {
   requestAnimationFrame(() => requestAnimationFrame(motion.begin));
 }
 
-// ---------- Header garland ----------
-
-// A paper chain hung from points above the top of the header, sagging between them like a garland. It spells
-// a phrase in Morse in the current colors, repeated to fill the width. Swags stay above the title and
-// subtitle and dip deeper where there is no text, never reaching the step bar.
-const GARLAND = {
-  PHRASE: 'PEACE ON EARTH GOODWILL TOWARD ALL',
-  SPAN: 240,    // distance between hanging points, in chain units
-  PIN_Y: -14,   // the hanging points sit above the header's top edge, out of sight
-  SAG: 0.42,    // the deepest a swag hangs, as a share of its width
-  CLEAR: 13,    // how far the path stays from text and the step bar: about a loop's half-height
-  SEG: 64,      // facets per loop: drawn once, so twice the animated chains' for smoother curves
-  // Its shadow on the wall behind it, in chain units: how far the garland hangs in front of the wall, then
-  // the blur and strength of a softer near shadow and a wide faint one
-  SHADOWS: [[6, 2.6, 0.4], [14, 9, 0.3]],
-};
-
-// The header's text and the step bar, in chain units from the header's top left corner
-function garlandObstacles(header) {
-  const box = header.getBoundingClientRect();
-  const unit = (v, origin) => (v - origin) / LOOP_SCALE;
-  const rects = [];
-  for (const element of header.querySelectorAll('h1, .wrap > p')) {
-    const range = document.createRange();
-    range.selectNodeContents(element);
-    for (const r of range.getClientRects()) {
-      rects.push([unit(r.left, box.left), unit(r.top, box.top), unit(r.right, box.left)]);
-    }
-  }
-  return { rects, floor: unit(header.querySelector('.stepbar').getBoundingClientRect().top, box.top) };
-}
-
-// The garland's path as a polyline of [x, y] points, swag after swag, left to right
-function garlandPolyline(width, obstacles) {
-  const { SPAN, PIN_Y, SAG, CLEAR } = GARLAND;
-  const left = -40;
-  const right = width + 40;
-  const count = Math.max(2, Math.round((right - left) / SPAN));
-  const span = (right - left) / count;
-  // The lowest the path may hang at x: above any text there, and above the step bar
-  const limitAt = (x) => {
-    let limit = obstacles.floor - CLEAR;
-    for (const [x0, y0, x1] of obstacles.rects) {
-      if (x >= x0 - CLEAR && x <= x1 + CLEAR) {
-        limit = Math.min(limit, y0 - CLEAR);
-      }
-    }
-    return limit;
-  };
-  const points = [];
-  for (let k = 0; k < count; k++) {
-    const x0 = left + k * span;
-    let sag = span * SAG;
-    for (let t = 0.02; t < 1; t += 0.02) {
-      sag = Math.min(sag, (limitAt(x0 + t * span) - PIN_Y) / (4 * t * (1 - t)));
-    }
-    sag = Math.max(sag, 4);
-    for (let j = k ? 1 : 0; j <= 200; j++) {
-      const t = j / 200;
-      points.push([x0 + t * span, PIN_Y + 4 * sag * t * (1 - t)]);
-    }
-  }
-  return points;
-}
-
-// A chain laid along a polyline of [x, y] points, in chain units: its loops spaced evenly along the path,
-// drawn with seg facets and shaded by their neighbors. colorsFor(count) gives the loops' colors.
-function chainAlong(points, colorsFor, { seg = GARLAND.SEG, spacing = LOOP_GEOMETRY.STEP, seed = 11 } = {}) {
-  const lengths = [0];
-  for (let j = 1; j < points.length; j++) {
-    lengths.push(lengths[j - 1] + Math.hypot(points[j][0] - points[j - 1][0], points[j][1] - points[j - 1][1]));
-  }
-  const total = lengths[lengths.length - 1];
-  // The point and direction at distance s along the path
-  let j = 1;
-  const at = (s) => {
-    while (j < lengths.length - 1 && lengths[j] < s) {
-      j++;
-    }
-    const f = (s - lengths[j - 1]) / ((lengths[j] - lengths[j - 1]) || 1);
-    const [ax, ay] = points[j - 1];
-    const [bx, by] = points[j];
-    const m = Math.hypot(bx - ax, by - ay) || 1;
-    return [ax + (bx - ax) * f, ay + (by - ay) * f, (bx - ax) / m, (by - ay) / m];
-  };
-  const random = () => {
-    seed = (seed * 9301 + 49297) % 233280;
-    return seed / 233280 - 0.5;
-  };
-  const { TILT } = LOOP_GEOMETRY;
-  const loops = [];
-  for (let i = 0; i * spacing <= total + 0.01; i++) {
-    const [cx, cy, tx, ty] = at(Math.min(total, i * spacing + (i ? random() * 2 : 0)));
-    const paper = { seamAt: (random() + 0.5) * 2 * Math.PI, vary: 1 + Math.round(random() * 4) * 0.02 };
-    loops.push(loopPieces(cx, cy, tx, ty, (i % 2 ? -TILT : TILT) + random() * 0.22, i, LOOP_GEOMETRY.WID, paper, seg));
-  }
-  const all = [];
-  loops.forEach((loop, i) => {
-    const lights = shadedLights(loop, [loops[i - 1], loops[i + 1]].filter(Boolean));
-    loop.pieces.forEach((piece, n) => all.push([piece, lights[n]]));
-  });
-  all.sort((p, q) => p[0].z - q[0].z);
-  const pieces = all.map((entry) => entry[0]);
-  const byLoop = loops.map(() => []);
-  pieces.forEach((piece, i) => byLoop[piece.loopIndex].push(i));
-  const colors = colorsFor(loops.length);
-  const shape = { pieces, lights: all.map((entry) => entry[1]), byLoop, count: loops.length, oy: 0 };
-  return colorize(shape, (loopIndex) => colors[loopIndex % colors.length]);
-}
-
-// The garland: the phrase repeated with a word space between, until there is a color for every loop
-function garlandLayout(width, obstacles, phrase) {
-  return chainAlong(garlandPolyline(width, obstacles), (count) => {
-    let text = phrase;
-    while (build(text).seq.length < count && text.length < 2000) {
-      text += ' ' + phrase;
-    }
-    return build(text).seq.map(colorHex);
-  });
-}
-
-// ---------- Footer chain ----------
-
-// A chain resting along the bottom of the footer, spelling 73, radio shorthand for "best regards", over and
-// over across the width. It lies on the footer like the chain pictures lie on the page: a gentle wobble, and
-// their resting shadows.
-const FOOTER_CHAIN = { TEXT: '73', Y: 19 };  // Y: the chain's middle, in chain units from the top of its band
-
-function renderFooterChain() {
-  const canvas = $('footchain');
-  const ratio = pixelRatio();
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
-  canvas.width = Math.round(width * ratio);
-  canvas.height = Math.round(height * ratio);
-  const right = width / LOOP_SCALE + 20;
-  const points = [];
-  for (let x = -20; x <= right; x += 0.5) {
-    // Three waves of different lengths, so the swells never settle into a regular pattern
-    points.push([x, FOOTER_CHAIN.Y + 2.8 * Math.sin(x / 53) + 1.5 * Math.sin(x / 21 + 1.7) + 0.7 * Math.sin(x / 8.5 + 0.4)]);
-  }
-  const layout = chainAlong(points, (count) => {
-    let text = FOOTER_CHAIN.TEXT;
-    while (build(text).seq.length < count && text.length < 600) {
-      text += ' ' + FOOTER_CHAIN.TEXT;
-    }
-    return build(text).seq.map(colorHex);
-  // Small resting loops: the animated chains' facet count is plenty
-  }, { seed: 73, seg: LOOP_GEOMETRY.SEG });
-  const context = canvas.getContext('2d');
-  context.setTransform(1, 0, 0, 1, 0, 0);
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  paintShadows(canvas, layout, null, true);
-  const k = ratio * LOOP_SCALE;
-  context.setTransform(k, 0, 0, k, 0, 0);
-  drawPieces(context, layout);
-}
-
-function renderGarland() {
-  const header = $('top');
-  const canvas = $('garland');
-  const ratio = pixelRatio();
-  const width = header.clientWidth;
-  const height = header.clientHeight;
-  canvas.width = Math.round(width * ratio);
-  canvas.height = Math.round(height * ratio);
-  const layout = garlandLayout(width / LOOP_SCALE, garlandObstacles(header), GARLAND.PHRASE);
-  const context = canvas.getContext('2d');
-  context.setTransform(1, 0, 0, 1, 0, 0);
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  const k = ratio * LOOP_SCALE;
-  garlandShadows(canvas, layout, k);
-  context.setTransform(k, 0, 0, k, 0, 0);
-  drawPieces(context, layout);
-}
-
-// The garland's shadow on the wall behind it: each loop's shape moved away from the light by how far it stands
-// from the wall, blurred more the further it falls, in two layers. Soft shadows have no fine detail, so they
-// are drawn at half resolution and stretched, at a quarter of the cost.
-function garlandShadows(canvas, layout, k) {
-  const f = 0.5;
-  const width = Math.ceil(canvas.width * f);
-  const height = Math.ceil(canvas.height * f);
-  const shape = shadowCanvas('shape', width, height);
-  const shapeContext = shape.getContext('2d');
-  shapeContext.setTransform(k * f, 0, 0, k * f, 0, 0);
-  drawCast(shapeContext, layout, null, null, 0);
-  const blurred = shadowCanvas('blurred', width, height);
-  const blurredContext = blurred.getContext('2d');
-  const far = width + 200;
-  for (const [standoff, blur, alpha] of GARLAND.SHADOWS) {
-    blurredContext.save();
-    blurredContext.shadowColor = `rgba(0,18,8,${alpha})`;
-    blurredContext.shadowBlur = blur * k * f;
-    blurredContext.shadowOffsetX = far + CAST_X * standoff * k * f;
-    blurredContext.shadowOffsetY = CAST_Y * standoff * k * f;
-    blurredContext.drawImage(shape, -far, 0);
-    blurredContext.restore();
-  }
-  const context = canvas.getContext('2d');
-  context.save();
-  context.setTransform(1, 0, 0, 1, 0, 0);
-  context.drawImage(blurred, 0, 0, width, height, 0, 0, width / f, height / f);
-  context.restore();
-}
-
-// The header and footer chains are decoration, so they are drawn when the browser is idle, each in its own
-// task, so neither holds up typing for long. A newer request replaces any still waiting.
-let decorationJobs = [];
-const queueGarland = () => {
-  decorationJobs.forEach(cancelIdle);
-  decorationJobs = [idle(renderGarland), idle(renderFooterChain)];
-};
-// While a window is being resized, the drawings stretch with it; they are redrawn once it pauses
-const RESIZE_SETTLE_MS = 150;
-let garlandWidth = 0;
-let resizeTimer = 0;
-new ResizeObserver((entries) => {
-  const width = Math.round(entries[0].contentRect.width);
-  if (width !== garlandWidth) {
-    const first = !garlandWidth;
-    garlandWidth = width;
-    clearTimeout(resizeTimer);
-    if (!first) {
-      resizeTimer = setTimeout(queueGarland, RESIZE_SETTLE_MS);
-    }
-  }
-}).observe($('top'));
-document.fonts.ready.then(queueGarland);
-
 makeLoopIcons();
 start(null);
-// The header and footer chains are drawn once the page has appeared and the browser is idle
-queueGarland();
 </script>
 </body>
 </html>

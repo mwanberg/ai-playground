@@ -90,6 +90,11 @@ void main(){
   lit+=vec3(.0150,.0082,.0046)*exp(-r2)*uAvg*wall*(q.y>853.?1.5:1.);
   lit+=vec3(.030,.017,.007)*exp(-sd*sd/(2.*150.*150.))*uStar*wall*.8;
   vec3 ni=mix(lin(texture(tNRoom,ruv).rgb),lin(texture(tNight,uv).rgb),max(w,mask));
+  // The night layers have no shadow under the tree: a wide pool on the floor, and a tight one from the blurred outline
+  // of the tree and presents, moved down. The lit photo has its own, so these fade as the bulbs come on
+  vec2 pool=(q-vec2(437.,1025.))/vec2(440.,140.); float touching=textureLod(tData,clamp((q-vec2(0.,20.))/PH,.002,.998),5.).b;
+  float shadow=1.-(1.-.75*exp(-dot(pool,pool)*1.4))*(1.-.8*smoothstep(.0,.85,touching));
+  ni*=1.-shadow*wall*smoothstep(853.,900.,q.y)*(1.-smoothstep(.0,.6,uAvg));
   float pd=length(p-uPtr.xy); float pg=exp(-pd*pd/(2.*78.*78.))*uPtr.z;
   vec3 col=lit*(1.+pg*.55)+ni*uMoon+(ni*vec3(1.5,.86,.40))*pg*.55;
   for(int i=0;i<6;i++){ vec4 s=uSing[i]; if(s.w<=0.)continue; float d=length(q-s.xy)/s.z; if(d>4.5)continue; // a bauble glows from within while its note rings
@@ -283,8 +288,10 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
     zoom = 1.045,
     zoomGoal = 1.045;
   const star = { L: 0, from: 0, to: 0, t0: 0, dl: 0, dur: 1, bump: 0 },
-    ease = { dim: 1, moon: 1, expo: 1.25 },
-    goal = { dim: 1, moon: 1, expo: 1.25 };
+    // Moonlight before the tree is lit: enough to see the room by. The lights go out to a darker one in the surprise
+    OPENING_MOON = 3,
+    ease = { dim: 1, moon: OPENING_MOON, expo: 1.25 },
+    goal = { dim: 1, moon: OPENING_MOON, expo: 1.25 };
   let giftShown = 0,
     giftGoal = 0,
     giftGlow = 0,
@@ -1150,7 +1157,7 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
       startFade(b, 0, (b.y / 1100) * 0.7 + random(0, 0.25), 0.6, 0);
     }
     startFade(star, 0, 0, 0.8, 0);
-    Object.assign(goal, { dim: 1, moon: 1, expo: 1.25 });
+    Object.assign(goal, { dim: 1, moon: OPENING_MOON, expo: 1.25 });
     zoomGoal = 1.045;
     sounds && sounds.cut();
     schedule(1.5, () => {
@@ -1446,7 +1453,8 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
             const d2 = (b.x - pointer.sx) ** 2 + (b.y - pointer.sy) ** 2;
             I += Math.exp(-d2 / 3200) * 0.16 * pointer.s;
           }
-          if (phase === 'dark' && !calm)
+          // Not inside the presents, where the wide glow reads as light moving under the paper
+          if (phase === 'dark' && !calm && b.k !== 2)
             I += 0.07 * Math.pow(Math.max(0, Math.sin(now * b.w2 * 3 + b.p2)), 24);
         }
       }
@@ -1645,7 +1653,7 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
         dy = pointer.sy - o.y,
         d = Math.hypot(dx, dy) + 1,
         near = Math.exp((-d * d) / 26000) * pointer.s,
-        lit = averageGlow * 0.35 + 0.06 * ease.moon,
+        lit = averageGlow * 0.35 + 0.06 * Math.min(1, ease.moon),
         a = (near * 0.8 + o.fl * 1.3 + 0.1) * lit * 2.2,
         q = Math.min(0.62, d / 240) * pointer.s;
       const gx = mix(-0.36, (dx / d) * q, pointer.s),

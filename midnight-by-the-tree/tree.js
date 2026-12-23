@@ -1823,12 +1823,16 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
   let lastFrame = 0,
     slowTime = 0,
     frameCount = 0;
+  // Saves power on fast screens by drawing on every second refresh at 120 Hz. Under 10 ms, so a 60, 75 or 90 Hz screen
+  // still draws on every one, with no uneven steps
+  const MIN_FRAME_MS = 10;
   function loop(t) {
     requestAnimationFrame(loop);
     if (!ready || paused || document.hidden) {
       lastFrame = t;
       return;
     }
+    if (t - lastFrame < MIN_FRAME_MS) return;
     const raw = (t - lastFrame) / 1000;
     lastFrame = t;
     stepScene(clamp(raw, 0, 0.05));

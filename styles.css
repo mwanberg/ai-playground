@@ -917,6 +917,13 @@
     color: var(--color-text-muted);
   }
 
+  /* On the stretched card link's layer and later in the source, so it covers
+     that link and takes its own clicks. */
+  .card-description a {
+    position: relative;
+    z-index: var(--layer-link);
+  }
+
   /* The auto margin takes up any spare height, so dates line up along the
      bottom of a row whatever the description lengths. */
   .card-date {

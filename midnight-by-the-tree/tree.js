@@ -250,6 +250,12 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
   };
 
   /* ---------------------------------------------------------------- framing */
+  // What each of the keyboard's buttons outlines, as left, top, width and height in photo pixels
+  const SCENE_BUTTONS = {
+    bauble: [100, 160, 660, 870],
+    topper: [STAR.x - 70, STAR.y - 70, 140, 140],
+    present: [GIFT.x - 78, 1000, 156, 184],
+  };
   let view = { x: 437, y: 540, s: 0.5, wide: false },
     maxPixelRatio = 2;
   function layout() {
@@ -261,7 +267,7 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
     const wide = viewWidth / viewHeight > 1.15,
       y0 = wide ? -46 : -128,
       y1 = wide ? 1204 : 1176,
-      bar = wide ? 0 : 50, // On a phone the buttons get their own strip, clear of the presents
+      bar = wide ? 0 : Math.max(50, byId('keep').offsetHeight - 6), // On a phone the buttons get their own strip, clear of the presents
       uw = 700;
     const s = Math.min(viewWidth / uw, (viewHeight - bar) / (y1 - y0)),
       ex = (viewHeight - bar) / s - (y1 - y0),
@@ -269,11 +275,21 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
     view = { x: 437, y: top + viewHeight / s / 2, s, wide };
     document.documentElement.style.setProperty('--sky', Math.max(64, (34 - top) * s) + 'px');
     document.documentElement.style.setProperty('--tree', Math.round(310 * s) + 'px');
+    for (const [id, [x, y, width, height]] of Object.entries(SCENE_BUTTONS))
+      Object.assign(byId(id).style, {
+        left: viewWidth / 2 + (x - view.x) * s + 'px',
+        top: viewHeight / 2 + (y - view.y) * s + 'px',
+        width: width * s + 'px',
+        height: height * s + 'px',
+      });
   }
-  addEventListener('resize', () => {
+  const refit = () => {
     layout();
     merryWords.fit();
-  });
+    if (paused && ready) drawScene(); // Resizing a canvas clears it, and no frame is coming
+  };
+  addEventListener('resize', refit);
+  document.fonts.ready.then(refit); // The page's font can change how many rows the controls take
 
   /* ---------------------------------------------------------------- state */
   let now = 0,
@@ -282,6 +298,7 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
     sounds = null,
     audio = null,
     muted = false,
+    paused = false,
     lastTouch = 0,
     livingTime = 0,
     lastHint = -1e9,
@@ -722,7 +739,8 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
   }
   function startSound() {
     // Called at the end of every touch until the sound starts: phones only allow it from a completed tap
-    if (muted || (audio && audio.state === 'running' && mediaElement && !mediaElement.paused)) return;
+    if (muted || paused || (audio && audio.state === 'running' && mediaElement && !mediaElement.paused))
+      return;
     const C = window.AudioContext || window.webkitAudioContext;
     if (!C) return;
     try {
@@ -751,9 +769,23 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
       if (!playMusicBox()) sounds.bell(frequency('D5'), 0.4, 0, 'r');
     }
   }
+  // Whether the scene has sound, which a pause holds without changing
+  const audible = () => (paused ? started && !muted : soundOn());
   const updateSoundLabel = () => {
-    byId('snd').textContent = soundOn() ? 'Sound off' : 'Sound on';
+    byId('snd').textContent = audible() ? 'Sound off' : 'Sound on';
   };
+  function setPaused(value) {
+    paused = value;
+    byId('pause').textContent = paused ? 'Play' : 'Pause';
+    updateControls();
+    if (paused) {
+      if (audio) audio.suspend();
+      if (mediaElement) mediaElement.pause();
+    } else if (!muted) {
+      if (audio) audio.resume(); // A suspend just asked for can still be under way, when startSound() would see the audio as running
+      startSound();
+    }
+  }
   function wake(x, y) {
     if (phase !== 'dark' && phase !== 'fading') return;
     cues.length = 0;
@@ -764,6 +796,7 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
     byId('go').hidden = true;
     if (fromKeyboard) stage.focus(); // Hiding the focused button would drop focus to the top of the page
     showMessage('open', false);
+    byId('keep').classList.add('waking');
     for (const b of bulbs) {
       const up = clamp((1085 - b.y) / 940);
       startFade(b, 1, b.k === 2 ? random(0.1, 0.9) : 0.7 + up * 5.4 + random(0, 0.55), random(0.5, 1.1), 0.9);
@@ -809,14 +842,15 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
     }
   }
   const showControls = (on) => {
-    byId('keep').classList.toggle('on', on);
+    byId('keep').classList.remove('waking');
+    for (const id of ['keep', 'on-scene']) byId(id).classList.toggle('on', on);
     updateControls();
     updateSoundLabel();
   };
   const updateControls = () => {
-    const busy = phase === 'midnight';
-    byId('keep').classList.toggle('low', busy);
-    byId('sup').setAttribute('aria-disabled', busy); // Not `disabled`, which takes the button just pressed out of the tab order
+    // Not `disabled`, which takes the button just pressed out of the tab order
+    byId('sup').setAttribute('aria-disabled', paused || phase === 'midnight');
+    for (const id in SCENE_BUTTONS) byId(id).setAttribute('aria-disabled', paused);
   };
 
   /* The surprise, in seconds from the moment the tree dims. Every beat hands over to the next:
@@ -964,9 +998,10 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
     if (!calm) for (let i = 0; i < 46; i++) dust(STAR.x + random(-34, 34), STAR.y + random(-30, 40), 1.7, 7);
   }
   function midnight() {
-    if (phase !== 'living' && phase !== 'after') return;
+    if (paused || (phase !== 'living' && phase !== 'after')) return;
     if (phase === 'after') cues.length = 0;
     phase = 'midnight';
+    byId('sup').textContent = 'Replay surprise';
     phaseStart = now;
     askingStillness = false;
     pointer.to = 0;
@@ -984,6 +1019,8 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
       soundOn() && sounds.breath(1.9, 0.2);
       Object.assign(goal, { moon: 1, expo: 1.2 });
       giftGoal = 0;
+      if (document.activeElement === byId('present')) stage.focus();
+      byId('present').hidden = true;
       describe(DARK_TREE);
       for (const b of bulbs) startFade(b, 0, (b.y / 1100) * 0.5 + random(0, 0.35), random(0.3, 0.6), 0);
       startFade(star, 0, 0, 0.7, 0);
@@ -1083,6 +1120,7 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
     });
     schedule(CUE.present, () => {
       giftGoal = 1;
+      byId('present').hidden = false;
       describe(TREE_WITH_PRESENT);
       announce('A new present appears under the tree.');
       giftGlow = 1.25;
@@ -1138,20 +1176,23 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
   }
   function reset() {
     // back to the very beginning: dark room, no present, waiting for a touch
+    if (paused) setPaused(false);
     cues.length = 0;
     tune.line = tune.note = 0;
     phase = 'fading';
+    byId('sup').textContent = 'Surprise me';
     phaseStart = now;
     askingStillness = false;
     lastHint = -1e9;
     sweepStart = -9;
     ['still', 'merry', 'hear'].forEach((i) => showMessage(i, false, true));
-    const controlFocused = byId('keep').contains(document.activeElement);
+    const controlFocused = document.activeElement?.closest('#keep, #on-scene');
     if (controlFocused) stage.focus();
     showControls(false);
     describe(DARK_TREE);
     announce('');
     giftGoal = 0;
+    byId('present').hidden = true;
     for (const m of motes) if (!m.amb) m.life = Math.min(m.life, m.age + 0.8);
     for (const b of bulbs) {
       startFade(b, 0, (b.y / 1100) * 0.7 + random(0, 0.25), 0.6, 0);
@@ -1206,34 +1247,33 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
     return best;
   };
   const onTree = (x, y) => y > 40 && y < 1080 && Math.abs(x - 425) < treeHalfWidth(y) * 1.12;
-  function touch(x, y) {
-    if (giftShown > 0.5 && Math.abs(x - GIFT.x) < 74 && y > 1012 && y < 1180) {
-      giftGlow = 1;
-      if (soundOn())
-        [0, 2, 4, 6, 9].forEach((k, i) =>
-          sounds.bell(sounds.scale[k], 0.5, -0.2 + i * 0.1, 'r', audio.currentTime + i * 0.11),
-        );
-      if (!calm)
-        for (let i = 0; i < 34; i++) {
-          dust(x + random(-60, 60), 1050 + random(-20, 60), 2.2, 5);
-          motes[motes.length - 1].vy = random(-70, -20);
-        }
-      if (phase === 'after') {
-        showMessage('merry', true);
-        schedule(9, () => showMessage('merry', false));
+  function touchPresent(x) {
+    giftGlow = 1;
+    if (soundOn())
+      [0, 2, 4, 6, 9].forEach((k, i) =>
+        sounds.bell(sounds.scale[k], 0.5, -0.2 + i * 0.1, 'r', audio.currentTime + i * 0.11),
+      );
+    if (!calm)
+      for (let i = 0; i < 34; i++) {
+        dust(x + random(-60, 60), 1050 + random(-20, 60), 2.2, 5);
+        motes[motes.length - 1].vy = random(-70, -20);
       }
-      return;
+    if (phase === 'after') {
+      showMessage('merry', true);
+      schedule(9, () => showMessage('merry', false));
     }
+  }
+  function touchStar() {
+    if (now - (star.hit || -9) <= 0.7) return;
+    star.hit = now;
+    star.fl = 1;
+    starlight(0.6);
+  }
+  function touch(x, y) {
+    if (giftShown > 0.5 && Math.abs(x - GIFT.x) < 74 && y > 1012 && y < 1180) return touchPresent(x);
     const o = baubleUnder(x, y, 4);
     if (o) return ringBauble(o, 1);
-    if (Math.hypot(x - STAR.x, y - STAR.y) < 66) {
-      if (now - (star.hit || -9) > 0.7) {
-        star.hit = now;
-        star.fl = 1;
-        starlight(0.6);
-      }
-      return;
-    }
+    if (Math.hypot(x - STAR.x, y - STAR.y) < 66) return touchStar();
     if (onTree(x, y) || y > 850) {
       ripples.push({ x, y, t: now });
       if (ripples.length > 5) ripples.shift();
@@ -1285,6 +1325,7 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
     lastY = y;
   }
   stage.addEventListener('pointerdown', (e) => {
+    if (paused) return;
     const [x, y] = toScene(e);
     lastX = pointer.x = x;
     lastY = pointer.y = y;
@@ -1306,6 +1347,7 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
     passive: false,
   });
   addEventListener('pointermove', (e) => {
+    if (paused) return;
     if (e.pointerType === 'mouse') {
       pointer.to = Math.max(pointer.to, 0.8);
       pointer.hover = true;
@@ -1339,7 +1381,7 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
     startSound();
   }); // keyboard and screen readers
   byId('snd').addEventListener('click', () => {
-    if (soundOn()) {
+    if (audible()) {
       muted = true;
       sounds.mute(true);
       if (mediaElement) mediaElement.pause();
@@ -1351,13 +1393,27 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
     showMessage('hear', false);
     updateSoundLabel();
   });
+  byId('pause').addEventListener('click', () => setPaused(!paused));
   byId('sup').addEventListener('click', midnight);
   byId('out').addEventListener('click', reset);
+  const ringAnyBauble = () => ringBauble(baubles[Math.floor(Math.random() * baubles.length)], 0.9);
+  // The keyboard and screen readers get a button for each thing a pointer can touch
+  for (const [id, act] of [
+    ['bauble', ringAnyBauble],
+    ['topper', touchStar],
+    ['present', () => touchPresent(GIFT.x)],
+  ])
+    byId(id).addEventListener('click', () => {
+      if (paused) return;
+      lastTouch = now;
+      act();
+    });
   addEventListener('keydown', (e) => {
     if (e.key === ' ' && [document.body, stage].includes(document.activeElement) && phase !== 'dark') {
       e.preventDefault();
+      if (paused) return;
       lastTouch = now;
-      ringBauble(baubles[Math.floor(Math.random() * baubles.length)], 0.9);
+      ringAnyBauble();
     }
   });
   document.addEventListener('visibilitychange', () => {
@@ -1751,7 +1807,7 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
     frameCount = 0;
   function loop(t) {
     requestAnimationFrame(loop);
-    if (!ready || document.hidden) {
+    if (!ready || paused || document.hidden) {
       lastFrame = t;
       return;
     }

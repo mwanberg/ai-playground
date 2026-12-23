@@ -119,6 +119,21 @@
       border-radius: 12px;
     }
 
+    /* Buttons for the keyboard and screen readers, over what they touch. The script places them */
+    #on-scene {
+      visibility: hidden;
+    }
+
+    #on-scene.on {
+      visibility: visible;
+    }
+
+    #on-scene button {
+      position: fixed;
+      z-index: 3;
+      pointer-events: none;
+    }
+
     /* MESSAGES: above the star, or beside it when the room is wide */
 
     /* Visibility changes with the opacity, so a message or control that cannot be seen cannot be read or focused either */
@@ -216,12 +231,28 @@
       transition: opacity 2s, visibility 2s;
     }
 
-    #keep.on {
+    #keep:is(.waking, .on) {
       opacity: 1;
       visibility: visible;
     }
 
+    /* While the tree is lighting, only Pause shows; the others fade in beside it once it is lit */
+    #keep.waking button:not(#pause) {
+      visibility: hidden;
+    }
+
+    #keep.on button:not(#pause) {
+      animation: arrive 2s;
+    }
+
+    @keyframes arrive {
+      from {
+        opacity: 0;
+      }
+    }
+
     #keep button {
+      min-width: 56px;
       min-height: 56px;
       padding: 0 20px;
       font-size: 16px;
@@ -231,7 +262,7 @@
       pointer-events: none;
     }
 
-    #keep.on button {
+    #keep:is(.waking, .on) button {
       pointer-events: auto;
     }
 
@@ -240,21 +271,12 @@
       opacity: 1;
     }
 
-    /* During the surprise */
-    #keep.low {
-      opacity: .38;
-    }
-
     #keep button[aria-disabled="true"] {
       opacity: .35;
       cursor: default;
     }
 
-    /* With the keyboard on a control, the fading moves from the whole button to its text, so the focus ring stays bright */
-    #keep.low:has(:focus-visible) {
-      opacity: 1;
-    }
-
+    /* With the keyboard on it, the fading moves from the whole button to its text, so the focus ring stays bright */
     #keep button[aria-disabled="true"]:focus-visible {
       opacity: 1;
       color: color-mix(in srgb, var(--control) 35%, transparent);
@@ -265,6 +287,12 @@
       #snd {
         margin-inline-end: auto;
       }
+
+      /* One width for Pause and Play, so the button beside it stays put */
+      #keep #pause {
+        min-width: 5em;
+        text-align: start;
+      }
     }
 
     @media (max-width: 460px) {
@@ -273,7 +301,14 @@
       }
 
       #keep button {
-        padding: 0 14px;
+        padding: 0 8px;
+      }
+    }
+
+    /* Too narrow for one row: two rows of two */
+    @media (max-width: 350px) {
+      #keep button {
+        flex: 1 1 40%;
       }
     }
 
@@ -282,6 +317,10 @@
       #keep,
       #stage {
         transition-duration: .6s;
+      }
+
+      #keep.on button:not(#pause) {
+        animation-duration: .6s;
       }
     }
   </style>
@@ -300,7 +339,13 @@
     <p id="status" class="visually-hidden" role="status"></p>
     <canvas id="glint" width="1" height="1" aria-hidden="true"></canvas>
     <button type="button" id="go" aria-label="Light the tree (plays music)"></button>
+    <div id="on-scene">
+      <button type="button" id="bauble" aria-label="Ring a bauble"></button>
+      <button type="button" id="topper" aria-label="Touch the star"></button>
+      <button type="button" id="present" aria-label="Touch the present" hidden></button>
+    </div>
     <div id="keep">
+      <button type="button" id="pause">Pause</button>
       <button type="button" id="snd">Sound on</button>
       <button type="button" id="sup">Surprise me</button>
       <button type="button" id="out">Reset scene</button>

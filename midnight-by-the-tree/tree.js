@@ -49,8 +49,9 @@
     p2: random(0, TAU),
     hue: random(-0.06, 0.06),
   }));
-  // A bauble: position x, y; radius r; kind k; depth d; fl a flash; sg how brightly it glows while a note rings; w when it last rang
-  const baubles = plates.scene.orn.map(([x, y, r, k, d]) => ({ x, y, r, k, d, fl: 0, w: 0 }));
+  /* A bauble: position x, y; radius r; kind k (r red, d dark red, s silver, w white, f felt); depth d; fl a flash; sg how
+     brightly it glows while a note rings; hover how far it has lit under the mouse, 0 to 1; w when it last rang */
+  const baubles = plates.scene.orn.map(([x, y, r, k, d]) => ({ x, y, r, k, d, fl: 0, hover: 0, w: 0 }));
 
   /* ---------------------------------------------------------------- shaders */
   const SCENE_VERTEX = `#version 300 es
@@ -304,7 +305,7 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
     lastHint = -1e9,
     zoom = 1.045,
     zoomGoal = 1.045;
-  const star = { L: 0, from: 0, to: 0, t0: 0, dl: 0, dur: 1, bump: 0 },
+  const star = { L: 0, from: 0, to: 0, t0: 0, dl: 0, dur: 1, bump: 0, hover: 0 },
     // Moonlight before the tree is lit: enough to see the room by. The lights go out to a darker one in the surprise
     OPENING_MOON = 3,
     ease = { dim: 1, moon: OPENING_MOON, expo: 1.25 },
@@ -776,6 +777,7 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
   };
   function setPaused(value) {
     paused = value;
+    stage.style.cursor = ''; // Nothing in the scene answers a click during a pause
     byId('pause').textContent = paused ? 'Play' : 'Pause';
     updateControls();
     if (paused) {
@@ -1269,11 +1271,17 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
     star.fl = 1;
     starlight(0.6);
   }
+  const present = { hover: 0 };
+  // What a touch at a point would reach: the present, a bauble, the star, or nothing
+  const targetAt = (x, y) => {
+    if (giftShown > 0.5 && Math.abs(x - GIFT.x) < 74 && y > 1012 && y < 1180) return present;
+    return baubleUnder(x, y, 4) || (Math.hypot(x - STAR.x, y - STAR.y) < 66 ? star : null);
+  };
   function touch(x, y) {
-    if (giftShown > 0.5 && Math.abs(x - GIFT.x) < 74 && y > 1012 && y < 1180) return touchPresent(x);
-    const o = baubleUnder(x, y, 4);
-    if (o) return ringBauble(o, 1);
-    if (Math.hypot(x - STAR.x, y - STAR.y) < 66) return touchStar();
+    const target = targetAt(x, y);
+    if (target === present) return touchPresent(x);
+    if (target === star) return touchStar();
+    if (target) return ringBauble(target, 1);
     if (onTree(x, y) || y > 850) {
       ripples.push({ x, y, t: now });
       if (ripples.length > 5) ripples.shift();
@@ -1442,6 +1450,11 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
     pointer.s += (pointer.to - pointer.s) * k(pointer.to ? 5 : 1.6);
     pointer.sx += (pointer.x - pointer.sx) * k(11);
     pointer.sy += (pointer.y - pointer.sy) * k(11);
+    // Every frame, since the present can appear under a mouse that is not moving
+    const lit = phase !== 'dark' && phase !== 'fading',
+      over = pointer.hover && lit ? targetAt(pointer.x, pointer.y) : null;
+    stage.style.cursor = over ? 'pointer' : '';
+    for (const o of [...baubles, star, present]) o.hover += ((o === over ? 1 : 0) - o.hover) * k(9);
     if (!calm) {
       const tx = Math.sin(now * 0.21) * 5,
         ty = Math.sin(now * 0.16 + 1) * 2.5; // A slow drift, independent of the pointer
@@ -1524,7 +1537,8 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
       star.L *
         mix(1, ease.dim, 0.8) *
         (1 + (calm ? 0 : 0.05 * Math.sin(now * 0.9) + 0.03 * Math.sin(now * 2.3))) +
-      star.fl * 0.55;
+      star.fl * 0.55 +
+      star.hover * 0.22;
     while (ripples.length && now - ripples[0].t > 4) ripples.shift();
     while (swings.length && now - swings[0].t > 5) swings.shift();
     for (const o of baubles)
@@ -1587,6 +1601,8 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
       }
     }
   }
+  // The glow multiplies a bauble's own brightness, so silver and white ones need less of it to look as lit as red ones
+  const hoverGlow = (o) => o.hover * (o.k === 's' || o.k === 'w' ? 0.07 : 0.18);
   function drawScene() {
     const U = (p, o) => {
       for (const q in o) {
@@ -1643,11 +1659,13 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
     gl.uniform4fv(m.u.uSw, sw);
     {
       const a = new Float32Array(24);
+      // Hovering is a softer version of the glow of a ringing bauble
       baubles
-        .filter((o) => o.sg)
-        .sort((x, y) => y.sg - x.sg)
+        .map((o) => ({ ...o, glow: Math.max(o.sg || 0, hoverGlow(o)) }))
+        .filter((o) => o.glow > 0.002)
+        .sort((x, y) => y.glow - x.glow)
         .slice(0, 6)
-        .forEach((o, i) => a.set([o.x, o.y, o.r, o.sg], i * 4));
+        .forEach((o, i) => a.set([o.x, o.y, o.r, o.glow], i * 4));
       gl.uniform4fv(m.u.uSing, a);
     }
     U(m, {
@@ -1655,7 +1673,7 @@ void main(){float r=length(u);if(r>1.)discard;float e=(1.-r)*(1.-r),g;
       uCam: [camera.x, camera.y],
       uView: [view.x, view.y, upx, 0],
       uGiftBox: GIFT.box,
-      uGlow: giftGlow * giftShown,
+      uGlow: (giftGlow + present.hover * 0.3) * giftShown,
       uPtr: [pointer.sx, pointer.sy, pointer.s],
       uT: now % 100,
       uAvg: averageGlow,

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How “Midnight by the tree” was made</title>
+<meta name="description" content="How one photo became an interactive Christmas tree: the requests, the tools, the lighting, the sounds, and the mistakes, with demos to try.">
+<!--
+  Original photo: "Christmas Tree" by William Warby (@wwarby) on Unsplash
+         https://unsplash.com/photos/a-small-christmas-tree-with-presents-under-it-B7zVHTCTtQM
+         Used under the Unsplash License: https://unsplash.com/license
+  Music: "Silent Night", Franz Xaver Gruber, 1818. "Shchedryk", Mykola Leontovych, 1916. Public domain melodies.
+  Type:  IM Fell English, digitized by Igino Marini, and Alegreya Sans, by Juan Pablo del Peral. SIL Open Font License.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"IM Fell English";src:url(../fonts/im-fell-english-latin.woff2) format("woff2");font-display:swap}
+/* One palette in both themes: the page starts in the photo's bright room and stays in its dark one. */
+:root{color-scheme:dark;--night:#15110e;--pine:#13231b;--panel:#0d0b0a;--ink:#f1e7d9;--soft:#c3b5a3;--line:#3d342b;--gold:#ffcf85;--red:#c8262c;--blue:#7db8f5;--g:max(5vw,18px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--night);color:var(--ink);font:400 18px/1.55 "Alegreya Sans",Candara,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-height:1.06;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.2vw,56px)}h2{font-size:clamp(30px,4vw,44px)}h3{font-size:21px;line-height:1.25;margin:0 0 6px;font-weight:700}
+p{margin:0 0 14px;max-width:62ch}a{color:var(--gold);text-underline-offset:3px}ul,ol{margin:0 0 14px;padding-left:20px;max-width:62ch}li{margin:0 0 8px}
+img,video,svg,canvas{display:block;max-width:100%;height:auto}figure{margin:0}figcaption,.s{font-size:16px;line-height:1.45;color:var(--soft)}figcaption{padding-top:9px;max-width:60ch}
+section{padding:clamp(48px,7vw,96px) var(--g)}.in{max-width:1180px;margin:0 auto}.pine{background:var(--pine)}
+.two{display:grid;gap:clamp(24px,4vw,56px)}@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.two.w{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.gap{margin-top:clamp(36px,5vw,64px)}.open{display:grid;gap:18px}@media(min-width:860px){.open{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end}.open p{margin:0}}pre{overflow-x:auto;background:var(--panel);padding:14px 16px;border-radius:8px;font:15px/1.6 ui-monospace,Menlo,Consolas,monospace;margin:0 0 16px}@media(max-width:600px){pre{font-size:13px;padding:12px}}code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86em;overflow-wrap:anywhere}pre code{font-size:1em}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{position:relative;isolation:isolate;color:#f1e7d9;transition:color 1s;--t:clamp(112px,30vw,128px)}
+.hero[data-s="0"]{color:#29201a}
+.layer{position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity 1.3s;overflow:hidden;background:linear-gradient(var(--w) 0 calc(var(--t) + 98.6vw),var(--f) 0)}
+.layer.on{opacity:1}@media(min-width:860px){.layer:first-child::before{content:"";position:absolute;left:0;right:0;top:70.6%;height:3.4%;background:linear-gradient(#cfcac6 0 3px,#eeebe8 0 34%,#d9d4d0 0 40%,#e9e6e3 0)}}
+.layer img{position:absolute;left:0;top:var(--t);width:100%;aspect-ratio:3/4;max-width:none;-webkit-mask-image:linear-gradient(transparent,#000 7%,#000 95%,transparent);mask-image:linear-gradient(transparent,#000 7%,#000 95%,transparent)}
+.hero h1{height:var(--t);padding:22px var(--g) 0}.slot{aspect-ratio:3/4}.tell{padding:14px var(--g) 44px}
+.wire{position:relative;margin:0 calc(var(--g)*-1) 12px;padding:0 var(--g);display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#string{position:absolute;left:0;top:0;width:100%;height:112px;overflow:visible;pointer-events:none}
+.wire button{position:relative;padding:92px 0 6px;font-size:16px;line-height:1.15;text-align:center}.wire button[aria-pressed=true]{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+#string .lit{opacity:0;transition:opacity .9s}#string .b0 .lit,.hero:not([data-s="0"]) #string .b1 .lit,.hero[data-s="2"] #string .b2 .lit,.hero[data-s="3"] #string .b2 .lit,.hero[data-s="3"] #string .b3 .lit{opacity:1}.hero[data-s="0"] #string .b0 .halo-out{opacity:.6}.hero:not([data-s="0"]) .cast{opacity:.25}
+.cap{min-height:5.4em;font-size:19px}.hero .who{font-size:16px;opacity:.86}.hero a{color:inherit;font-weight:700}
+@media(min-width:860px){.hero{--h:min(100vh,1000px,82vw);min-height:var(--h);display:grid;grid-template-columns:minmax(0,1fr) calc(var(--h)*.68);grid-template-rows:auto 1fr;column-gap:20px;max-width:none}
+.layer{background:linear-gradient(var(--w) 0 74%,var(--f) 0)}.layer img{left:auto;right:max(0px,calc((100vw - 1400px)/2));top:0;width:auto;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 88%,transparent)}
+.wire{margin:12px 0 12px;padding:0}.hero h1,.tell{grid-column:1;height:auto;padding-left:max(var(--g),calc((100vw - 1180px)/2));padding-right:0;max-width:calc(max(var(--g),(100vw - 1180px)/2) + 540px)}.hero h1{padding-top:clamp(40px,9vh,96px)}.slot{grid-column:2;grid-row:1/3;aspect-ratio:auto}.tell{padding-top:22px;display:flex;flex-direction:column}.lede{order:-1}}
+nav{background:var(--panel);border-block:1px solid var(--line)}nav div{display:flex;gap:4px;overflow-x:auto;padding:0 max(calc(var(--g) - 10px),calc((100vw - 1200px)/2))}nav a{flex:none;padding:11px 10px;min-height:46px;color:var(--ink);text-decoration:none;font-size:17px}nav a:hover{color:var(--gold)}@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:700px){.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--g)*-1);padding:0 var(--g) 6px;scroll-padding:0 var(--g)}.strip>*{flex:0 0 76%;scroll-snap-align:start}}
+.demo{background:var(--panel);border-radius:14px;padding:clamp(12px,2vw,22px)}#lamp{width:100%;aspect-ratio:3/4;border-radius:8px;touch-action:pan-y;cursor:crosshair;background:#0d0b0a url(images/stage-4.jpg) center/cover}
+label{display:block}.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}input[type=range]::-webkit-slider-runnable-track{height:3px;background:#8f7a62;border-radius:2px}input[type=range]::-moz-range-track{height:3px;background:#8f7a62}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-15px;border-radius:50%;background:url(images/ball.png) center/100%;border:0;box-shadow:0 2px 8px #000a}input[type=range]::-moz-range-thumb{width:32px;height:32px;border:0;border-radius:50%;background:url(images/ball.png) center/100%}
+.pick{min-height:44px;padding:8px 14px;border:1.5px solid #6d5d4c;border-radius:22px;line-height:1.2}.pick[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#24180a;font-weight:700}
+.sw{display:grid;grid-template-columns:52px minmax(0,1fr);gap:2px 12px;align-items:start;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}.sw input{appearance:none;-webkit-appearance:none;width:52px;height:30px;margin:0;border-radius:15px;background:#4a4038;position:relative;cursor:pointer}.sw input::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#a89a8a;transition:left .2s}.sw input:checked{background:#8f6a35}.sw input:checked::after{left:26px;background:#ffd896;box-shadow:0 0 12px #ffc86a}.sw b{font-size:18px}.sw .s{grid-column:2}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}@media(min-width:700px){.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}.tiles.c4{grid-template-columns:repeat(4,minmax(0,1fr))}}.tiles b{display:block;color:var(--ink)}.tiles img{width:100%;border-radius:6px}
+#cam{width:100%;aspect-ratio:580/296;border-radius:8px;background:url(images/corners.jpg) center/cover}#cam line,#cam polyline{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}.halo{stroke:#0b1a2b;stroke-width:6;opacity:.6}.bl{stroke:#6db4ff;stroke-width:2.6}.or{stroke:#ffd23f;stroke-width:3}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:6px 0 0}.read b{display:block;font:400 34px/1.1 "IM Fell English",Georgia,serif}.key span{display:inline-flex;align-items:center;gap:7px;margin:0 16px 4px 0}.key i{width:20px;height:4px;border-radius:2px}
+#miss{width:100%;height:170px;overflow:visible}svg text{fill:var(--soft);font:15px "Alegreya Sans",sans-serif}svg .hi{fill:var(--ink)}
+.see{position:relative;border-radius:8px;overflow:hidden;background:#0d0b0a}.see img{width:100%;aspect-ratio:760/300;object-fit:fill}.see i{position:absolute;top:0;bottom:0;width:2px;background:#fff;left:0;opacity:0}.see span{position:absolute;font-size:15px;line-height:1.15;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}.ring{position:relative;display:flex;align-items:center;gap:12px;text-align:left;line-height:1.2;min-height:84px;padding:20px 0 0 72px}
+.ring::before{content:"";position:absolute;left:0;top:0;width:64px;height:84px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 84'%3E%3Cpath d='M27.5 40.5l14 8.5-14 8.5z' fill='%23fff6e2' stroke='%23300406' stroke-opacity='.55' stroke-width='5' stroke-linejoin='round' paint-order='stroke'/%3E%3Cpath d='M27.5 40.5l14 8.5-14 8.5z' fill='%23fff6e2' stroke='%23fff6e2' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0/64px 84px,url(images/bauble.png) 0 0/64px 84px;transform-origin:50% 0}
+.ring::after{content:"";position:absolute;left:-28px;top:-11px;width:120px;height:120px;border-radius:50%;background:radial-gradient(#ffe2a855 0,#ffb45a4d 26%,#ff9a3f33 42%,transparent 70%);opacity:0;transition:opacity .4s;pointer-events:none}.ring.on::after{opacity:1}
+.ring.on::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 84'%3E%3Cg stroke='%23300406' stroke-opacity='.55' stroke-width='4' fill='%23fff6e2' paint-order='stroke'%3E%3Crect x='23.5' y='40' width='6' height='18' rx='1.5'/%3E%3Crect x='34.5' y='40' width='6' height='18' rx='1.5'/%3E%3C/g%3E%3C/svg%3E"),url(images/bauble.png);animation:sway 3s linear}
+@keyframes sway{0%{transform:rotate(0)}6%{transform:rotate(9deg)}20%{transform:rotate(-7deg)}34%{transform:rotate(5deg)}48%{transform:rotate(-3.4deg)}62%{transform:rotate(2.2deg)}76%{transform:rotate(-1.2deg)}90%{transform:rotate(.5deg)}100%{transform:rotate(0)}}
+.ring b{display:block}.nums{font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--gold);word-spacing:.5em;height:6em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.steps3{display:grid;gap:26px}@media(min-width:860px){.steps3{grid-template-columns:3fr 3fr 6fr}}
+.bars{display:grid;grid-template-columns:minmax(84px,auto) minmax(0,1fr);gap:6px 14px;align-items:center;max-width:680px}.bars div{height:15px;border-radius:0 4px 4px 0;background:#8f8272;position:relative}.bars div+div{background:var(--gold);margin-top:3px}.bars div::after{content:attr(data-v);position:absolute;left:100%;top:50%;transform:translateY(-50%);padding-left:8px;white-space:nowrap;font-size:16px;line-height:1}
+table{border-collapse:collapse;width:100%;font-size:17px;line-height:1.4}th{text-align:left;color:var(--soft);font-weight:500;padding:8px 14px 8px 0;border-bottom:1.5px solid #6d5d4c}td{padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:700}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}}
+#tune{width:100%;height:290px}
+.film{display:grid;gap:22px}@media(min-width:760px){.film{grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:start}}.film video{width:100%;max-width:340px;margin:0 auto;aspect-ratio:432/800;border-radius:10px;background:#0d0b0a}
+#score{width:100%;height:352px;cursor:pointer;touch-action:pan-y}.cues{display:grid;gap:0 18px;margin-top:10px}@media(min-width:1000px){.cues{grid-template-columns:repeat(2,minmax(0,1fr))}}.cues button{display:grid;grid-template-columns:48px minmax(0,1fr);text-align:left;min-height:44px;padding:9px 6px;border-bottom:1px solid var(--line);line-height:1.3}.cues button span:first-child{color:var(--soft);font-variant-numeric:tabular-nums}.cues button.on{color:var(--gold)}
+.rounds{list-style:none;padding:0;margin:26px 0 0;max-width:none}.rounds li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 14px;margin:0;padding:0 0 20px;position:relative}.rounds li::before{content:"";position:absolute;left:15px;top:14px;bottom:-14px;width:2px;background:#5b4c3d}.rounds li:last-child::before{display:none}
+.rounds .n{position:relative;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#ffd896;color:#24180a;font-weight:700;font-size:16px;box-shadow:0 0 16px #ffb84a55}.rounds p{margin:0;max-width:none}.rounds .t{color:var(--soft);font-size:16px}@media(min-width:860px){.rounds li{grid-template-columns:44px 5fr 6fr}.rounds .t{grid-column:2/4}.rounds .c{grid-column:3}}.rounds .y{grid-column:2}.rounds .c{color:var(--soft)}@media(max-width:859px){.rounds .c,.rounds .t{grid-column:2}}
+
+/* ---------- shared */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}[hidden]{display:none!important}
+body,svg text{font-variant-numeric:lining-nums}.cues button span:first-child{font-variant-numeric:lining-nums tabular-nums}.read b{font-family:"Alegreya Sans",Candara,"Segoe UI",sans-serif;font-weight:700}
+blockquote{margin:0 0 14px;padding:2px 0 2px 18px;border-left:3px solid var(--gold);max-width:60ch}
+main figure img,main .pair img,.see{border-radius:6px}.see img{border-radius:0}.tall{max-height:640px;width:auto}
+.open{align-items:start}.key span{vertical-align:middle}output{color:var(--gold);font-weight:700;margin-left:4px}
+details{margin-top:18px;border-top:1px solid #6d5d4c;border-bottom:1px solid #6d5d4c}summary{min-height:48px;padding:12px 4px;font-weight:700;color:var(--gold);cursor:pointer}details[open]>summary{margin-bottom:12px}details>:last-child{margin-bottom:16px}
+footer{background:var(--panel);border-top:1px solid var(--line);padding:18px var(--g)}footer .in{display:flex;flex-wrap:wrap;gap:4px 28px}footer a{padding:11px 0;min-height:46px}
+
+/* ---------- header. The picture's width is held back by the height of the screen, so the buttons stay in view with it */
+.hero{--iw:min(100vw,40svh)}
+.hero h1{height:auto}.intro{margin:0;padding:12px var(--g) 18px}.slot{aspect-ratio:auto;height:calc(var(--iw)*4/3)}.lede p:last-child{margin:0}
+.layer{background:linear-gradient(var(--w) 0 calc(var(--t) + var(--iw)*.986),var(--f) 0)}
+.layer img{left:50%;width:var(--iw);transform:translateX(-50%);-webkit-mask:linear-gradient(transparent,#000 7%,#000 95%,transparent),linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(transparent,#000 7%,#000 95%,transparent),linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-composite:intersect}
+.cap{min-height:3em}.hero[data-s="0"] :focus-visible{outline-color:#29201a}
+@media(min-width:860px),(min-width:640px) and (max-height:500px){
+.hero{--h:min(100vh,1000px,82vw);--edge:calc(100% - max(0px,(100vw - 1400px)/2) - var(--h)*.72);min-height:var(--h);display:grid;grid-template-columns:minmax(0,1fr) calc(var(--h)*.68);grid-template-rows:auto auto 1fr;column-gap:20px}
+.hero h1,.hero .intro,.tell{grid-column:1;padding-left:max(var(--g),calc((100vw - 1180px)/2));padding-right:0;max-width:calc(max(var(--g),(100vw - 1180px)/2) + 540px)}
+.hero h1{padding-top:clamp(20px,9vh,96px)}.hero .intro{padding-top:20px;padding-bottom:0}.tell{padding-top:14px;padding-bottom:32px;display:flex;flex-direction:column}.lede{order:-1}
+.slot{grid-column:2;grid-row:1/4;height:auto}.wire{margin:12px 0;padding:0}
+/* the floor and skirting fade out before they reach the text */
+.layer{background:linear-gradient(90deg,var(--w) 0 var(--edge),transparent calc(var(--edge) + var(--h)*.2)),linear-gradient(var(--w) 0 calc(var(--h)*.74),var(--f) 0)}
+.layer:first-child::before{content:"";position:absolute;left:0;right:0;top:calc(var(--h)*.706);height:calc(var(--h)*.034);background:linear-gradient(#cfcac6 0 3px,#eeebe8 0 34%,#d9d4d0 0 40%,#e9e6e3 0);-webkit-mask:linear-gradient(90deg,transparent var(--edge),#000 calc(var(--edge) + var(--h)*.2));mask:linear-gradient(90deg,transparent var(--edge),#000 calc(var(--edge) + var(--h)*.2))}
+.layer img{left:auto;right:max(0px,calc((100vw - 1400px)/2));top:0;width:auto;height:var(--h);transform:none;-webkit-mask:linear-gradient(90deg,transparent,#000 20%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 20%,#000 88%,transparent)}}
+
+/* ---------- menu: always at hand, with a fade where it runs off the screen */
+nav{position:sticky;top:0;z-index:5}nav div{scrollbar-width:none;position:relative}nav a[aria-current]{color:var(--gold);box-shadow:inset 0 -3px var(--gold)}
+@media(max-width:1179px){nav div{-webkit-mask:linear-gradient(90deg,transparent,#000 24px calc(100% - 40px),transparent);mask:linear-gradient(90deg,transparent,#000 24px calc(100% - 40px),transparent)}}
+
+/* ---------- light demo: on a narrow screen the picture stays in view while the controls scroll under it */
+#lamp,#lampstill{background:#0d0b0a;border-radius:8px}fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.45}
+.view{position:sticky;top:46px;z-index:2;background:var(--panel);padding:8px 0 10px}.view canvas,.view img{width:auto!important;height:min(44svh,115vw);aspect-ratio:3/4;margin:0 auto}#viewnote{margin:8px 0 0;min-height:1.45em}
+.scale{display:grid;grid-template-columns:1fr 1fr;font-size:16px;line-height:1.4;color:var(--soft);margin-top:10px}.scale i{grid-column:1/3;height:10px;border-radius:5px;background:linear-gradient(90deg,#0d0b0a,#7a3314 33%,#f08f33 67%,#ffe3bd);border:1px solid #6d5d4c}#scale1{text-align:right}
+.sw{cursor:auto}.sw input{grid-row:1/3}.sw label{cursor:pointer;padding:3px 0}.sw .s{grid-column:2}
+@media(min-width:860px),(min-width:640px) and (max-height:500px){.lampdemo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}.view{top:60px;padding:0}.view canvas,.view img{width:auto!important;max-width:100%;height:min(calc(100svh - 170px),46vw,720px)}}
+#cam{background-image:none}#cam.near{background-image:url(images/corners.jpg)}
+
+/* ---------- versions */
+.rounds{margin-top:10px}.heads{display:none}.lab{color:var(--gold);font-weight:700}
+@media(min-width:860px){.lab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.heads{display:grid;grid-template-columns:44px 5fr 6fr;gap:0 14px;color:var(--soft);font-size:16px;margin-top:14px}.heads span:first-child{grid-column:2}}
+
+/* ---------- sound: pressing a playing clip stops it, so its button shows a stop sign */
+.ring.on::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 84'%3E%3Crect x='24' y='41' width='16' height='16' rx='2' stroke='%23300406' stroke-opacity='.55' stroke-width='4' fill='%23fff6e2' paint-order='stroke'/%3E%3C/svg%3E"),url(images/bauble.png)}.ring{flex-wrap:wrap}.bad{flex-basis:100%;color:#ffb4a2}
+#score{height:440px}.cues button:disabled{opacity:.45;cursor:default}.cues button[aria-current]{text-decoration:underline;text-underline-offset:4px}
+
+/* ---------- Windows contrast themes strip backgrounds, which are all that these controls are drawn with */
+@media(forced-colors:active){.sw input{border:2px solid ButtonText;background:Canvas}.sw input::after{background:ButtonText;top:2px;left:2px}.sw input:checked{border-color:Highlight}.sw input:checked::after{background:Highlight;left:24px}
+input[type=range]::-webkit-slider-runnable-track{background:CanvasText}input[type=range]::-moz-range-track{background:CanvasText}.pick[aria-pressed=true]{border:3px solid Highlight}.scale i,.key i{forced-color-adjust:none}nav a[aria-current]{text-decoration:underline}.layer{forced-color-adjust:none}.hero,.hero[data-s="0"]{forced-color-adjust:none}}
+</style>
+<!-- icons -->
+<link rel="icon" href="../../favicon.ico?v=8ce79f4b" sizes="32x32">
+<link rel="icon" href="../../favicon.svg?v=3f8f0c4e" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2839da90">
+<link rel="manifest" href="../../site.webmanifest?v=12045f35">
+<!-- /icons -->
+</head>
+<body>
+
+<header class="hero" id="start" data-s="0">
+  <div class="layer on" style="--w:#e1dedb;--f:#c9bdb3"><img src="images/stage-1.jpg" width="1296" height="1728" alt="A decorated Christmas tree with red, silver and white baubles and lit presents, against a pale wall in a bright room."></div>
+  <div class="layer" style="--w:#0c0a09;--f:#1b120d"><img data-src="images/stage-2.jpg" width="864" height="1152" alt="The same tree, now against a dark wall."></div>
+  <div class="layer" style="--w:#0c0a09;--f:#1b120d"><img data-src="images/stage-3.jpg" width="864" height="1152" alt="The same dark scene with a glowing star on top of the tree."></div>
+  <div class="layer" style="--w:#231e1c;--f:#29201b"><img data-src="images/stage-lit.jpg" width="864" height="1152" alt="The tree as the finished page draws it, fully lit, its glow reaching further into the room."></div>
+  <h1>How “Midnight by the tree” was made</h1>
+  <p class="intro"><a href="../index.html">Midnight by the tree</a> is an interactive web page made from one photo. It opens on a dark room. Touch the tree and its lights come on from the bottom up. Touch a bauble and it rings. Leave the tree alone and a 37-second show starts.</p>
+  <div class="slot"></div>
+  <div class="tell">
+    <div class="wire" role="group" aria-label="Four stages of the picture"><svg id="string" aria-hidden="true"></svg><button id="st0" class="lit" aria-pressed="true">Original photo</button><button id="st1" aria-pressed="false">Dark room added</button><button id="st2" aria-pressed="false">Star added</button><button id="st3" aria-pressed="false">Finished page</button></div>
+    <p class="cap" id="cap" aria-live="polite">“Christmas Tree” by William Warby, from Unsplash, taken in a bright room.</p>
+    <div class="lede"><p>Marlene Wanberg had the idea and directed the work. Claude, an AI model made by Anthropic, wrote the code and made the picture layers and the sounds. Claude also wrote this page.</p>
+    <p>On this page you can <a href="#light">relight the photo</a>, <a href="#present">move its camera</a>, <a href="#sound">play the sounds</a>, and <a href="#surprise">watch the show</a>.</p></div>
+  </div>
+</header>
+
+<nav aria-label="Sections"><div><a href="#process">Process and tools</a><a href="#photo">The photo</a><a href="#light">Relighting</a><a href="#present">The green present</a><a href="#sound">The sounds</a><a href="#surprise">The surprise</a><a href="#testing">Testing</a><a href="#dropped">Dropped ideas</a><a href="#sources">Sources</a></div></nav>
+
+<main>
+<section id="process"><div class="in">
+  <h2>Process and tools</h2>
+  <div class="two" style="margin-top:22px">
+    <div><h3>The first request</h3><p>Marlene sent Claude the edited photo with this message:</p>
+    <blockquote>I have a vision for this tree. I'd like to make a single web page with this as its subject, but magical and sparkly and glowy and interactive so it feels like you're there and Santa's just about to arrive in the quiet midnight. I want it to be the warm safe festive yet peaceful feeling of Merry Christmas. It shouldn't feel kitschy or forced. Help me bring this to life! What are some ideas for what we could do and how we could build this?</blockquote>
+    <p>Claude answered with a concept before writing any code: the visitor is the only one awake. The page’s first line, “Everyone else is asleep,” comes from that idea. So does the dark opening, which leaves lighting the tree to the visitor.</p></div>
+    <div><h3>How a version was made</h3><p>Versions 1 to 13 came from one chat in the Claude app, over about 13 hours. Claude ran its Python and C programs in a private Linux workspace on Anthropic’s servers, and published each version to the same private web page.</p>
+    <p>Marlene tried the page as it changed, sometimes on her phone, and replied with what felt wrong or what she wanted next. Claude looked for the cause, changed the code, and checked the result with measurements and still pictures. <a href="#present">The green present</a> shows one of those rounds in detail.</p>
+    <p>Versions 14 to 18 were made on December 23, 2026, in just under three hours. Marlene wanted to add the tree to her AI Playground, a public gallery of small projects she builds with AI coding assistants. She used Claude Code, a version of Claude that works directly on a project’s files. This second Claude had the finished page to work from, but not the first conversation.</p></div>
+  </div>
+  <div class="gap"><h3>What the versions changed</h3><p>These are five of the versions, each with what Marlene asked for or noticed, and what changed.</p>
+  <div class="heads" aria-hidden="true"><span>What Marlene asked for or noticed</span><span>What changed</span></div>
+  <ol class="rounds">
+    <li value="1"><span class="n">1</span><p class="y"><span class="lab">Feedback: </span>A page that feels like being beside the tree at midnight.</p><p class="c"><span class="lab">Changed: </span>The first working version. Touch lights the tree, the baubles ring, and staying still starts the surprise.</p></li>
+    <li value="3"><span class="n">3</span><p class="y"><span class="lab">Feedback: </span>There was no sound on her phone, swiping did nothing, and the light from an unseen window was distracting.</p><p class="c"><span class="lab">Changed: </span>Sound plays <a href="#sound">on an iPhone</a>, and any touch lights the tree. The window light is off.</p></li>
+    <li value="5"><span class="n">5</span><p class="y"><span class="lab">Feedback: </span>The fire could be heard but not seen, the green present’s angle was off, and the view shouldn’t follow the pointer.</p><p class="c"><span class="lab">Changed: </span>The fire sound is off, the <a href="#present">green present</a> matches the camera, and the view no longer follows the pointer. The star has a chime.</p></li>
+    <li value="8"><span class="n">8</span><p class="y"><span class="lab">Feedback: </span>Could the page use public-domain Christmas melodies?</p><p class="c"><span class="lab">Changed: </span>Parts of two carols play, one of them on the baubles.</p></li>
+    <li value="15"><span class="n">15</span><p class="y"><span class="lab">Feedback: </span>Make the opening brighter. Then: the tree had no shadow, and the white presents were glowing.</p><p class="c"><span class="lab">Changed: </span><a href="#light">The unlit tree</a> is brighter and has a shadow, and the white presents no longer flicker.</p></li>
+  </ol>
+  <details><summary>What changed in the other versions</summary>
+  <div class="heads" aria-hidden="true"><span>What Marlene asked for or noticed</span><span>What changed</span></div>
+  <ol class="rounds">
+    <li value="4"><span class="n">4</span><p class="y"><span class="lab">Feedback: </span>The surprise had awkward gaps. She also asked for two buttons.</p><p class="c"><span class="lab">Changed: </span>The surprise is shorter, and the page has <strong>Surprise me</strong> and <strong>Reset scene</strong>.</p></li>
+    <li value="6"><span class="n">6</span><p class="y"><span class="lab">Feedback: </span>Some research on the sounds.</p><p class="c"><span class="lab">Changed: </span>Nearly every sound is <a href="#sound">rebuilt</a>.</p></li>
+    <li value="7"><span class="n">7</span><p class="y"><span class="lab">Feedback: </span>Cut the sleigh landing, and make “Merry Christmas” sparkle as it comes and goes.</p><p class="c"><span class="lab">Changed: </span>The landing is gone. The words appear and leave in <a href="#surprise">gold dust</a>.</p></li>
+    <li value="9"><span class="n">9</span><p class="y"><span class="lab">Feedback: </span>The green present needed more shadow.</p><p class="c"><span class="lab">Changed: </span>It has a dark line at the carpet and a soft shadow to the left.</p></li>
+    <li value="10"><span class="n">10</span><p class="y"><span class="lab">Feedback: </span>The gold dust should start at the tree, not at the bottom of the screen.</p><p class="c"><span class="lab">Changed: </span>It rises from among the presents, on a <a href="#surprise">new path</a>.</p></li>
+    <li value="11"><span class="n">11</span><p class="y"><span class="lab">Feedback: </span>There was a pause before the first sound. She wanted wind as the words leave, and brighter baubles at the end.</p><p class="c"><span class="lab">Changed: </span>The first note plays almost at once, the wind is in, and a bauble glows when its note plays.</p></li>
+    <li value="12"><span class="n">12</span><p class="y"><span class="lab">Feedback: </span>Were all the notes and chimes in complementary keys?</p><p class="c"><span class="lab">Changed: </span>The church bell and the star’s chime are <a href="#sound">retuned</a>.</p></li>
+    <li value="13"><span class="n">13</span><p class="y"><span class="lab">Feedback: </span>Was anything left to do before she sent it to family and friends?</p><p class="c"><span class="lab">Changed: </span>A preview picture, and photo credits in the code.</p></li>
+    <li value="14"><span class="n">14</span><p class="y"><span class="lab">Feedback: </span>Add it to the AI Playground, with a light code cleanup and an accessibility check.</p><p class="c"><span class="lab">Changed: </span>The code is easier to read. Keyboard focus, screen reader messages, and pinch zoom are <a href="#testing">fixed</a>, and the buttons are bigger.</p></li>
+    <li value="16"><span class="n">16</span><p class="y"><span class="lab">Feedback: </span>Try the accessibility changes that affect the look, with a pause button from the first touch.</p><p class="c"><span class="lab">Changed: </span>The page has <strong>Pause</strong> and keyboard buttons for the baubles, star, and green present.</p></li>
+    <li value="17"><span class="n">17</span><p class="y"><span class="lab">Feedback: </span>Could the baubles lighten under the mouse, to show that they respond?</p><p class="c"><span class="lab">Changed: </span>They do, and so do the star and the green present.</p></li>
+    <li value="18"><span class="n">18</span><p class="y"><span class="lab">Feedback: </span>Could it perform better without losing quality?</p><p class="c"><span class="lab">Changed: </span>It draws half as often on fast screens, and one picture is a smaller file.</p></li>
+  </ol>
+  </details></div>
+  <h3 class="gap">The tools, and what each one did</h3>
+  <table class="stack" style="margin-top:8px"><thead><tr><th style="width:30%">Tool</th><th>What it did</th></tr></thead><tbody>
+    <tr><td>Claude Opus 5.6</td><td>Concept, code, picture layers, sounds, and testing, first in the Claude app and then in Claude Code</td></tr>
+    <tr><td>Google Gemini</td><td>Making the room in the photo dark, and adding the star</td></tr>
+    <tr><td>UpscalerJS</td><td>Doubling the photo’s size with a small AI model. Claude’s first choice, EDSR, was in a GitHub repository its workspace couldn’t reach.</td></tr>
+    <tr><td>Python with OpenCV and NumPy</td><td>Finding the bulbs, painting them out, and separating the tree from the wall</td></tr>
+    <tr><td>SciPy</td><td>Working out where the photo’s camera was, from a set of measured points</td></tr>
+    <tr><td>A ray tracer in C</td><td>Drawing the green present. Claude wrote it for this one object.</td></tr>
+    <tr><td>WebGL 2</td><td>Drawing the scene in the browser, on the graphics card, with no 3D library</td></tr>
+    <tr><td>Web Audio</td><td>Making every sound in the browser</td></tr>
+    <tr><td>Playwright</td><td>Running the page in Chrome to test it, photograph it, and film it. It can stop the page’s clock at a chosen moment.</td></tr>
+    <tr><td>axe-core</td><td>Scanning for accessibility problems</td></tr>
+    <tr><td>FFmpeg</td><td>Making the film and sound clips on this page</td></tr></tbody></table>
+</div></section>
+
+<section id="photo" class="pine"><div class="in">
+  <h2>Preparing the photo</h2>
+  <div style="margin-top:22px"><h3>Editing the room with Google Gemini</h3><p>Marlene asked Google Gemini for two changes to William Warby’s photo:</p>
+    <blockquote>Can you remove the surroundings of the tree and gifts so it's just a gently lit dark background?</blockquote>
+    <blockquote>Thanks! Can you add a shining star topper to the tree?</blockquote>
+    <p>Gemini redrew the whole picture each time, but the branches, baubles, and presents stayed within a pixel of where they had been.</p></div>
+  <div class="gap"><h3>Enlarging it</h3><p>The edited picture was 864 × 1152 pixels, half the original’s size in each direction. Claude doubled it with UpscalerJS so that it would stay sharp on phone screens. The model cleaned up the edges. It could not bring back the glitter on the star or the separate needles.</p>
+  <div class="three strip"><figure><img src="images/big-plain.jpg" width="600" height="600" loading="lazy" alt="A soft, slightly blurred close-up of ornaments."><figcaption>Stretched, with no AI</figcaption></figure><figure><img src="images/big-ai.jpg" width="600" height="600" loading="lazy" alt="The same close-up with cleaner edges."><figcaption>Enlarged with UpscalerJS, as used</figcaption></figure><figure><img src="images/big-real.jpg" width="600" height="600" loading="lazy" alt="The same close-up in the original photo, showing glitter on the star and separate pine needles."><figcaption>The original photo</figcaption></figure></div></div>
+  <div class="gap two"><div><h3>Finding the lights and ornaments</h3><p>To dim or brighten each bulb, the page needs to know where the bulbs are. A Python script looked for points that were bright, brighter than everything near them, and well above the local background. It found 578 points of light:</p><ul><li><strong>478 bulbs</strong> on the branches, marked in orange</li><li><strong>59 reflections</strong> in the baubles, in blue</li><li><strong>41 lights</strong> inside the white presents, in green</li></ul><p>Claude found the 52 ornaments by looking at enlarged crops, and noted the position, size, and type of each. The page uses that list to make each bauble swing, glow, and ring by itself.</p></div>
+  <figure><img src="images/found.jpg" width="900" height="1469" loading="lazy" class="tall" alt="The tree covered with small dots marking lights and white circles around ornaments."><figcaption>Bulbs in orange, reflections in blue, lights inside the presents in green. The white circles are ornaments.</figcaption></figure></div>
+  <div class="gap"><h3>Splitting it into layers</h3><p>The page draws the scene from the enlarged photo and from layers that Claude made from it. These are the main ones:</p><div class="tiles c4" style="margin-top:14px">
+    <figure><img src="images/l-nob.jpg" width="460" height="751" loading="lazy" alt="The tree with its bulbs painted out."><figcaption><b>Bulbs painted out</b>Shown where a bulb is off</figcaption></figure>
+    <figure><img src="images/l-night.jpg" width="460" height="751" loading="lazy" alt="The tree in flat, cool light."><figcaption><b>Moonlit</b>The photo’s lighting evened out, then a cool light added from the left</figcaption></figure>
+    <figure><img src="images/l-depth.jpg" width="460" height="751" loading="lazy" alt="A soft gray map in which nearer parts are lighter."><figcaption><b>Depth</b>Lighter means closer to the camera</figcaption></figure>
+    <figure><img src="images/l-tree.jpg" width="460" height="751" loading="lazy" alt="A white silhouette of the tree and presents."><figcaption><b>Outline</b>Which parts are tree and presents, and which are room</figcaption></figure></div>
+    <div class="two" style="margin-top:30px"><div><h3>Separating the tree from the wall</h3><p>The first attempt left patches of brown wall between the branches. The version that worked predicted what the bare wall would look like behind the tree. It then kept everything that differed from that wall in color, greenness, or fine texture.</p><div class="three" style="grid-template-columns:repeat(2,minmax(0,1fr))"><figure><img src="images/cut-first.jpg" width="480" height="640" loading="lazy" alt="The left side of the cut-out tree with patches of brown wall still attached."><figcaption>First attempt, recreated for this page</figcaption></figure><figure><img src="images/cut-final.jpg" width="480" height="640" loading="lazy" alt="The same area with the branches cleanly separated."><figcaption>Final version</figcaption></figure></div></div>
+    <div><h3>Extending the room</h3><p>The photo is tall, and most computer screens are wide. Claude extended the wall and carpet to three times the photo’s width and twice its height.</p><figure><img src="images/l-room.jpg" width="900" height="800" loading="lazy" alt="The tree in a much wider dark room, with an orange outline showing the edge of the photo."><figcaption>The orange line is the edge of the photo. Brightened here to show detail.</figcaption></figure></div></div></div>
+</div></section>
+
+<section id="light"><div class="in">
+  <div class="open"><h2>Relighting the photo</h2><p>The tree is not a 3D model. For each spot in the picture, the page works out how much light is reaching it now, compared with how much reached it in the photo. Then it brightens or dims that spot to match. Move the first slider to light the tree, or press on the dark branches.</p></div>
+  <div class="demo lampdemo" style="margin-top:26px">
+    <div class="view"><canvas id="lamp" width="864" height="1152" role="img" aria-label="The tree, lit from the bottom up by the slider"></canvas>
+      <div class="scale" id="scale" hidden><i></i><span id="scale0"></span><span id="scale1"></span></div><p class="s" id="viewnote" aria-live="polite"></p></div>
+    <fieldset id="lampset"><legend class="vh">Lighting controls</legend>
+      <label for="climb"><b>How far up the tree the lights are on</b> <output id="climbv" for="climb"></output></label><input id="climb" type="range" min="0" max="100" value="46">
+      <label for="dim"><b>How bright each light is</b> <output id="dimv" for="dim"></output></label><input id="dim" type="range" min="0" max="100" value="100">
+      <div class="row"><button class="pick" id="play">Light the tree</button></div>
+      <p style="margin-bottom:8px"><b>What to show</b></p><div class="row" role="group" aria-label="What the picture shows"><button class="pick" id="v0" aria-pressed="true">Finished picture</button><button class="pick" id="v1" aria-pressed="false">Light reaching each spot</button><button class="pick" id="v2" aria-pressed="false">Share of full light</button></div>
+      <p style="margin-bottom:8px"><b>Switch off a step to see what it does</b><br><span class="s">The lights change to a setting where the difference shows. Switch the step back on to compare.</span></p>
+      <div class="sw"><input type="checkbox" id="f0" checked aria-describedby="d0"><label for="f0"><b>Separate layer for the bulbs</b></label><span class="s" id="d0">In the photo, every bulb is lit. Without this step, a bulb that is off still looks lit when its neighbors are on.</span></div>
+      <div class="sw"><input type="checkbox" id="f1" checked aria-describedby="d1"><label for="f1"><b>Orange as it dims</b></label><span class="s" id="d1">A real filament turns from white to amber as it cools.</span></div>
+      <div class="sw"><input type="checkbox" id="f2" checked aria-describedby="d2"><label for="f2"><b>Fix for spots far from any bulb</b></label><span class="s" id="d2">There, both amounts of light are close to zero, and dividing one by the other gives wild results. Adding a small constant prevents that.</span></div>
+      <div class="sw"><input type="checkbox" id="f3" checked aria-describedby="d3"><label for="f3"><b>Real light levels</b></label><span class="s" id="d3">Image files store brightness on a curve that suits human vision, so doubling the stored number does not double the light. The page converts to real light levels first, and back again at the end.</span></div>
+    </fieldset>
+  </div>
+  <div class="gap"><h3>The arithmetic</h3><p>In each frame, the page draws a soft round glow for every bulb into small hidden images, where overlapping glows add up. Dividing the light now by the light with every bulb on gives the share of full light.</p>
+  <details><summary>The formula, with each term explained</summary><div class="two"><div><p>There are two hidden images. One has wide glows, for the light on the branches. The other has small glows, for the bulbs. Each contains two totals for every spot: the light now, and the light with every bulb on.</p>
+  <p><code>R</code> is the share of light reaching the branches, and <code>T</code> is the share for the bulbs. <code>average</code> is the average brightness of all the bulbs, and the 0.22 moves spots far from any bulb toward it. <code>warm()</code> tints dimmer light orange. <code>moonlit</code> is the moonlit layer, and <code>moonlight</code> is its strength, which is highest before the tree is lit.</p></div>
+  <pre><code>R    = (wide.now + 0.22 × average)
+     ÷ (wide.all + 0.22)
+T    = small.now ÷ small.all
+
+lit  = photo without bulbs
+       × R × warm(R)
+     + bulbs × T × warm(T)
+seen = lit + moonlit × moonlight</code></pre></div></details></div>
+  <div class="gap two"><div><h3>Twinkle, depth, and swing</h3><ul><li><strong>Twinkle.</strong> Each bulb’s brightness follows a slow wave. A second wave is raised to the 90th power, which flattens it to almost zero except at its peaks. Those peaks are the occasional bright sparkles.</li><li><strong>Depth.</strong> The view drifts by a few pixels. Using the depth layer, the page moves near things more than far ones.</li><li><strong>Swing.</strong> A touched bauble turns around a point just above it and settles like a pendulum. Small ones swing faster.</li></ul></div>
+  <div><h3>The unlit tree</h3><p>Before the first touch, the page used to be nearly black. Marlene asked for it to be “brighter but still look ‘dark.’” Claude made the moonlight three times as strong, and that exposed a fault: the moonlit layer had no shadow under the tree. The page now draws one, and fades it as the bulbs come on, because the lit photo already has shadows.</p><div class="pair"><figure><img src="images/open-first.jpg" width="660" height="880" loading="lazy" alt="The unlit tree in a nearly black room, with no shadow on the carpet."><figcaption>Before</figcaption></figure><figure><img src="images/open-now.jpg" width="660" height="880" loading="lazy" alt="The unlit tree in a dim blue-gray room, with a dark shadow on the carpet under the presents."><figcaption>After</figcaption></figure></div></div></div>
+</div></section>
+
+<section id="present" class="pine"><div class="in">
+  <div class="open"><h2>Adding the green present</h2><p>The green present that appears during the surprise isn’t in the photo. Claude described it in code, as formulas for a box, a ribbon, six bow loops, two tails, and a tag. A small program then traced simulated rays of light around it, 210 for each pixel, to work out the shading.</p></div>
+  <div class="gap two"><div><h3>Matching the camera’s angle</h3><p>Claude guessed at the camera for the first version. After trying the page, Marlene wrote:</p><blockquote>And the angle of the gift is a little bit off compared to the others that are in front of the tree. Take a look and see if you can match the perspective a bit more.</blockquote></div>
+  <div><p>The edges of the green present ran almost parallel, while the real presents narrow with distance. To match them, Claude measured 13 corners on three real presents. SciPy then searched for the camera position and lens that would put those corners where they are in the photo.</p><p>The best camera depends on where the horizon is in the photo. Move the slider to compare them.</p></div></div>
+  <div class="demo" style="margin-top:26px">
+    <svg id="cam" viewBox="190 880 580 296" role="img" aria-label="The real presents with predicted outlines and the green present drawn over them"></svg>
+    <p class="key s" style="margin:12px 0 0;max-width:none"><span><i style="background:#fff;width:10px;height:10px;border-radius:50%"></i>measured corners</span><span><i style="background:#6db4ff"></i>where this camera would put them</span><span><i style="background:#ffd23f"></i>the green present</span></p>
+    <div class="two" style="margin-top:14px"><div><label for="hor"><b>Horizon, in pixels from the top of the photo</b> <output id="horv" for="hor"></output></label><input id="hor" type="range" min="580" max="860" step="10" value="790"><div class="read"><p><b id="r1"></b><span class="s">average distance from the measured corners</span></p><p><b id="r2"></b><span class="s">width of the camera’s view</span></p></div></div>
+    <figure><svg id="miss" role="img" aria-label="Line chart: the average distance from the measured corners shrinks as the horizon gets lower"></svg><figcaption>Average distance from the measured corners, in pixels, for each horizon</figcaption></figure></div>
+    <p style="margin:16px 0 0">The best score wasn’t the best answer. The distance keeps shrinking as the horizon gets lower, but the lowest setting needs a lens that sees 106 degrees across, an extreme wide angle. Claude chose a horizon at 790 pixels. It gives an 84-degree view and is still only about one pixel off.</p>
+  </div>
+  <div class="three strip" style="margin-top:28px"><figure><img src="images/g-first.jpg" width="760" height="504" loading="lazy" alt="The green present looking slightly flat and wrong beside the others."><figcaption>First version, with a guessed camera</figcaption></figure><figure><img src="images/g-camera.jpg" width="760" height="504" loading="lazy" alt="The green present redrawn in matching perspective."><figcaption>Redrawn with the calculated camera</figcaption></figure><figure><img src="images/g-final.jpg" width="760" height="504" loading="lazy" alt="The green present with a dark line and soft shadow at its base."><figcaption>With its shadow</figcaption></figure></div>
+  <div class="gap"><h3>Giving it a shadow</h3><p>Marlene also pointed out that the green present had too little shadow. The real presents have a dark line where they touch the carpet, and a soft shadow that spreads to the left. The ray tracer supplied the soft shadow. Three blurred copies of the outline of the present’s base added the dark line.</p></div>
+</div></section>
+
+<section id="sound"><div class="in">
+  <div class="open"><h2>Making the sounds</h2><p>The tree page contains no recordings. The browser generates every sound from tones and random noise as you listen. The clips here are recordings of that code. Use headphones if you can, because phone speakers leave out the low notes.</p></div>
+  <div class="gap"><h3>How Claude checks a sound it can’t hear</h3><p>Claude runs the page’s sound code, saves the result, and studies it in three forms. These are all one touch of a bauble.</p></div>
+  <div class="steps3" style="margin-top:20px">
+    <div><h3>As numbers</h3><div class="nums" id="nums" aria-hidden="true"></div><p class="s">The first few of 114,660 numbers, for about two and a half seconds of sound. A script can measure pitch, loudness, and timing from them.</p></div>
+    <div><h3>As a waveform</h3><svg id="wave" style="width:100%;height:96px" role="img" aria-label="A waveform: a sharp jolt that settles into a regular ripple"></svg><p class="s">The same numbers, drawn. The jagged start is the tap. The even ripple after it is the note.</p></div>
+    <div><h3>As a picture of pitch</h3><div class="see" data-for="bauble-2"><img src="images/see-bauble-2.jpg" width="760" height="300" loading="lazy" alt="A dark picture with one bright level line, fainter lines above it and an upright streak at the start."><i></i><span style="left:5%;top:7%">the tap</span><span style="left:44%;top:35%">overtones, fading first</span><span style="left:26%;top:77%">the note, a D</span></div><p class="s" style="margin-top:10px">Time runs across, pitch goes up, and brighter is louder. A steady note is a level line, a knock is an upright streak, and a wrong note is a line in the wrong place.</p><button class="ring" data-s="bauble-2"><b>Play this bauble</b></button></div>
+  </div>
+  <p style="margin-top:18px">In the first sound mix, the fire was far too loud and the sleigh bells were almost inaudible. Claude found this by measuring, before Marlene heard it. Measurements like these can also show that a bell is out of tune. They can’t show whether it sounds good, so Marlene judged that by listening.</p>
+
+  <div class="gap"><h3>Rebuilding the sounds after research</h3><p>The first sounds were guesses. Marlene then suggested some research, and Claude rebuilt nearly all of them from what it read. The articles are listed in <a href="#sources">Sources</a>.</p>
+  <div class="two" style="margin-top:22px">
+    <div><p><strong>A bauble.</strong> Struck metal starts with a burst of harsh overtones that fade quickly and leave a purer tone. The rebuilt bauble has a tiny tap, and overtones spaced like those of a plain metal bar.</p><div class="pair" data-pair="bauble-1,bauble-2" data-n="bauble" data-l="First version|Rebuilt"></div></div>
+    <div><p><strong>Sleigh bells.</strong> A real strap has many small bells, each a little different. The first version had seven fixed pitches on a steady beat. The rebuilt one has 32 different jingles, shaken by a trotting rhythm. The harder they shake, the more often a randomly chosen one rings.</p><div class="pair" data-pair="sleigh-1,sleigh-2" data-n="sleigh bells" data-l="First version|Rebuilt"></div></div>
+  </div></div>
+  <div class="gap two"><div><h3>What one bauble is made of</h3><table><thead><tr><th>Part</th><th>Pitch, as a multiple of the note</th><th>Lasts</th></tr></thead><tbody><tr><td>Two tones, about 1 Hz apart</td><td>1 ×</td><td>up to 3.6 s</td></tr><tr><td>Octave</td><td>2 ×</td><td>about half that</td></tr><tr><td>First overtone</td><td>2.756 ×</td><td>about a quarter</td></tr><tr><td>Second overtone</td><td>5.404 ×</td><td>about a tenth</td></tr><tr><td>Third overtone</td><td>8.933 ×</td><td>0.05 s</td></tr><tr><td>Tap</td><td>noise, with no pitch</td><td>0.011 s</td></tr></tbody></table><p class="s" style="margin-top:10px">The two nearly identical tones drift in and out of step, which makes the slow warble of a real bell.</p></div>
+  <div><h3>The music</h3><p>Marlene asked whether public-domain carols could be used. Claude added short pieces of two:</p><ul><li><strong>“Silent Night”</strong> plays as the lights come on. The baubles play it too. Whichever one you touch, you hear the next note of the carol.</li><li><strong>“Carol of the Bells”</strong> plays during the surprise. Its melody is “Shchedryk,” by Mykola Leontovych.</li></ul><p>The melodies are stored as text. Each note is followed by its length:</p><pre><code>A5 3  B5 1  A5 2  F#5 6   “Silent night”
+D6 4  C#6 2 D6 2  B5 4    “Shchedryk”</code></pre></div></div>
+
+  <div class="gap"><h3>Retuning the church bell and the star</h3><div class="two"><div><p>Marlene asked whether all the notes and chimes were in complementary keys. The notes were. The overtones inside two of the sounds were not. The church bell had a D sharp, which clashed with every D in the music, and another overtone a little sharp of B. The star’s chime included 30 small bars that had been tuned at random. Claude retuned both sounds. A real church bell often has that D sharp, so this is harmony chosen over realism.</p><div class="pair" data-pair="bell-1,bell-2" data-n="church bell" data-l="Before tuning|After tuning"></div><p class="s" style="margin-top:12px">Both clips include two bauble notes, both D, so that you can hear the clash.</p></div>
+  <figure><svg id="tune" role="img" aria-label="The bell's overtones against the notes of D major. Before tuning, one falls on D sharp and one is sharp of B. After tuning, all line up."></svg><figcaption>The church bell’s overtones. The thin upright lines are the notes of D major. A taller bar is a louder overtone.</figcaption></figure></div></div>
+
+  <div class="gap two"><div><h3>Testing on a simulated phone speaker</h3><p>Claude built a filter like one iPhone’s speaker, which played little below about 500 Hz, and ran every sound through it. The footsteps from a scene that was later cut lost the most. The rebuilt sounds have more energy at the higher pitches a phone can play.</p></div>
+  <div><div class="pair" data-pair="steps-1,steps-1-phone" data-n="first footsteps" data-l="First footsteps|Through the phone filter"></div><div class="pair" style="margin-top:20px" data-pair="steps-2,steps-2-phone" data-n="rebuilt footsteps" data-l="Rebuilt footsteps|Through the phone filter"></div></div></div>
+
+  <div class="gap"><h3>Playing sound on an iPhone</h3><p>An iPhone’s silent switch mutes sound made this way. So the page also generates and plays a nearly silent audio track, a known workaround.</p>
+  <details><summary>Embedded pages, swipes, and the delay before the first note</summary><p>iOS treats sound made this way like a game’s background music. The usual setting to change that doesn’t work for a page embedded in another site, as this one was on claude.ai.</p><p>Any touch lights the tree, but iOS doesn’t allow sound to start from a swipe. If the first touch was a swipe, the page shows “Tap once for sound.”</p><p>Early versions paused for about a second before the first note, partly because the page built its sounds too late. Building them sooner cut the pause to a tenth of a second or less.</p></details></div>
+</div></section>
+
+<section id="surprise" class="pine"><div class="in">
+  <div class="open"><h2>The surprise: a timed show</h2><p>Once the tree is lit, leave it alone for about 18 seconds or press <strong>Surprise me</strong>, and a 37-second show starts. To film it, Claude moved the page’s clock forward one frame at a time, 900 times. Choose a moment to jump to it.</p></div>
+  <div class="demo film" style="margin-top:24px"><div><video id="film" src="surprise.mp4" controls playsinline preload="none" poster="images/film.jpg" width="432" height="800"></video><p class="s" id="load" style="margin:8px 0 0;text-align:center">37 seconds, with sound (2.2 MB)</p></div>
+  <div><svg id="score" role="img" aria-label="A timeline of the surprise: the tree's brightness, the notes, bells, wind and warm pad"></svg><div class="cues" id="cues"><button data-t="0"><span>0</span><span>The lights dim to a low glow</span></button><button data-t="0.7"><span>0.7</span><span>Sleigh bells pass, and a band of light crosses the tree with them</span></button><button data-t="6.1"><span>6.1</span><span>The lights go out, with a gust of wind</span></button><button data-t="6.9"><span>6.9</span><span>Gold dust rises from the presents, with “Carol of the Bells”</span></button><button data-t="9.3"><span>9.3</span><span>The lights come back on from the bottom up</span></button><button data-t="12.5"><span>12.5</span><span>The star comes on with its chime</span></button><button data-t="13.2"><span>13.2</span><span>The green present appears</span></button><button data-t="14.9"><span>14.9</span><span>“Merry Christmas”</span></button><button data-t="28.4"><span>28.4</span><span>The words break up into gold dust</span></button><button data-t="31.4"><span>31.4</span><span>The baubles play the last line of “Silent Night”</span></button></div></div></div>
+  <p style="margin-top:20px">The first version took about 28 seconds to reach “Merry Christmas.” Marlene found gaps in it and suggested an order: dim, bells, magic. The words now appear after about 15 seconds.</p>
+  <div class="gap two"><div><h3>Checking animation from still pictures</h3><p>Claude sees still pictures, not motion, so it never watched the surprise play. It stopped the page’s clock at chosen moments and looked at those frames, and read graphs of the brightness and a log of every sound.</p></div>
+  <div><h3>Keeping the music in time</h3><p>The page has a list of cues, each with a start time. A screen redraws at fixed intervals, so every cue starts slightly late. The page measures that delay and corrects for it when it schedules the notes. The rhythm stays even if the animation stutters.</p></div></div>
+  <div class="gap two"><div><h3>Turning the words into gold dust</h3><p>“Merry Christmas” is ordinary page text, which the browser lays out for any screen size. The page measures where each word landed and redraws it on a transparent layer. A soft-edged mask reveals the words from left to right, and later removes them. The gold dust starts from points inside the letters.</p></div>
+  <div class="pair" style="gap:6px"><img src="images/words-1.jpg" width="820" height="235" loading="lazy" alt="The words arriving from the left."><img src="images/words-2.jpg" width="820" height="235" loading="lazy" alt="The words fully lit."><img src="images/words-3.jpg" width="820" height="235" loading="lazy" alt="The words dissolving into gold dust from the left."><img src="images/words-4.jpg" width="820" height="235" loading="lazy" alt="Only the last letters left."></div></div>
+  <div class="gap two w"><div><h3>Fixing the path of the gold dust</h3><p>At first, the dust started on empty carpet near the bottom of the screen, which Marlene noticed. Claude moved the start to the presents, and also changed the shape of the path.</p><p>The dust climbs in rings around the tree. From the camera’s position, you look down on a ring below eye level and up at a ring above it, so the two should tilt in opposite directions.</p></div>
+  <div class="pair"><figure><img src="images/path-old.jpg" width="760" height="1234" loading="lazy" alt="Spiral paths starting on the carpet in front of the tree."><figcaption>Before: flat rings that start on empty carpet</figcaption></figure><figure><img src="images/path-new.jpg" width="760" height="1234" loading="lazy" alt="Spiral paths starting among the presents and curving with the perspective."><figcaption>After: rings that start among the presents and tilt around eye level, marked in blue</figcaption></figure></div></div>
+</div></section>
+
+<section id="testing"><div class="in">
+  <h2>Testing and accessibility</h2>
+  <div class="two" style="margin-top:22px"><div><h3>Checking a cleanup, and what the check missed</h3><p>Before publishing the tree, the second Claude made the code easier to read. To check that nothing had changed, it ran the old and new pages with the same fixed sequence of random numbers and moved their clocks forward together. It then compared every pixel and every scheduled note at set moments. They matched exactly.</p>
+  <p>Two faults passed, because both pages had them. One was the missing shadow under <a href="#light">the unlit tree</a>. The other was a flicker that all the unlit bulbs had. On a branch, it is a tiny glint. Inside a white present, it looked like light moving under the paper. Marlene found both by looking at the page.</p></div>
+  <div><h3>Other mistakes, and how they were found</h3><ul><li><strong>Tests that proved nothing.</strong> Each new test should fail on the old page, which had the fault, and pass on the fixed one. Two of the first ten passed on both, so Claude rewrote them.</li><li><strong>A wrong description.</strong> The text for screen readers still said the tree was glowing after its lights went out. A separate Claude agent, checking the wording, noticed.</li></ul></div></div>
+  <div class="gap two w"><figure><img src="images/controls.jpg" width="1100" height="720" loading="lazy" alt="The lit tree with an amber outline around the star. Pause and Sound off are at the bottom left, Surprise me and Reset scene at the bottom right."><figcaption>The star, selected with the keyboard</figcaption></figure>
+  <div><h3>Making the scene work without a pointer</h3><p>To a browser, the whole scene is one picture. A finger can find a bauble in it. The Tab key can’t. So invisible buttons now cover the baubles, the star, and the green present, with an amber outline on the selected one. Messages such as “Merry Christmas” are announced to screen readers when they appear, and a Pause button stops the movement and the music. Nobody has tried the page with a real screen reader yet.</p>
+  <p>The lights go out and come back during the surprise, and flashing can trigger seizures. Claude measured the show frame by frame against the WCAG limit of three flashes a second, and it passes by a wide margin. The only faster flickers are small sparkles.</p></div></div>
+</div></section>
+
+<section id="dropped" class="pine"><div class="in">
+  <h2>Ideas that were dropped</h2>
+  <div class="two w" style="margin-top:14px"><figure><img src="images/window.jpg" width="980" height="760" loading="lazy" alt="The dark room with the shape of a six-pane window cast on the wall in pale moonlight."><figcaption>The window light, brightened here to show detail</figcaption></figure>
+  <div><p><strong>Window light.</strong> Version 1 showed moonlight from an unseen window, with the shadows of falling snow. Marlene liked it but found it distracting.</p>
+  <p><strong>The sleigh landing.</strong> A sleigh came close, then footsteps and creaks crossed the ceiling. Marlene pointed out that visitors wouldn’t know what the sounds were.</p><button class="ring" data-s="landing"><span><b>Play the landing</b><span class="s">8 seconds</span></span></button>
+  <p style="margin-top:22px"><strong>The fire.</strong> A low fire crackled from the start, with nothing on screen to explain it.</p><button class="ring" data-s="fire"><span><b>Play the fire</b><span class="s">6 seconds</span></span></button>
+  <p style="margin-top:22px"><strong>Tilting the phone.</strong> Claude had planned for the view to shift as the phone tilts. The Claude app, where the page was first shown, doesn’t give pages access to the phone’s motion sensors.</p></div></div>
+</div></section>
+
+<section id="sources"><div class="in">
+  <h2>Sources and credits</h2>
+  <p style="margin-top:18px">Claude read published pages for the sounds, the iPhone fixes, the carols, and pinch zoom. The relighting, the ray tracer, and the camera calculation came from general knowledge of graphics.</p>
+  <details><summary>The 13 pages Claude read, and what it took from each</summary><table class="stack"><thead><tr><th style="width:20%">Topic</th><th style="width:38%">Source</th><th>What Claude took from it</th></tr></thead><tbody>
+    <tr><td>The silent switch</td><td><a href="https://gist.github.com/silvb/5a7504828b4e84afec867d9c7bbe1568">Notes on iOS silent mode and embedded pages</a></td><td>The standard setting is ignored inside another site’s page</td></tr>
+    <tr><td>The workaround</td><td><a href="https://github.com/feross/unmute-ios-audio">unmute-ios-audio</a></td><td>A quiet audio track lets the other sounds be heard</td></tr>
+    <tr><td>Swiping and sound</td><td><a href="https://bugs.webkit.org/show_bug.cgi?id=212117">WebKit bug 212117</a></td><td>iOS blocks audio if the finger dragged first</td></tr>
+    <tr><td>Phone speakers</td><td><a href="https://www.sonarworks.com/blog/learn/make-your-mix-sound-great-on-small-speakers">Sonarworks</a></td><td>One iPhone’s usable range was about 500 Hz to 10 kHz</td></tr>
+    <tr><td>Bells</td><td><a href="https://www.soundonsound.com/techniques/synthesizing-bells">Sound On Sound, “Synthesizing Bells”</a></td><td>A harsh strike, paired tones, and a long hum</td></tr>
+    <tr><td>Struck bars</td><td><a href="https://wiki.ubc.ca/Course:PHYS341/Archive/2016wTerm2/glockenspiel">UBC physics wiki on the glockenspiel</a></td><td>Overtones fade quickly and leave a purer tone</td></tr>
+    <tr><td>Sleigh bells</td><td><a href="https://csound.com/manual/sleighbells.html">Csound manual</a> and <a href="https://caml.music.mcgill.ca/~gary/618/week12/node13.html">McGill course notes</a></td><td>32 bells, with pitch varying at each collision</td></tr>
+    <tr><td>Creaking wood</td><td><a href="https://en.wikibooks.org/wiki/Designing_Sound_in_SuperCollider/Creaking_door">Designing Sound in SuperCollider</a></td><td>The creaks in the sleigh landing, later cut</td></tr>
+    <tr><td>The star’s chime</td><td><a href="https://omeka-s.grinnell.edu/s/MusicalInstruments/item/2700">Grinnell College on bar chimes</a></td><td>A sweep of closely spaced metal rods, fading over seconds</td></tr>
+    <tr><td>Distance</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5479918">Spiousas and others, 2017</a></td><td>In a room, listeners judged distance mainly by loudness, so the sleigh bells get louder and quieter as they pass</td></tr>
+    <tr><td>Public domain</td><td><a href="https://ukutabs.com/blog/public-domain-christmas-songs/">UkuTabs on Christmas songs</a></td><td>Which melodies are free to use, and where</td></tr>
+    <tr><td>Pinch zoom</td><td><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/touch-action">MDN on touch-action</a></td><td>How to leave zooming to the browser and handle one finger in the page</td></tr></tbody></table></details>
+  <h3 class="gap">Credits</h3><ul><li><strong>Idea and direction:</strong> Marlene Wanberg, who also made the dark room and the star with Google Gemini.</li><li><strong>Code, picture layers, sounds, and text:</strong> Claude.</li><li><strong>Photo:</strong> <a href="https://unsplash.com/photos/a-small-christmas-tree-with-presents-under-it-B7zVHTCTtQM">“Christmas Tree” by William Warby</a> on Unsplash, under the <a href="https://unsplash.com/license">Unsplash License</a>. The play buttons on this page are one of its baubles.</li><li><strong>Music:</strong> “Silent Night” by Franz Xaver Gruber, 1818, and “Shchedryk” by Mykola Leontovych, first performed in 1916.</li><li><strong>Type:</strong> IM Fell English, digitized by Igino Marini, and Alegreya Sans, by Juan Pablo del Peral.</li></ul>
+</div></section>
+</main>
+<footer><div class="in"><a href="../index.html">Open Midnight by the tree</a><a href="../../index.html">More projects in the AI Playground</a><a href="#start">Back to the top</a></div></footer>
+
+<script src="data.js"></script>
+<script src="made.js"></script>
+</body>
+</html>
